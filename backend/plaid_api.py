@@ -16,12 +16,19 @@ from plaid.model.transfer_authorization_user_in_request import TransferAuthoriza
 from plaid.model.accounts_get_request import AccountsGetRequest
 from plaid.model.transfer_event_sync_request import TransferEventSyncRequest
 from plaid.model.sandbox_transfer_simulate_request import SandboxTransferSimulateRequest
+from plaid.model.institutions_get_by_id_request import InstitutionsGetByIdRequest
+from plaid.model.item_get_request import ItemGetRequest
+from plaid.model.accounts_balance_get_request import AccountsBalanceGetRequest
+from plaid.model.transactions_refresh_request import TransactionsRefreshRequest
 from flask import Flask,jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
 import os #os is a library for interacting with the operating system, used here to access environment variables
 from dotenv import load_dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 import requests
 import json
-from backend.store_token import storeToken
+from store_token import storeToken
+load_dotenv()
+client_id = os.get_env("CLIENT_ID")
+secret = os.get_env("SECRET")
 def getToken():
     #get access token after choosing institution in front end
     try:
@@ -33,9 +40,6 @@ def getToken():
         return access_token
     except Exception:
         return ""
-
-app = Flask(__name__)
-load_dotenv()
 #config to connect to sandbox environment of plaid
 configuration = plaid.Configuration(
     host=plaid.Environment.Sandbox,
@@ -48,54 +52,55 @@ configuration = plaid.Configuration(
 api_client = plaid.ApiClient(configuration) 
 client = plaid_api.PlaidApi(api_client)
 #interacting with frontend and create a Plaid link token 
-@app.route('/create_link_token', methods=['GET'])
-def create_link_token():
-    request = LinkTokenCreateRequest(
-        products=[Products('auth'), Products('transactions')],
-        client_name="Plaid Test App",
-        country_codes=[CountryCode('US')],
-        language='en',
-        webhook='https://sample-web-hook.com',
-        link_customization_name='default',
-        android_package_name='cdn.plaid.test',
-        user=LinkTokenCreateRequestUser(
-            client_user_id='123-test-user-id'
-        )
-    )
-    # create link token
-    response = client.link_token_create(request) #response of requesting link token creation
-    link_token = response['link_token']
-    print(link_token)
-    return jsonify({
-        "link_token": link_token
-     })
-#exchange public token route with frontend
-@app.route('/exchange_public_token', methods=['POST'])
-def exchange_public_token():
-    access_token = getToken()
-    try:
-        if access_token == "":
-            data = request.get_json()
-
-            public_token = data["public_token"]
-
-            exchange_request = ItemPublicTokenExchangeRequest(
-                public_token=public_token
+def plaid_init(app):
+    @app.route('/create_link_token', methods=['GET'])
+    def create_link_token():
+        request = LinkTokenCreateRequest(
+            products=[Products('auth'), Products('transactions')],
+            client_name="Plaid Test App",
+            country_codes=[CountryCode('US')],
+            language='en',
+            webhook='https://sample-web-hook.com',
+            link_customization_name='default',
+            android_package_name='cdn.plaid.test',
+            user=LinkTokenCreateRequestUser(
+                client_user_id='123-test-user-id'
             )
-
-            response = client.item_public_token_exchange(exchange_request)
-            access_token = response["access_token"]
-            storeToken(access_token)
-            syncPlaidTransaction()
-            return jsonify({
-                "message": "Bank linked successfully",
-                "access_token": access_token
-            })
-            
-    except Exception as e:
+        )
+        # create link token
+        response = client.link_token_create(request) #response of requesting link token creation
+        print(response)
+        link_token = response['link_token']
         return jsonify({
-            "error": str(e)
+            "link_token": link_token
         })
+    #exchange public token route with frontend
+    @app.route('/exchange_public_token', methods=['POST'])
+    def exchange_public_token():
+        access_token = getToken()
+        try:
+            if access_token == "":
+                data = request.get_json()
+
+                public_token = data["public_token"]
+
+                exchange_request = ItemPublicTokenExchangeRequest(
+                    public_token=public_token
+                )
+
+                response = client.item_public_token_exchange(exchange_request)
+                access_token = response["access_token"]
+                storeToken(access_token)
+                syncPlaidTransaction()
+                return jsonify({
+                    "message": "Bank linked successfully",
+                    "access_token": access_token
+                })
+                
+        except Exception as e:
+            return jsonify({
+                "error": str(e)
+            })
 #sync plaid transaction
 def syncPlaidTransaction():
     request = TransferEventSyncRequest(
@@ -104,8 +109,7 @@ def syncPlaidTransaction():
     )
     response = client.transfer_event_sync(request)
     events = response["transfer_events"]
-    for event in events:
-        print(event)
+    return events
   # iterate through events
 #get specific account id of the sandbox environment
 def getAcocuntId():
@@ -150,3 +154,21 @@ def simulateCreateTransaction():
     )
     response = client.sandbox_transfer_simulate(request)
     print(response)
+def getInstitionId(): 
+    access_token = getToken()
+    request = ItemGetRequest(
+    access_token=access_token
+    )
+
+    response = client.item_get(request)
+    # print(response)
+    return response["item"]["institution_id"]
+def getInstitutionsById():
+    insitution_id = getInstitionId()
+    print(insitution_id)
+    request = InstitutionsGetByIdRequest(
+        institution_id=insitution_id,
+        country_codes=[CountryCode('US')]
+    )
+    response = client.institutions_get_by_id(request)
+    return response["institution"]["name"]
