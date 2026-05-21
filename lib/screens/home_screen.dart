@@ -1,8 +1,39 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/screens/base_client.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<dynamic> balanceResponse;
+  late Future<dynamic> transactionResponse;
+  @override
+  void initState() {
+    super.initState();
+    balanceResponse = getBalance();
+    transactionResponse =  getTransactionResponse();
+  }
+  Future<dynamic> getBalance() async{
+    var response = await BaseClient().get('/get-balance').catchError((err){throw err;});
+    if(response==null) throw HttpException("An error has happen");
+    return response;
+  }
+    Future<dynamic> getTransactionResponse() async{
+    var response = await BaseClient().get('/get-transaction').catchError((err){throw err;});
+    if(response==null) throw HttpException("An error has happen");
+    var jsonTransactionData = jsonDecode(response) as List<dynamic>;
+    var newMapValue =  jsonTransactionData.map((json)=>Transaction.fromJson(json)).toList();  
+    return newMapValue;     
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -52,36 +83,32 @@ class HomeScreen extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 20),
-
-                // Total balance label
                 const Text('Total Balance',
                     style: TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 4),
+                // Total balance label
+                FutureBuilder(future: balanceResponse, 
+                builder: (context,snapshot){
+              if(snapshot.hasData){
+                return Text(snapshot.data!,style: AppTextStyles.balance,);
+                // return Text(snapshot.data!,style: AppTextStyles.balance);
+              }else if(snapshot.hasError){
+                return Text('${snapshot.error}');//replace with error handling
+              }
+                return const CircularProgressIndicator(); 
+  }           ),
 
                 // Balance amount
-                const Text('\$1,247.60', style: AppTextStyles.balance),
+                // const Text('\$1,247.60', style: AppTextStyles.balance),
 
                 const SizedBox(height: 16),
 
                 // Income + Expense chips
                 Row(
                   children: [
-                    Expanded(
-                      child: _buildStatChip(
-                        label: 'Income',
-                        amount: '\$2,450',
-                        isIncome: true,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildStatChip(
-                        label: 'Expense',
-                        amount: '\$1,202.40',
-                        isIncome: false,
-                      ),
-                    ),
-                  ],
+                    Text("ABC"),
+                    Text("DEF"),
+                  ], //to be revert later :)))
                 ),
               ],
             ),
@@ -122,7 +149,23 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-
+          Expanded(
+            child:FutureBuilder(future: transactionResponse, builder: (context,snapshot){
+                  if(snapshot.hasData){
+                    List<Transaction> transactionData = snapshot.data!;
+                    return ListView.builder(
+                      itemCount: transactionData.length,
+                      itemBuilder: (context,index){
+                        return Text('${transactionData[index].transferType}'); //To be continued by my wondf teammate
+                    });
+                  }
+                  else if(snapshot.hasError){
+                    debugPrint('${snapshot.error}');
+                    Text('${snapshot.error}');
+                  }
+                  return Center(child:const CircularProgressIndicator(),); 
+                })
+          ),
         ],
       ),
     );
