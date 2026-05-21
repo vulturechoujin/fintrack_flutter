@@ -49,3 +49,13 @@ env/
 .env/
 venv/
 .venv/
+
+# Supabase
+.supabase/
+
+# Secrets
+*.pem
+*.key
+service_account.json
+google_credentials.json
+*secret*
