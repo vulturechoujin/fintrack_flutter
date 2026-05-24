@@ -1,6 +1,7 @@
-from flask import Flask,jsonify,Blueprint #flask is a micro web framework for python, jsonify is used to convert python objects to json format
+from flask import jsonify #flask is a micro web framework for python, jsonify is used to convert python objects to json format
 from plaid_api import transactionSync, getInstitutionsNameById
 from class_schema import Transaction,PlaidAccount
+#extract important data after transactionSync() request to store in database.
 def extract_transaction_data(transactions):
     formattedTransactions = []
     for transaction in transactions:
@@ -15,6 +16,7 @@ def extract_transaction_data(transactions):
         )
         formattedTransactions.append(formattedTransaction)
     return formattedTransactions
+#initializing frontend
 def init_frontend(app):
     @app.route('/get-transaction',methods=['GET'])
     def getTransaction():

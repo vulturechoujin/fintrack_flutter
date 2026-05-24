@@ -30,7 +30,7 @@ class BaseClient {
       'Cache-control':'private, max-age=30',
       'X-Frame-Options':'DENY',//prevent agains Click Jackup 
     };
-    var response = await client.put(url,body:payload,headers:headers);
+    var response = await client.post(url,body:payload,headers:headers);
     if(response.statusCode == 201){
       return response.body;
     }
