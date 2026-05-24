@@ -1,5 +1,4 @@
 import 'package:fintrack_flutter/screens/home_screen.dart';
-import 'package:fintrack_flutter/screens/plaid_page.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 class LoginScreen extends StatelessWidget {
