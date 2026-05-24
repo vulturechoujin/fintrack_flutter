@@ -16,6 +16,7 @@ class LoginScreenState extends State<LoginScreen> {
   bool isLoading = false;
   String? errorMessage;
 
+  //make reactive signUp and signIn with actual supabase email auth
   Future<void> signIn() async {
     setState(() {
       isLoading = true;
