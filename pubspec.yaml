@@ -26,4 +26,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - backend/.env
+    - assets/images/
+    - assets/icons/
+    - assets/.env
