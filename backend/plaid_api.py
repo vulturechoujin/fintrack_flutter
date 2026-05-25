@@ -20,6 +20,8 @@ from plaid.model.institutions_get_by_id_request import InstitutionsGetByIdReques
 from plaid.model.item_get_request import ItemGetRequest
 from plaid.model.transactions_refresh_request import TransactionsRefreshRequest
 from plaid.model.transactions_sync_request import TransactionsSyncRequest
+from plaid.model.sandbox_public_token_create_request_options import SandboxPublicTokenCreateRequestOptions
+from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCreateRequest
 from flask import Flask,jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
 import os #os is a library for interacting with the operating system, used here to access environment variables
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
@@ -27,6 +29,7 @@ import certifi
 import json
 from store_token import storeToken
 from class_schema import PlaidAccount
+#get Token stored in json for testing.
 def getToken():
     #get access token after choosing institution in front end
     try:
@@ -38,8 +41,11 @@ def getToken():
         return access_token
     except Exception:
         return ""
+#Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)
+
+#Intializing plaid connection
 client_id = os.getenv('CLIENT_ID')
 secret = os.getenv('SECRET')
 #config to connect to sandbox environment of plaid
@@ -53,7 +59,9 @@ configuration = plaid.Configuration(
 
 api_client = plaid.ApiClient(configuration) 
 client = plaid_api.PlaidApi(api_client)
+#Prevent certificatio error
 os.environ["SSL_CERT_FILE"] = certifi.where()
+
 #interacting with frontend and create a Plaid link token 
 def plaid_init(app):
     @app.route('/create_link_token', methods=['GET'])
@@ -68,7 +76,7 @@ def plaid_init(app):
             android_package_name='cdn.plaid.test',
             user=LinkTokenCreateRequestUser(
                 client_user_id='123-test-user-id'
-            )
+            ) 
         )
         # create link token
         response = client.link_token_create(request) #response of requesting link token creation
@@ -103,12 +111,33 @@ def plaid_init(app):
             return jsonify({
                 "error": str(e)
             })
-#sync plaid transaction
+#Auto creating the necessary access_token for testing
+def sandbox_create_access_token():
+    pt_request = SandboxPublicTokenCreateRequest(
+    institution_id="ins_109508",
+    initial_products=[Products('transactions')],
+    options = SandboxPublicTokenCreateRequestOptions(
+        override_username = 'user_transactions_dynamic',
+        override_password = 'a'
+                                                    )
+    )
+    pt_response = client.sandbox_public_token_create(pt_request)
+    # The generated public_token can now be
+    # exchanged for an access_token
+    exchange_request = ItemPublicTokenExchangeRequest(
+        public_token=pt_response['public_token']
+    )
+    exchange_response = client.item_public_token_exchange(exchange_request)
+    print(exchange_response)
+    storeToken(exchange_response['access_token'])
+    return exchange_response['access_token']
+#creating new transaction
 def transactionRefresh():
     access_token = getToken()
     request = TransactionsRefreshRequest(access_token=access_token)
     response = client.transactions_refresh(request)
     return response
+#sync new transaction (will be modified to work with database)
 def transactionSync():
     cursor = ""
     added = []
@@ -128,6 +157,7 @@ def transactionSync():
         removed.extend(response['removed'])
         has_more = response['has_more']
         cursor = response['next_cursor']
+    print(added[len(added)-2:len(added)])
     return added[len(added)-2:len(added)]
 
 #get specific account id of the sandbox environment
@@ -136,6 +166,7 @@ def getPlaidAcocuntId():
     response = client.accounts_get(request)
     accounts = response['accounts']
     return accounts[0]["account_id"]
+#Get instituion name
 def getInstitionId(): 
     access_token = getToken()
     request = ItemGetRequest(
@@ -153,6 +184,7 @@ def getInstitutionsNameById():
     )
     response = client.institutions_get_by_id(request)
     return response["institution"]["name"]
+
 #Use this function for database implementation method
 #For now, access token will be stored without encryption or hashing
 def getPlaidAccountInformationInClass():

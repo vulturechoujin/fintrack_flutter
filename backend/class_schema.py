@@ -1,3 +1,4 @@
+#Transaction class is used between frontend and backend, stored in database. To get it, use transactionSync()
 class Transaction:
     def __init__(self,transactionId,plaidAccountId,appAccountId,transferAmount,currency,date,transferType):
         self.transactionId = transactionId
@@ -7,6 +8,7 @@ class Transaction:
         self.currency = currency
         self.transferDate = date
         self.transferType = transferType
+#PlaidAccount, must be stored securely in database or somewhere else
 class PlaidAccount:
     def __init__(self,plaidAccountId,appAccountId,plaidAccessTokenEncrypted,balance):
         self.plaidAccountId = plaidAccountId

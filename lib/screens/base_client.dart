@@ -37,7 +37,7 @@ class BaseClient {
   Future<dynamic> post(String api,dynamic object) async{
     var url = Uri.parse(baseUrl + api);
     var payload = json.encode(object);
-    var response = await client.put(url,body:payload,headers:getHeaders());
+    var response = await client.post(url,body:payload,headers:getHeaders());
     if(response.statusCode == 201){
       return response.body;
     }
