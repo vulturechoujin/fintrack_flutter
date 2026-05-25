@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     return ListView.builder(
                       itemCount: transactionData.length,
                       itemBuilder: (context,index){
-                        return Text('${transactionData[index].transferType}'); //To be continued by my wondf teammate
+                        return Text(transactionData[index].transferType); //To be continued by my wondf teammate
                     });
                   }
                   else if(snapshot.hasError){

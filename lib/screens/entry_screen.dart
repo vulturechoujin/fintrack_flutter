@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
-import 'login_screen.dart';  
+import 'login_screen.dart';
+import 'home_screen.dart';
 
 class EntryScreen extends StatefulWidget {
   const EntryScreen({super.key});
@@ -15,9 +17,12 @@ class _EntryScreenState extends State<EntryScreen> {
     super.initState();
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
+        final session = Supabase.instance.client.auth.currentSession;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(
+            builder: (_) => session != null ? const HomeScreen() : const LoginScreen(),
+          ),
         );
       }
     });

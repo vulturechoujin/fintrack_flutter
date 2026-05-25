@@ -1,20 +1,71 @@
 import 'package:fintrack_flutter/screens/home_screen.dart';
-import 'package:fintrack_flutter/screens/plaid_page.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-class LoginScreen extends StatelessWidget {
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => LoginScreenState();
+}
+
+class LoginScreenState extends State<LoginScreen> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  bool isLoading = false;
+  String? errorMessage;
+
+  //make reactive signUp and signIn with actual supabase email auth
+  Future<void> signIn() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    try {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      } 
+    } on AuthException catch (e) {
+      setState(() { errorMessage = e.message; });
+    } finally {
+      setState(() { isLoading = false; });
+    }
+  }
+
+  Future<void> signUp() async {
+    print("Email: ${emailController.text.trim()}");
+    print("Password: ${passwordController.text.trim()}");
+    setState(() { isLoading = true; errorMessage = null; });
+    try {
+      await Supabase.instance.client.auth.signUp(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+      setState(() { errorMessage = 'Check your email to confirm your account.'; });
+    } on AuthException catch (e) {
+      setState(() { errorMessage = e.message; });
+    } finally {
+      setState(() { isLoading = false; });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(               // keeps content away from status bar & notch
-        child: SingleChildScrollView(   // lets page scroll if keyboard pushes it up
-          padding: const EdgeInsets.symmetric(
-            horizontal: 28,
-            vertical: 40,
-          ),
+      body: SafeArea(
+        // keeps content away from status bar & notch
+        child: SingleChildScrollView(
+          // lets page scroll if keyboard pushes it up
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -53,11 +104,24 @@ class LoginScreen extends StatelessWidget {
 
               const SizedBox(height: 40),
 
+              if (errorMessage != null)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.red.shade200),
+                  ),
+                  child: Text(errorMessage!, style: TextStyle(color: Colors.red.shade700)),
+                ),
+
               //email
               _buildTextField(
                 label: 'Email',
                 hint: 'your.email@u.nus.edu',
-                keyboard: TextInputType.emailAddress,
+                keyboard: TextInputType.emailAddress, 
+                controller: emailController
               ),
 
               const SizedBox(height: 20),
@@ -67,6 +131,7 @@ class LoginScreen extends StatelessWidget {
                 label: 'Password',
                 hint: 'Enter your password',
                 obscure: true,
+                controller: passwordController
               ),
 
               const SizedBox(height: 10),
@@ -78,10 +143,7 @@ class LoginScreen extends StatelessWidget {
                   onPressed: () {},
                   child: const Text(
                     'Forgot password?',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: AppColors.primary, fontSize: 13),
                   ),
                 ),
               ),
@@ -90,30 +152,23 @@ class LoginScreen extends StatelessWidget {
 
               //sign in button
               SizedBox(
-                width: double.infinity,   
+                width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusButton),
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusButton,
+                      ),
                     ),
                     elevation: 0,
                   ),
-                  onPressed: () {
-                    Navigator.pushReplacement(  
-                      context,
-                      MaterialPageRoute(builder: (_) => const HomeScreen()),
-                    );
-                  },
-                  child: const Text(
-                    'Sign In',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
+                  onPressed: isLoading ? null : signIn,
+                  child: isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text('Sign In',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                 ),
               ),
 
@@ -124,10 +179,9 @@ class LoginScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text("Don't have an account? ",
-                        style: AppTextStyles.label),
+                    Text("Don't have an account? ", style: AppTextStyles.label),
                     GestureDetector(
-                      onTap: () {},   // hook up sign up later
+                      onTap: isLoading ? null : signUp, // hook up sign up later
                       child: const Text(
                         'Sign up',
                         style: TextStyle(
@@ -151,6 +205,7 @@ class LoginScreen extends StatelessWidget {
   Widget _buildTextField({
     required String label,
     required String hint,
+    required TextEditingController controller,
     bool obscure = false,
     TextInputType keyboard = TextInputType.text,
   }) {
@@ -160,6 +215,7 @@ class LoginScreen extends StatelessWidget {
         Text(label, style: AppTextStyles.label),
         const SizedBox(height: 6),
         TextField(
+          controller: controller,
           obscureText: obscure,
           keyboardType: keyboard,
           decoration: InputDecoration(
@@ -177,10 +233,7 @@ class LoginScreen extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 2,
-              ),
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
