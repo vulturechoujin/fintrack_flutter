@@ -28,4 +28,4 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
-    - backend/.env/
+    - assets/.env

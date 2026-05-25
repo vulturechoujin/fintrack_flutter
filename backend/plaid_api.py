@@ -99,7 +99,10 @@ def plaid_init(app):
 
             response = client.item_public_token_exchange(exchange_request)
             access_token = response["access_token"]
-            storeToken(access_token)
+            with open("plaid_token.json", "w") as file:
+                json.dump({"access_token": access_token}, file, indent=4)
+            #read storeToken note in store_token for the None -> AppAccountId
+            storeToken(access_token, getPlaidAcocuntId(), None)
             return jsonify({
                 "message": "Bank linked successfully",
                 "access_token": access_token
@@ -188,4 +191,4 @@ def getPlaidAccountInformationInClass():
     plaid_account_id = getPlaidAcocuntId()
     plaid_access_token = getToken()
     return PlaidAccount(plaid_account_id,
-                        "default",plaid_access_token)
+                        "default",plaid_access_token, None)
