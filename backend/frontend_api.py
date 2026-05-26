@@ -2,6 +2,8 @@ from flask import Flask,jsonify, request #flask is a micro web framework for pyt
 from plaid_api import transactionSync, getInstitutionsNameById, getPlaidAccountInformationInClass
 from class_schema import Transaction,PlaidAccount
 from database import supabase
+from database_operations import get_account_balance
+from algo.caculate_balance import updateBalanceAfterSyncing 
 #extract important data after transactionSync() request to store in database.
 def extract_transaction_data(transactions, app_account_id):
     formattedTransactions = []
@@ -46,15 +48,15 @@ def init_frontend(app):
                 "appAccountId": app_account_id,
                 "plaidAccessTokenEncrypted": None,
                 "balance": None
-            }, on_conflict="plaidAccountId").execute()
-
+            }, on_conflict="plaidAccountId").execute()        
         supabase.table("Transaction").upsert(addedInDictForm, on_conflict="transactionId").execute()
-
+        balance = getBalance()
+        updateBalanceAfterSyncing(app_account_id,balance)
         return jsonify(addedInDictForm)
     @app.route('/get-accountid',methods=['GET'])
     def getPlaidInstitution():
         return getInstitutionsNameById()    
     @app.route('/get-balance',methods=['GET'])
     def getBalance():
-        return jsonify(1005.0)#to be replace latter
+        return jsonify(get_account_balance())#to be replace latter
     

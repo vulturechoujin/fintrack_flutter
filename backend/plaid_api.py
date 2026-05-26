@@ -1,5 +1,6 @@
 #plaid API lib
 import plaid
+#PLAID
 from plaid.api import plaid_api
 from plaid.model.link_token_create_request import LinkTokenCreateRequest
 from plaid.model.link_token_create_request_user import LinkTokenCreateRequestUser
@@ -22,13 +23,16 @@ from plaid.model.transactions_refresh_request import TransactionsRefreshRequest
 from plaid.model.transactions_sync_request import TransactionsSyncRequest
 from plaid.model.sandbox_public_token_create_request_options import SandboxPublicTokenCreateRequestOptions
 from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCreateRequest
-from flask import Flask,jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
+from flask import jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
+
+#Necessary server libs
 import os #os is a library for interacting with the operating system, used here to access environment variables
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 import certifi
 import json
 from store_token import storeToken
 from class_schema import PlaidAccount
+from database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
 #get Token stored in json for testing.
 def getToken():
     #get access token after choosing institution in front end
@@ -62,7 +66,7 @@ client = plaid_api.PlaidApi(api_client)
 #Prevent certificatio error
 os.environ["SSL_CERT_FILE"] = certifi.where()
 
-#interacting with frontend and create a Plaid link token 
+#interacting with frontend and create a Plaid link token (may not be used)
 def plaid_init(app):
     @app.route('/create_link_token', methods=['GET'])
     def create_link_token():
@@ -131,15 +135,17 @@ def sandbox_create_access_token():
     print(exchange_response)
     storeToken(exchange_response['access_token'])
     return exchange_response['access_token']
+
 #creating new transaction
 def transactionRefresh():
     access_token = getToken()
     request = TransactionsRefreshRequest(access_token=access_token)
     response = client.transactions_refresh(request)
     return response
+
 #sync new transaction (will be modified to work with database)
-def transactionSync():
-    cursor = ""
+def transactionSync(plaidAccountId):
+    cursor = getPlaidAccountCursorInDatabaes(plaidAccountId)
     added = []
     modified = []
     removed = [] 
@@ -157,8 +163,7 @@ def transactionSync():
         removed.extend(response['removed'])
         has_more = response['has_more']
         cursor = response['next_cursor']
-    print(added[len(added)-2:len(added)])
-    return added[len(added)-2:len(added)]
+    updatePlaidAccountCursorInDatabase(cursor,plaidAccountId)
 
 #get specific account id of the sandbox environment
 def getPlaidAcocuntId():
@@ -166,6 +171,7 @@ def getPlaidAcocuntId():
     response = client.accounts_get(request)
     accounts = response['accounts']
     return accounts[0]["account_id"]
+
 #Get instituion name
 def getInstitionId(): 
     access_token = getToken()
@@ -176,6 +182,7 @@ def getInstitionId():
     response = client.item_get(request)
     # print(response)
     return response["item"]["institution_id"]
+
 def getInstitutionsNameById():
     insitution_id = getInstitionId()
     request = InstitutionsGetByIdRequest(
