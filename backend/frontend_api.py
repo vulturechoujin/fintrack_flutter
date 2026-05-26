@@ -27,12 +27,11 @@ def init_frontend(app):
         app_account_id = request.headers.get('X-User-Id', 'default')
 
         plaid_account = getPlaidAccountInformationInClass()
-
         supabase.table("PlaidAccount").upsert(
             {"plaidAccountId": plaid_account.plaidAccountId,
             "appAccountId": app_account_id,
             "plaidAccessTokenEncrypted": plaid_account.plaidAccessTokenEncrypted,
-            "balance": None},
+            "balance": 5000},
             on_conflict="plaidAccountId"
         ).execute()
 
