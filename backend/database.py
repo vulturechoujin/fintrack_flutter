@@ -1,8 +1,7 @@
 import os
-from dotenv import load_dotenv
+import dotenv
 from supabase import create_client
-
-load_dotenv()
+dotenv.load_dotenv('./assets/.env')
 #creating a connection to supabase
 supabase = create_client(
     os.environ.get("SUPABASE_URL"),

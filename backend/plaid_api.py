@@ -23,6 +23,8 @@ from plaid.model.transactions_refresh_request import TransactionsRefreshRequest
 from plaid.model.transactions_sync_request import TransactionsSyncRequest
 from plaid.model.sandbox_public_token_create_request_options import SandboxPublicTokenCreateRequestOptions
 from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCreateRequest
+from plaid.model.account_subtype import AccountSubtype
+
 from flask import jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
 
 #Necessary server libs
@@ -33,18 +35,7 @@ import json
 from store_token import storeToken
 from class_schema import PlaidAccount
 from database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
-#get Token stored in json for testing.
-def getToken():
-    #get access token after choosing institution in front end
-    try:
-        TOKEN_FILE = "plaid_token.json"
-
-        with open(TOKEN_FILE, "r") as file:
-            data = json.load(file)
-        access_token = data["access_token"]
-        return access_token
-    except Exception:
-        return ""
+from get_token import getToken
 #Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)
@@ -106,7 +97,7 @@ def plaid_init(app):
             with open("plaid_token.json", "w") as file:
                 json.dump({"access_token": access_token}, file, indent=4)
             #read storeToken note in store_token for the None -> AppAccountId
-            storeToken(access_token, getPlaidAcocuntId(), None)
+            storeToken(access_token, getPlaidAccountId(), None)
             return jsonify({
                 "message": "Bank linked successfully",
                 "access_token": access_token
@@ -144,8 +135,10 @@ def transactionRefresh():
     return response
 
 #sync new transaction (will be modified to work with database)
-def transactionSync(plaidAccountId):
-    cursor = getPlaidAccountCursorInDatabaes(plaidAccountId)
+def transactionSync(plaidAccountChecking=""):
+    # cursor = getPlaidAccountCursorInDatabaes(plaidAccountChecking)
+    # print(cursor)
+    cursor = ""
     added = []
     modified = []
     removed = [] 
@@ -163,14 +156,22 @@ def transactionSync(plaidAccountId):
         removed.extend(response['removed'])
         has_more = response['has_more']
         cursor = response['next_cursor']
-    updatePlaidAccountCursorInDatabase(cursor,plaidAccountId)
+    # print(cursor)
+    # updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking)
+    return added
 
+#get checking account id
+def getPlaidCheckingAccountId(accounts):
+    for account in accounts:
+        if(account.subtype == AccountSubtype("checking")):
+            return account["account_id"]
+    return ""
 #get specific account id of the sandbox environment
-def getPlaidAcocuntId():
+def getPlaidAccountId():
     request = AccountsGetRequest(access_token=getToken())
     response = client.accounts_get(request)
     accounts = response['accounts']
-    return accounts[0]["account_id"]
+    return getPlaidCheckingAccountId(accounts)
 
 #Get instituion name
 def getInstitionId(): 
@@ -195,7 +196,16 @@ def getInstitutionsNameById():
 #Use this function for database implementation method
 #For now, access token will be stored without encryption or hashing
 def getPlaidAccountInformationInClass():
-    plaid_account_id = getPlaidAcocuntId()
     plaid_access_token = getToken()
-    return PlaidAccount(plaid_account_id,
+    plaid_account_id = getPlaidAccountId()
+    return PlaidAccount("",plaid_account_id,
                         "default",plaid_access_token, None)
+
+#Item
+def getPlaidItem():
+    access_token = getToken()
+    request = ItemGetRequest(access_token=access_token)
+    response = client.item_get(request)
+    item = response['item']
+    print(item)
+    return item
