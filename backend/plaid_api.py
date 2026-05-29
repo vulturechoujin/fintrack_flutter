@@ -24,7 +24,8 @@ from plaid.model.transactions_sync_request import TransactionsSyncRequest
 from plaid.model.sandbox_public_token_create_request_options import SandboxPublicTokenCreateRequestOptions
 from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCreateRequest
 from plaid.model.account_subtype import AccountSubtype
-
+from plaid.model.sandbox_item_fire_webhook_request import SandboxItemFireWebhookRequest
+from plaid.model.webhook_type import WebhookType
 from flask import jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
 
 #Necessary server libs
@@ -36,6 +37,7 @@ from store_token import storeToken
 from class_schema import PlaidAccount
 from database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
 from get_token import getToken
+from flask_socketio import SocketIO, emit
 #Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)
@@ -57,9 +59,11 @@ client = plaid_api.PlaidApi(api_client)
 #Prevent certificatio error
 os.environ["SSL_CERT_FILE"] = certifi.where()
 
+
 #interacting with frontend and create a Plaid link token (may not be used)
-def plaid_init(app):
+def plaid_init(app,socketio):
     @app.route('/create_link_token', methods=['GET'])
+    
     def create_link_token():
         request = LinkTokenCreateRequest(
             products=[Products('auth'), Products('transactions')],
@@ -113,8 +117,8 @@ def sandbox_create_access_token():
     initial_products=[Products('transactions')],
     options = SandboxPublicTokenCreateRequestOptions(
         override_username = 'user_transactions_dynamic',
-        override_password = 'a'
-                                                    )
+        override_password = 'a',
+        webhook = 'https://catching-whiff-emu.ngrok-free.dev/plaid/webhook')
     )
     pt_response = client.sandbox_public_token_create(pt_request)
     # The generated public_token can now be
@@ -123,7 +127,6 @@ def sandbox_create_access_token():
         public_token=pt_response['public_token']
     )
     exchange_response = client.item_public_token_exchange(exchange_request)
-    print(exchange_response)
     storeToken(exchange_response['access_token'])
     return exchange_response['access_token']
 
@@ -137,7 +140,6 @@ def transactionRefresh():
 #sync new transaction (will be modified to work with database)
 def transactionSync(plaidAccountChecking=""):
     # cursor = getPlaidAccountCursorInDatabaes(plaidAccountChecking)
-    # print(cursor)
     cursor = ""
     added = []
     modified = []
@@ -156,7 +158,6 @@ def transactionSync(plaidAccountChecking=""):
         removed.extend(response['removed'])
         has_more = response['has_more']
         cursor = response['next_cursor']
-    # print(cursor)
     # updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking)
     return added
 
@@ -209,3 +210,12 @@ def getPlaidItem():
     item = response['item']
     print(item)
     return item
+#Webhook
+def fireItemWebhook():
+    access_token = getToken()
+    request = SandboxItemFireWebhookRequest(
+  access_token=access_token,
+    webhook_type= WebhookType("TRANSACTIONS"),
+    webhook_code="SYNC_UPDATES_AVAILABLE"
+)
+    response = client.sandbox_item_fire_webhook(request)

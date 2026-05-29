@@ -1,8 +1,9 @@
 #Transaction class is used between frontend and backend, stored in database. To get it, use transactionSync()
 class Transaction:
-    def __init__(self,transactionId,plaidAccountId,appAccountId,transferAmount,currency,date,transferType):
+    def __init__(self,transactionId,plaidTransactionId,plaidAccountChecking,appAccountId,transferAmount,currency,date,transferType):
         self.transactionId = transactionId
-        self.plaidAccountId = plaidAccountId
+        self.plaidTransactionId = plaidTransactionId
+        self.plaidAccountChecking = plaidAccountChecking
         self.appAccountId = appAccountId
         self.transferAmount = transferAmount
         self.currency = currency
