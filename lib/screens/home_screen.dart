@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/screens/base_client.dart';
 import 'package:fintrack_flutter/screens/test_web_socket.dart';
+import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -16,6 +17,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late Future<dynamic> balanceResponse;
   late Future<dynamic> transactionResponse;
+  final socket = socketService;
   @override
   void initState() {
     super.initState();
@@ -34,8 +36,11 @@ class _HomeScreenState extends State<HomeScreen> {
     var newMapValue =  jsonTransactionData.map((json)=>Transaction.fromJson(json)).toList();  
     return newMapValue;     
   }
-
-
+  @override
+  void dispose(){
+    socket.disconnect();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,18 +92,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text('Total Balance',
                     style: TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 4),
-                // Total balance label
-                FutureBuilder(future: balanceResponse, 
-                builder: (context,snapshot){
-              if(snapshot.hasData){
-                return Text(snapshot.data!,style: AppTextStyles.balance,);
-                // return Text(snapshot.data!,style: AppTextStyles.balance);
-              }else if(snapshot.hasError){
-                return Text('${snapshot.error}');//replace with error handling
-              }
-                return const CircularProgressIndicator(); 
-  }           ),
-
+                StreamBuilder(stream:socket.balanceStream, builder: (context,snapshot){
+                      if(snapshot.hasData){
+                        return Text(snapshot.data!,style: AppTextStyles.balance,);
+                      }
+                      else if(snapshot.hasError){
+                        return Text('${snapshot.error}');//replace with error handling
+                      }
+                      else{
+                        return const CircularProgressIndicator(); 
+                      }
+                    }),
                 // Balance amount
                 // const Text('\$1,247.60', style: AppTextStyles.balance),
 
@@ -150,23 +154,23 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          // Expanded(
-          //   child:FutureBuilder(future: transactionResponse, builder: (context,snapshot){
-          //         if(snapshot.hasData){
-          //           List<Transaction> transactionData = snapshot.data!;
-          //           return ListView.builder(
-          //             itemCount: transactionData.length,
-          //             itemBuilder: (context,index){
-          //               return Text(transactionData[index].transferType); //To be continued by my wondf teammate
-          //           });
-          //         }
-          //         else if(snapshot.hasError){
-          //           debugPrint('${snapshot.error}');
-          //           Text('${snapshot.error}');
-          //         }
-          //         return Center(child:const CircularProgressIndicator(),); 
-          //       })
-          // ),
+          Expanded(
+            child:FutureBuilder(future: transactionResponse, builder: (context,snapshot){
+                  if(snapshot.hasData){
+                    List<Transaction> transactionData = snapshot.data!;
+                    return ListView.builder(
+                      itemCount: transactionData.length,
+                      itemBuilder: (context,index){
+                        return Text(transactionData[index].transferType); //To be continued by my wondf teammate
+                    });
+                  }
+                  else if(snapshot.hasError){
+                    debugPrint('${snapshot.error}');
+                    Text('${snapshot.error}');
+                  }
+                  return Center(child:const CircularProgressIndicator(),); 
+                })
+          ),
           SocketStream(),
         ],
       ),
