@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/screens/base_client.dart';
+import 'package:fintrack_flutter/screens/test_web_socket.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -149,23 +150,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          Expanded(
-            child:FutureBuilder(future: transactionResponse, builder: (context,snapshot){
-                  if(snapshot.hasData){
-                    List<Transaction> transactionData = snapshot.data!;
-                    return ListView.builder(
-                      itemCount: transactionData.length,
-                      itemBuilder: (context,index){
-                        return Text(transactionData[index].transferType); //To be continued by my wondf teammate
-                    });
-                  }
-                  else if(snapshot.hasError){
-                    debugPrint('${snapshot.error}');
-                    Text('${snapshot.error}');
-                  }
-                  return Center(child:const CircularProgressIndicator(),); 
-                })
-          ),
+          // Expanded(
+          //   child:FutureBuilder(future: transactionResponse, builder: (context,snapshot){
+          //         if(snapshot.hasData){
+          //           List<Transaction> transactionData = snapshot.data!;
+          //           return ListView.builder(
+          //             itemCount: transactionData.length,
+          //             itemBuilder: (context,index){
+          //               return Text(transactionData[index].transferType); //To be continued by my wondf teammate
+          //           });
+          //         }
+          //         else if(snapshot.hasError){
+          //           debugPrint('${snapshot.error}');
+          //           Text('${snapshot.error}');
+          //         }
+          //         return Center(child:const CircularProgressIndicator(),); 
+          //       })
+          // ),
+          SocketStream(),
         ],
       ),
     );

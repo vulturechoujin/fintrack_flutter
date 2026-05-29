@@ -1,29 +1,17 @@
-import 'package:socket_io_client/socket_io_client.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
-//Create a class for socket service
 class SocketService {
-  late Socket socket;
+  late WebSocketChannel channel;
 
   void connect() {
-    socket = io(
-      'https://catching-whiff-emu.ngrok-free.dev/plaid/webhook',
-      OptionBuilder()
-          .setTransports(['websocket']) // for Flutter or Dart VM
-          .disableAutoConnect() // disable auto-connection
-          .build(),
+    channel = WebSocketChannel.connect(
+      Uri.parse('ws://10.0.2.2:8000/ws'),
     );
-
-    socket.connect(); //connnect
-
-    socket.onConnect((_) {
-      print('connected');
-    });
-    socket.on('message', (data) {
-      print('received: $data');
-    });
   }
 
+  Stream get stream => channel.stream;
   void disconnect() {
-    socket.disconnect();
+    channel.sink.close();
   }
 }
+final socketService = SocketService();

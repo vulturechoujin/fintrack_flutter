@@ -26,6 +26,14 @@ def getAlltransactionsInDatabase():
     # print(response)
     return response["data"]
 
+#get last 3 transactions
+def getLastThreeTransactionInDatabase():
+    response = (supabase.table("Transaction")
+                .select("*")
+                .order('transferDate',desc=True)
+                .limit(3)
+                .execute())
+
 #store a new transaction
 def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category):
     response = (supabase.table("Transaction")
@@ -54,9 +62,18 @@ def getPlaidAccountCursorInDatabaes(plaidAccountChecking=""):
                 .eq("plaidAccountChecking", plaidAccountChecking)
                 .execute())
     return response.data[0]["cursor"]
+#Updating cursor
 def updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking):
     response  = (supabase.table("PlaidAccount")
                  .update({"cursor":cursor})
                  .eq("plaidAccountChecking",plaidAccountChecking)
                  .execute())
     # print(response)
+
+#Get app account id through plaid account checking
+def getAppAccountIdWithPlaidAccountChecking(plaidAccountChecking):
+    response = (supabase.table("PlaidAcocunt")
+                .select("appAccountId")
+                .eq("plaidAccountChecking"),plaidAccountChecking
+                .execute())
+    return response.data["appAccountId"]

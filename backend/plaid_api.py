@@ -1,3 +1,4 @@
+from fastapi import Request
 #plaid API lib
 import plaid
 #PLAID
@@ -61,8 +62,8 @@ os.environ["SSL_CERT_FILE"] = certifi.where()
 
 
 #interacting with frontend and create a Plaid link token (may not be used)
-def plaid_init(app,socketio):
-    @app.route('/create_link_token', methods=['GET'])
+def plaid_init(app):
+    @app.get('/create_link_token')
     
     def create_link_token():
         request = LinkTokenCreateRequest(
@@ -81,12 +82,12 @@ def plaid_init(app,socketio):
         response = client.link_token_create(request) #response of requesting link token creation
         print(response)
         link_token = response['link_token']
-        return jsonify({
+        return ({
             "link_token": link_token
         })
     #exchange public token route with frontend
-    @app.route('/exchange_public_token', methods=['POST'])
-    def exchange_public_token():
+    @app.post('/exchange_public_token')
+    def exchange_public_token(request:Request):
         try:
             data = request.get_json()
 
