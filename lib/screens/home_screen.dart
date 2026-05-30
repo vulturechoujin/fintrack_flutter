@@ -17,11 +17,16 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late Future<dynamic> balanceResponse;
   late Future<dynamic> transactionResponse;
+  String displayName = 'student';
   @override
   void initState() {
     super.initState();
     balanceResponse = getBalance();
     transactionResponse = getTransactionResponse();
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user != null) {
+      displayName = user.userMetadata?['display_name'] ?? 'Student';
+    }
   }
 
   Future<dynamic> getBalance() async {
@@ -79,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -87,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                         Text(
-                          'Student',
+                          displayName,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 20,
@@ -111,8 +116,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Icon(Icons.logout, size: 18, color: Colors.red),
                               SizedBox(width: 8),
-                              Text('Sign out',
-                                  style: TextStyle(color: Colors.red, fontSize: 14)),
+                              Text(
+                                'Sign out',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 14,
+                                ),
+                              ),
                             ],
                           ),
                         ),
