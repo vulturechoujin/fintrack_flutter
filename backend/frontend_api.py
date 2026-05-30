@@ -67,5 +67,5 @@ def init_frontend(app):
         background_tasks.add_task(process_sync_request)
         new_balance = 4900
         for connection in connections:
-            await connection.send_json({"type":"transaction_update"})
+            await connection.send_json({"type":"transaction_update","new_balance":new_balance})
         return {"ok":True}
