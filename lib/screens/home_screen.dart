@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/screens/base_client.dart';
+import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,21 +21,39 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     balanceResponse = getBalance();
-    transactionResponse =  getTransactionResponse();
-  }
-  Future<dynamic> getBalance() async{
-    var response = await BaseClient().get('/get-balance').catchError((err){throw err;});
-    if(response==null) throw HttpException("An error has happen");
-    return response;
-  }
-    Future<dynamic> getTransactionResponse() async{
-    var response = await BaseClient().get('/get-transaction').catchError((err){throw err;});
-    if(response==null) throw HttpException("An error has happen");
-    var jsonTransactionData = jsonDecode(response) as List<dynamic>;
-    var newMapValue =  jsonTransactionData.map((json)=>Transaction.fromJson(json)).toList();  
-    return newMapValue;     
+    transactionResponse = getTransactionResponse();
   }
 
+  Future<dynamic> getBalance() async {
+    var response = await BaseClient().get('/get-balance').catchError((err) {
+      throw err;
+    });
+    if (response == null) throw HttpException("An error has happen");
+    return response;
+  }
+
+  Future<dynamic> getTransactionResponse() async {
+    var response = await BaseClient().get('/get-transaction').catchError((err) {
+      throw err;
+    });
+    if (response == null) throw HttpException("An error has happen");
+    var jsonTransactionData = jsonDecode(response) as List<dynamic>;
+    var newMapValue = jsonTransactionData
+        .map((json) => Transaction.fromJson(json))
+        .toList();
+    return newMapValue;
+  }
+
+  Future<void> signOut() async {
+    await Supabase.instance.client.auth.signOut();
+    if (mounted) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false, // clears entire navigation stack
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: const Color(0xFFF3F4F6),
       body: Column(
         children: [
-
           //blue header card
           Container(
             width: double.infinity,
@@ -56,7 +75,6 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 // Welcome + avatar
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -64,43 +82,78 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Welcome back,',
-                            style: TextStyle(color: Colors.white70, fontSize: 13)),
-                        Text('Student',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            )),
+                        Text(
+                          'Welcome back,',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                        Text(
+                          'Student',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Colors.white.withValues(alpha: 0.2),
-                      child: const Icon(Icons.person, color: Colors.white, size: 22),
+                    PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'signout') signOut();
+                      },
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      itemBuilder: (context) => [
+                        const PopupMenuItem(
+                          value: 'signout',
+                          child: Row(
+                            children: [
+                              Icon(Icons.logout, size: 18, color: Colors.red),
+                              SizedBox(width: 8),
+                              Text('Sign out',
+                                  style: TextStyle(color: Colors.red, fontSize: 14)),
+                            ],
+                          ),
+                        ),
+                      ],
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.white.withValues(alpha: 0.2),
+                        child: const Icon(
+                          Icons.person,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
                     ),
                   ],
                 ),
 
                 const SizedBox(height: 20),
-                const Text('Total Balance',
-                    style: TextStyle(color: Colors.white70, fontSize: 13)),
+                const Text(
+                  'Total Balance',
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                ),
                 const SizedBox(height: 4),
                 // Total balance label
-                FutureBuilder(future: balanceResponse, 
-                builder: (context,snapshot){
-              if(snapshot.hasData){
-                return Text(snapshot.data!,style: AppTextStyles.balance,);
-                // return Text(snapshot.data!,style: AppTextStyles.balance);
-              }else if(snapshot.hasError){
-                return Text('${snapshot.error}');//replace with error handling
-              }
-                return const CircularProgressIndicator(); 
-  }           ),
+                FutureBuilder(
+                  future: balanceResponse,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
+                      return Text(snapshot.data!, style: AppTextStyles.balance);
+                      // return Text(snapshot.data!,style: AppTextStyles.balance);
+                    } else if (snapshot.hasError) {
+                      return Text(
+                        '${snapshot.error}',
+                      ); //replace with error handling
+                    }
+                    return const CircularProgressIndicator();
+                  },
+                ),
 
                 // Balance amount
                 // const Text('\$1,247.60', style: AppTextStyles.balance),
-
                 const SizedBox(height: 16),
 
                 // Income + Expense chips
@@ -125,12 +178,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Spending Overview',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 16)),
-                    Text('This Week',
-                        style: AppTextStyles.label
-                            .copyWith(color: AppColors.primary)),
+                    const Text(
+                      'Spending Overview',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      'This Week',
+                      style: AppTextStyles.label.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -142,29 +202,36 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(AppSizes.radiusCard),
                   ),
                   child: const Center(
-                    child: Text('Chart coming soon',
-                        style: TextStyle(color: AppColors.textGrey)),
+                    child: Text(
+                      'Chart coming soon',
+                      style: TextStyle(color: AppColors.textGrey),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           Expanded(
-            child:FutureBuilder(future: transactionResponse, builder: (context,snapshot){
-                  if(snapshot.hasData){
-                    List<Transaction> transactionData = snapshot.data!;
-                    return ListView.builder(
-                      itemCount: transactionData.length,
-                      itemBuilder: (context,index){
-                        return Text(transactionData[index].transferType); //To be continued by my wondf teammate
-                    });
-                  }
-                  else if(snapshot.hasError){
-                    debugPrint('${snapshot.error}');
-                    Text('${snapshot.error}');
-                  }
-                  return Center(child:const CircularProgressIndicator(),); 
-                })
+            child: FutureBuilder(
+              future: transactionResponse,
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  List<Transaction> transactionData = snapshot.data!;
+                  return ListView.builder(
+                    itemCount: transactionData.length,
+                    itemBuilder: (context, index) {
+                      return Text(
+                        transactionData[index].transferType,
+                      ); //To be continued by my wondf teammate
+                    },
+                  );
+                } else if (snapshot.hasError) {
+                  debugPrint('${snapshot.error}');
+                  Text('${snapshot.error}');
+                }
+                return Center(child: const CircularProgressIndicator());
+              },
+            ),
           ),
         ],
       ),
@@ -193,14 +260,18 @@ class _HomeScreenState extends State<HomeScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
-              Text(amount,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  )),
+              Text(
+                label,
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
+              ),
+              Text(
+                amount,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
             ],
           ),
         ],
