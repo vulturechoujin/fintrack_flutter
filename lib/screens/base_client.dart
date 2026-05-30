@@ -26,7 +26,6 @@ class BaseClient {
   Future<dynamic> get(String api) async{
     var url = Uri.parse(baseUrl + api);
     var response = await client.get(url, headers : getHeaders());
-    print(response.statusCode);
     if(response.statusCode==200){
       return response.body;
     }

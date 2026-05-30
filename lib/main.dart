@@ -1,3 +1,4 @@
+import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/screens/entry_screen.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
@@ -13,13 +14,12 @@ void main() async {
     url: dotenv.env['SUPABASE_URL'] ?? '',
     anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
   );
-
+  socketService.connect();
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

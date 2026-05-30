@@ -1,0 +1,5 @@
+ALTER TABLE "Transaction"
+ALTER COLUMN "transferAmount" TYPE DECIMAL(10,2);
+
+ALTER TABLE "PlaidAccount"
+ALTER COLUMN "balance" TYPE DECIMAL(10,2);

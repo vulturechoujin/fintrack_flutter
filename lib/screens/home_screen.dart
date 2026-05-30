@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/screens/base_client.dart';
+import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -13,28 +16,48 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Future<dynamic> balanceResponse;
   late Future<dynamic> transactionResponse;
+  final socket = socketService;
+  double? _balance;
+  late StreamSubscription balanceSubscription;
   @override
   void initState() {
     super.initState();
-    balanceResponse = getBalance();
-    transactionResponse =  getTransactionResponse();
+    loadBalance();
+    balanceSubscription = socket.balanceStream.listen((newBalance){
+      setState(() {
+        _balance = newBalance;
+      });
+    });
+    transactionResponse = getTransactionResponse();
   }
   Future<dynamic> getBalance() async{
     var response = await BaseClient().get('/get-balance').catchError((err){throw err;});
     if(response==null) throw HttpException("An error has happen");
     return response;
   }
-    Future<dynamic> getTransactionResponse() async{
+  Future<dynamic> getTransactionResponse() async{
     var response = await BaseClient().get('/get-transaction').catchError((err){throw err;});
     if(response==null) throw HttpException("An error has happen");
     var jsonTransactionData = jsonDecode(response) as List<dynamic>;
     var newMapValue =  jsonTransactionData.map((json)=>Transaction.fromJson(json)).toList();  
     return newMapValue;     
   }
-
-
+  Future<void> loadBalance() async{
+    try{
+      final newBalance = await getBalance();
+      setState((){
+        _balance = double.parse(newBalance);
+      });
+    }catch(e){
+      rethrow;
+    }
+  }
+  @override
+  void dispose(){
+    socket.disconnect();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -86,18 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Text('Total Balance',
                     style: TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 4),
-                // Total balance label
-                FutureBuilder(future: balanceResponse, 
-                builder: (context,snapshot){
-              if(snapshot.hasData){
-                return Text(snapshot.data!,style: AppTextStyles.balance,);
-                // return Text(snapshot.data!,style: AppTextStyles.balance);
-              }else if(snapshot.hasError){
-                return Text('${snapshot.error}');//replace with error handling
-              }
-                return const CircularProgressIndicator(); 
-  }           ),
-
+                _balance==null?CircularProgressIndicator():Text(_balance.toString(),style: AppTextStyles.balance),
                 // Balance amount
                 // const Text('\$1,247.60', style: AppTextStyles.balance),
 
