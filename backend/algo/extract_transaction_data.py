@@ -1,3 +1,5 @@
+from plaid_api import getPlaidAccountId
+from class_schema import Transaction
 #extract important data after transactionSync() request to store in database.
 def extract_transaction_data(transactions,  app_account_id):
     checking_account_transaction = []
