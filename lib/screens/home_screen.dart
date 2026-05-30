@@ -8,7 +8,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final String? displayName;
+  const HomeScreen({super.key, this.displayName});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -23,10 +24,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     balanceResponse = getBalance();
     transactionResponse = getTransactionResponse();
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user != null) {
-      displayName = user.userMetadata?['display_name'] ?? 'Student';
-    }
+    
+    displayName = widget.displayName ?? 
+    Supabase.instance.client.auth.currentUser?.userMetadata?['display_name'] ?? 
+    'Student';
   }
 
   Future<dynamic> getBalance() async {
