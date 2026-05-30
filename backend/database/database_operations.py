@@ -7,7 +7,6 @@ def getAccountBalanceFromDatabase(plaidAccountChecking):
                 .select("balance")
                 .eq("plaidAccountChecking",plaidAccountChecking)
                 .execute())
-    # print(response)
     return response.data[0]["balance"]
 #updating account balance
 def updateAccountBalanceInDatabase(plaidAccountChecking, balance):
@@ -33,6 +32,7 @@ def getLastThreeTransactionInDatabase():
                 .order('transferDate',desc=True)
                 .limit(3)
                 .execute())
+    return response.data
 
 #store a new transaction
 def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category):

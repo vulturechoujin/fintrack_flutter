@@ -1,5 +1,5 @@
 from fastapi import WebSocket,WebSocketDisconnect,Header,Request,BackgroundTasks
-from services.plaid_api import transactionSync, getInstitutionsNameById, getPlaidAccountInformationInClass,getPlaidAccountId #
+from services.plaid_api import transactionSync, getInstitutionsNameById, getPlaidAccountInformationInClass,getPlaidAccountId,fireItemWebhook #
 from schema.class_schema import Transaction,PlaidAccount
 from database.database import supabase
 from database.database_operations import getAccountBalanceFromDatabase,getLastThreeTransactionInDatabase
@@ -23,17 +23,18 @@ def init_frontend(app):
         
     @app.get('/get-transaction')
     def getTransaction():
-        added = getLastThreeTransactionInDatabase()
-        return added
+        process_sync_request()
+        fireItemWebhook() 
+        listOfTransaction = getLastThreeTransactionInDatabase()
+        return listOfTransaction
     @app.get('/get-institution')
     def getPlaidInstitution():
         return getInstitutionsNameById()    
-    
     @app.get('/get-balance')
     def getBalance():
-        # plaid_account_id = getPlaidAccountId()
-        # return jsonify(getAccountBalanceFromDatabase(plaid_account_id))#to be replace latter
-        return 5000
+        plaid_account_id = getPlaidAccountId()
+        balance = getAccountBalanceFromDatabase(plaid_account_id)
+        return balance#to be replace latter
     #web socket endpoint
     @app.websocket('/ws')
     async def plaid_webhook(websocket:WebSocket):
@@ -48,7 +49,8 @@ def init_frontend(app):
     async def webhook(request:Request):
         data = await request.body()
         print("webhook received",data)
-        process_sync_request()
+        new_balance = process_sync_request()
+        print(new_balance)
         for connection in connections:
             await connection.send_json({"type":"balance_update","new_balance":new_balance})
         return {"ok":True}
