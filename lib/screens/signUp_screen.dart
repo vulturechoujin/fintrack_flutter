@@ -78,6 +78,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
         successMessage =
             'Account created! Check your email to confirm your account.';
       });
+
+      await Future.delayed(const Duration(seconds: 2));
+        if (mounted) {
+            Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const LoginScreen()),
+          );
+        }
+
     } on AuthException catch (e) {
       setState(() => errorMessage = e.message);
     } finally {
