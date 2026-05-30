@@ -1,8 +1,8 @@
 from fastapi import WebSocket,WebSocketDisconnect,Header,Request,BackgroundTasks
-from plaid_api import transactionSync, getInstitutionsNameById, getPlaidAccountInformationInClass,getPlaidAccountId #
-from class_schema import Transaction,PlaidAccount
-from database import supabase
-from database_operations import getAccountBalanceFromDatabase
+from services.plaid_api import transactionSync, getInstitutionsNameById, getPlaidAccountInformationInClass,getPlaidAccountId #
+from schema.class_schema import Transaction,PlaidAccount
+from database.database import supabase
+from database.database_operations import getAccountBalanceFromDatabase,getLastThreeTransactionInDatabase
 from algo.caculate_balance import updateBalanceAfterSyncing
 from algo.extract_transaction_data import extract_transaction_data
 from algo.process_sync_request import process_sync_request
@@ -22,24 +22,9 @@ def init_frontend(app):
             ).execute()
         
     @app.get('/get-transaction')
-    def getTransaction(x_user_id:str = Header(None)):
-        # get user id
-        app_account_id = x_user_id
-        plaid_account = getPlaidAccountInformationInClass()
-        plaid_account_checking_id = plaid_account.plaidAccountChecking
-        added = transactionSync(plaid_account_checking_id)
-        added = extract_transaction_data(added, app_account_id)
-        addedInJson = []
-        for obj in added:
-            objDictCopy = obj.__dict__.copy()
-            objDictCopy.pop("transactionId", None)
-            if objDictCopy.get("transferDate"):
-                objDictCopy["transferDate"] = objDictCopy["transferDate"].isoformat()
-            addedInJson.append(objDictCopy)
-            # supabase.table("Transaction").upsert(objDictCopy, on_conflict="transactionId",ignore_duplicates=True).execute()
-        # balance = getAccountBalanceFromDatabase(plaid_account_checking_id)
-        # updateBalanceAfterSyncing(app_account_id,balance)
-        return (addedInJson[len(addedInJson)-3:len(addedInJson)])
+    def getTransaction():
+        added = getLastThreeTransactionInDatabase()
+        return added
     @app.get('/get-institution')
     def getPlaidInstitution():
         return getInstitutionsNameById()    
@@ -56,16 +41,14 @@ def init_frontend(app):
         try:
             connections.append(websocket)
             while True:
-                await websocket.receive_text("something")
+                await websocket.receive_text()
         except WebSocketDisconnect:
-            connections.remove(websocket)
             print("Client disconnected")
     @app.post('/plaid/webhook')
-    async def webhook(request:Request,background_tasks:BackgroundTasks):
+    async def webhook(request:Request):
         data = await request.body()
         print("webhook received",data)
-        background_tasks.add_task(process_sync_request)
-        new_balance = 4900
+        process_sync_request()
         for connection in connections:
-            await connection.send_json({"type":"transaction_update","new_balance":new_balance})
+            await connection.send_json({"type":"balance_update","new_balance":new_balance})
         return {"ok":True}

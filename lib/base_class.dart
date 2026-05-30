@@ -5,7 +5,6 @@ class Transaction {
   final String? transactionId;
   final String plaidTransactionId;
   final String plaidAccountChecking;
-  final String appAccountId;
   final double transferAmount;
   final String currency;
   final String transferDate;
@@ -13,7 +12,6 @@ class Transaction {
   Transaction({this.transactionId,
   required this.plaidTransactionId,
   required this.plaidAccountChecking, 
-  required this.appAccountId, 
   required this.transferAmount,
   required this.currency,
   required this.transferDate,

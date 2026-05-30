@@ -1,4 +1,4 @@
-from database_operations import updateAccountBalanceInDatabase
+from database.database_operations import updateAccountBalanceInDatabase
 def updateBalanceAfterSyncing(plaidAccountChecking,balance,added):
     newBalance = balance
     for transaction in added:

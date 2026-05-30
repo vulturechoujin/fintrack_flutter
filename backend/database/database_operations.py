@@ -1,5 +1,5 @@
 import os
-from database import supabase
+from database.database import supabase
 #Client type
 #get account balance
 def getAccountBalanceFromDatabase(plaidAccountChecking):
@@ -69,11 +69,3 @@ def updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking):
                  .eq("plaidAccountChecking",plaidAccountChecking)
                  .execute())
     # print(response)
-
-#Get app account id through plaid account checking
-def getAppAccountIdWithPlaidAccountChecking(plaidAccountChecking):
-    response = (supabase.table("PlaidAcocunt")
-                .select("appAccountId")
-                .eq("plaidAccountChecking"),plaidAccountChecking
-                .execute())
-    return response.data["appAccountId"]

@@ -1,2 +1,2 @@
-import plaid_api
-plaid_api.fireItemWebhook()
+from services.plaid_api import fireItemWebhook
+fireItemWebhook()

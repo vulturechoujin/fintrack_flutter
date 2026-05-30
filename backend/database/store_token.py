@@ -1,5 +1,5 @@
 import json #library for serializing obj to JSON format for writing file
-from database import supabase
+from database.database import supabase
 
 def storeToken(access_token, plaid_account_id="", app_account_id=""):
     TOKEN_FILE = "plaid_token.json"

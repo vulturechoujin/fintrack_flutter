@@ -27,18 +27,15 @@ from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCr
 from plaid.model.account_subtype import AccountSubtype
 from plaid.model.sandbox_item_fire_webhook_request import SandboxItemFireWebhookRequest
 from plaid.model.webhook_type import WebhookType
-from flask import jsonify,request #flask is a micro web framework for python, jsonify is used to convert python objects to json format
-
 #Necessary server libs
 import os #os is a library for interacting with the operating system, used here to access environment variables
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 import certifi
 import json
-from store_token import storeToken
-from class_schema import PlaidAccount
-from database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
-from get_token import getToken
-from flask_socketio import SocketIO, emit
+from database.store_token import storeToken
+from schema.class_schema import PlaidAccount
+from database.database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
+from database.get_token import getToken
 #Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)

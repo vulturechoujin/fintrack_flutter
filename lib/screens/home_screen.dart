@@ -36,11 +36,11 @@ class _HomeScreenState extends State<HomeScreen> {
     var newMapValue =  jsonTransactionData.map((json)=>Transaction.fromJson(json)).toList();  
     return newMapValue;     
   }
-  @override
-  void dispose(){
-    socket.disconnect();
-    super.dispose();
-  }
+  // @override
+  // void dispose(){
+  //   socket.disconnect();
+  //   super.dispose();
+  // }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -94,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 4),
                 StreamBuilder(stream:socket.balanceStream, builder: (context,snapshot){
                       if(snapshot.hasData){
-                        return Text(snapshot.data!,style: AppTextStyles.balance,);
+                        return Text(snapshot.data!.toString(),style: AppTextStyles.balance,);
                       }
                       else if(snapshot.hasError){
                         return Text('${snapshot.error}');//replace with error handling
@@ -171,7 +171,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   return Center(child:const CircularProgressIndicator(),); 
                 })
           ),
-          SocketStream(),
         ],
       ),
     );
