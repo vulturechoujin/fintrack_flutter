@@ -1,4 +1,5 @@
 import 'package:fintrack_flutter/screens/home_screen.dart';
+import 'package:fintrack_flutter/screens/signUp_screen.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,23 +34,6 @@ class LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(builder: (_) => const HomeScreen()),
         );
       } 
-    } on AuthException catch (e) {
-      setState(() { errorMessage = e.message; });
-    } finally {
-      setState(() { isLoading = false; });
-    }
-  }
-
-  Future<void> signUp() async {
-    print("Email: ${emailController.text.trim()}");
-    print("Password: ${passwordController.text.trim()}");
-    setState(() { isLoading = true; errorMessage = null; });
-    try {
-      await Supabase.instance.client.auth.signUp(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
-      );
-      setState(() { errorMessage = 'Check your email to confirm your account.'; });
     } on AuthException catch (e) {
       setState(() { errorMessage = e.message; });
     } finally {
@@ -181,7 +165,12 @@ class LoginScreenState extends State<LoginScreen> {
                   children: [
                     Text("Don't have an account? ", style: AppTextStyles.label),
                     GestureDetector(
-                      onTap: isLoading ? null : signUp, // hook up sign up later
+                      onTap: isLoading ? null : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                       );
+                     },
                       child: const Text(
                         'Sign up',
                         style: TextStyle(
