@@ -68,30 +68,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
       final userId = response.user?.id;
       if (userId != null) {
-        try {
-          final response = await Supabase.instance.client.auth.signUp(
-            email: emailController.text.trim(),
-            password: passwordController.text.trim(),
-            data: {'display_name': fullNameController.text.trim()},
-          );
+        await Supabase.instance.client.from('AppAccount').insert({
+          'appAccountId': userId,
+          'displayName': fullNameController.text.trim(),
+        });
+      }
 
-          final userId = response.user?.id;
-          if (userId != null) {
-            await Supabase.instance.client.from('AppAccount').insert({
-              'appAccountId': userId,
-              'displayName': fullNameController.text.trim(),
-            });
-          }
-
-          setState(() {
-            successMessage =
-                'Account created! Check your email to confirm your account.';
-          });
-        } on AuthException catch (e) {
-          setState(() => errorMessage = e.message);
-        } finally {
-          setState(() => isLoading = false);
-        }
+      setState(() {
+        successMessage =
+            'Account created! Check your email to confirm your account.';
+      });
+    } on AuthException catch (e) {
+      setState(() => errorMessage = e.message);
+    } finally {
+      setState(() => isLoading = false);
+    }
   }
 
   @override
