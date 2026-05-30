@@ -60,19 +60,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     try {
-      await Supabase.instance.client.auth.signUp(
+      final response = await Supabase.instance.client.auth.signUp(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
         data: {'display_name': fullNameController.text.trim()},
       );
-      setState(() {
-        successMessage = 'Account created! Check your email to confirm your account.';
-      });
-    } on AuthException catch (e) {
-      setState(() => errorMessage = e.message);
-    } finally {
-      setState(() => isLoading = false);
-    }
+
+      final userId = response.user?.id;
+      if (userId != null) {
+        try {
+          final response = await Supabase.instance.client.auth.signUp(
+            email: emailController.text.trim(),
+            password: passwordController.text.trim(),
+            data: {'display_name': fullNameController.text.trim()},
+          );
+
+          final userId = response.user?.id;
+          if (userId != null) {
+            await Supabase.instance.client.from('AppAccount').insert({
+              'appAccountId': userId,
+              'displayName': fullNameController.text.trim(),
+            });
+          }
+
+          setState(() {
+            successMessage =
+                'Account created! Check your email to confirm your account.';
+          });
+        } on AuthException catch (e) {
+          setState(() => errorMessage = e.message);
+        } finally {
+          setState(() => isLoading = false);
+        }
   }
 
   @override
@@ -112,10 +131,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 6),
               const Center(
-                child: Text(
-                  'Join NUSave today',
-                  style: AppTextStyles.subtitle,
-                ),
+                child: Text('Join NUSave today', style: AppTextStyles.subtitle),
               ),
 
               const SizedBox(height: 40),
@@ -200,7 +216,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusButton),
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusButton,
+                      ),
                     ),
                     elevation: 0,
                   ),
@@ -225,7 +243,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Already have an account? ', style: AppTextStyles.label),
+                    Text(
+                      'Already have an account? ',
+                      style: AppTextStyles.label,
+                    ),
                     GestureDetector(
                       onTap: isLoading
                           ? null
