@@ -23,7 +23,7 @@ def getAlltransactionsInDatabase():
                 .select("*")
                 .execute())
     # print(response)
-    return response["data"]
+    return response.data
 
 #get last 3 transactions
 def getLastThreeTransactionInDatabase():
@@ -45,7 +45,7 @@ def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category)
                     "category": category
                 })
                 .execute())
-    return response["data"]
+    return response.data
 
 # Editing a transaction amount
 def editTransactionAmountInDatabase(transactionId, newAmount):
