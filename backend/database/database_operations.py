@@ -69,3 +69,7 @@ def updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking):
                  .eq("plaidAccountChecking",plaidAccountChecking)
                  .execute())
     # print(response)
+
+#get access token
+def getAccessTokenInDatabase():
+    return 500

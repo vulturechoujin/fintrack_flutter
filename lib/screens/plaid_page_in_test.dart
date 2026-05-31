@@ -45,7 +45,6 @@ class _PlaidPageState extends State<PlaidPage> {
           "public_token": publicToken,
         }),
       );
-      print("Bank linked successfully!");
       if(context.mounted){
         Navigator.of(context).push( MaterialPageRoute<void>(
         builder: (context) => const HomeScreen(), //Transition to home screen
@@ -55,7 +54,7 @@ class _PlaidPageState extends State<PlaidPage> {
     });
 
     PlaidLink.onExit.listen((exit) {
-      print("User exited Plaid");
+      debugPrint("User exited Plaid");
     });
   }
   

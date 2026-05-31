@@ -13,7 +13,6 @@ def init_frontend(app):
     @app.post('/create-plaid-account')
     def createPlaidAccount(x_user_id:str = Header(None)):
         app_account_id = x_user_id
-        plaid_account = getPlaidAccountInformationInClass()
         response = supabase.table("PlaidAccount").upsert(
             {"appAccountId": app_account_id,
                 "plaidAccountChecking":plaid_account.plaidAccountChecking,
