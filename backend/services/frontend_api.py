@@ -7,7 +7,7 @@ from algo.caculate_balance import updateBalanceAfterSyncing
 from algo.extract_transaction_data import extract_transaction_data
 from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
-from services.plaid_api import client
+from services.plaid_api import client, sandbox_create_access_token
 from plaid.model.accounts_get_request import AccountsGetRequest
 #Websocket and RestfulAPI
 connections = []
@@ -16,19 +16,15 @@ def init_frontend(app):
     @app.post('/create-plaid-account')
     async def createPlaidAccount(request: Request, x_user_id:str = Header(None)):
         try:
-            data = await request .json();
-            public_token = data["public_token"]
             app_account_id = x_user_id
 
-            exchange_request = ItemPublicTokenExchangeRequest(public_token=public_token);
-            exchange_response = client.item_public_token_exchange(exchange_request)
-            access_token = exchange_response["access_token"]
+            access_token = sandbox_create_access_token()
 
-            plaid_account_checking = getPlaidAccountId();
+            plaid_account_checking = getPlaidAccountId()
 
             accounts_response = client.accounts_get(AccountsGetRequest(access_token=access_token))
             accounts = accounts_response['accounts']
-            balance = 0;
+            balance = None
             for account in accounts:
                 if account['account_id'] == plaid_account_checking:
                     balance = account['balances']['current']
