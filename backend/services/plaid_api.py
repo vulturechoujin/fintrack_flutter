@@ -184,7 +184,7 @@ def getInstitutionsNameById():
 #Use this function for database implementation method
 #For now, access token will be stored without encryption or hashing
 def getPlaidAccountInformationInClass(plaid_access_token):
-    plaid_account_id = getPlaidAccountId()
+    plaid_account_id = getPlaidAccountId(plaid_access_token)
     return PlaidAccount("",plaid_account_id,
                         "default",plaid_access_token, None)
 
