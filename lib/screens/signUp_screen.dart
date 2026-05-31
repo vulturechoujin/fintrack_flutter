@@ -1,8 +1,8 @@
+import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'login_screen.dart';
-import 'package:fintrack_flutter/screens/base_client.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
