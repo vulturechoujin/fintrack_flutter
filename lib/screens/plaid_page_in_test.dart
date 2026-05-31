@@ -17,7 +17,7 @@ class _PlaidPageState extends State<PlaidPage> {
 
     //Get link token from backend
     final response = await http.get(
-      Uri.parse("http://10.0.2.2:8000/create_link_token"),
+      Uri.parse("https://fintrackflutter-production.up.railway.app/create_link_token"),
     ); //10.0.2.2 is for android simulator, for chrome, using localhost
     final data = jsonDecode(response.body);
 
@@ -45,7 +45,6 @@ class _PlaidPageState extends State<PlaidPage> {
           "public_token": publicToken,
         }),
       );
-      print("Bank linked successfully!");
       if(context.mounted){
         Navigator.of(context).push( MaterialPageRoute<void>(
         builder: (context) => const HomeScreen(), //Transition to home screen
@@ -55,7 +54,7 @@ class _PlaidPageState extends State<PlaidPage> {
     });
 
     PlaidLink.onExit.listen((exit) {
-      print("User exited Plaid");
+      debugPrint("User exited Plaid");
     });
   }
   

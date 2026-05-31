@@ -144,17 +144,17 @@ def transactionSync(plaidAccountChecking=""):
     has_more = True
     access_token = getToken()
     # Iterate through each page of new transaction updates for item
-    # while has_more:
-    request = TransactionsSyncRequest(
-        access_token=access_token,
-        cursor=cursor,
-    )
-    response = client.transactions_sync(request)
-    added.extend(response['added'])
-    modified.extend(response['modified'])
-    removed.extend(response['removed'])
-    has_more = response['has_more']
-    cursor = response['next_cursor']
+    while has_more:
+        request = TransactionsSyncRequest(
+            access_token=access_token,
+            cursor=cursor,
+        )
+        response = client.transactions_sync(request)
+        added.extend(response['added'])
+        modified.extend(response['modified'])
+        removed.extend(response['removed'])
+        has_more = response['has_more']
+        cursor = response['next_cursor']
     updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking)
     return added
 

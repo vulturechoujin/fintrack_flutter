@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
-import 'package:fintrack_flutter/screens/base_client.dart';
+import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final socket = socketService;
   double? _balance;
   late StreamSubscription balanceSubscription;
+  late StreamSubscription transactionSubscription;
   String displayName = 'student';
   @override
   void initState() {
@@ -33,7 +33,9 @@ class _HomeScreenState extends State<HomeScreen> {
         _balance = newBalance;
       });
     });
-    transactionResponse = getTransactionResponse();
+    transactionSubscription = socket.transactionSream.listen((newTransaction){
+      transactionResponse = getTransactionResponse();
+    });
   }
 
   Future<dynamic> getBalance() async {

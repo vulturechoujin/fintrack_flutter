@@ -11,7 +11,7 @@ class SocketService {
   Stream get transactionSream => transactionController.stream;
   void connect() {
     channel = WebSocketChannel.connect(
-      Uri.parse('ws://10.0.2.2:8000/ws'),
+      Uri.parse('wss://fintrackflutter-production.up.railway.app/ws'),
     );
     channel.stream.listen((message){
       final data = jsonDecode(message);
