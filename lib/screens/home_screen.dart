@@ -264,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final transaction = _transactionList![index];
 
-                      return Text(transaction.transferType);
+                      return Text(transaction.transferType + " " + transaction.transferAmount.toStringAsFixed(2) + " " + transaction.currency) ;
                     },
                   ),
           ),
