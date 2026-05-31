@@ -72,7 +72,7 @@ def init_frontend(app):
             print("Client disconnected")
     @app.post('/plaid/webhook')
     async def webhook(request:Request):
-        data = await request.body()        
+        data = await request.json()
         print("webhook received",data)
         plaidItemId = data["item_id"]
         access_token = getAccessTokenInDatabaseFromItem(plaidItemId)
