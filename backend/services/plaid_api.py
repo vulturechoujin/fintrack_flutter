@@ -32,7 +32,6 @@ import os #os is a library for interacting with the operating system, used here 
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 import certifi
 import json
-from database.store_token import storeToken
 from schema.class_schema import PlaidAccount
 from database.database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
 from database.get_token import getToken
@@ -96,10 +95,6 @@ def plaid_init(app):
 
             response = client.item_public_token_exchange(exchange_request)
             access_token = response["access_token"]
-            with open("plaid_token.json", "w") as file:
-                json.dump({"access_token": access_token}, file, indent=4)
-            #read storeToken note in store_token for the None -> AppAccountId
-            storeToken(access_token, getPlaidAccountId(), None)
             return ({
                 "message": "Bank linked successfully",
                 "access_token": access_token
@@ -125,7 +120,6 @@ def sandbox_create_access_token():
         public_token=pt_response['public_token']
     )
     exchange_response = client.item_public_token_exchange(exchange_request)
-    storeToken(exchange_response['access_token'])
     return exchange_response['access_token']
 
 #creating new transaction
