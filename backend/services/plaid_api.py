@@ -32,7 +32,6 @@ import os #os is a library for interacting with the operating system, used here 
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 import certifi
 import json
-from database.store_token import storeToken
 from schema.class_schema import PlaidAccount
 from database.database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
 from database.get_token import getToken
@@ -99,7 +98,6 @@ def plaid_init(app):
             with open("plaid_token.json", "w") as file:
                 json.dump({"access_token": access_token}, file, indent=4)
             #read storeToken note in store_token for the None -> AppAccountId
-            storeToken(access_token, getPlaidAccountId(), None)
             return ({
                 "message": "Bank linked successfully",
                 "access_token": access_token
