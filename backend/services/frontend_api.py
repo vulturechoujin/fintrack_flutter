@@ -79,5 +79,5 @@ def init_frontend(app):
         new_balance = process_sync_request(access_token)
         for connection in connections:
             await connection.send_json({"type":"balance_update","new_balance":new_balance})
-            await connection.send_json({"type":"transaction_update","new_transaction":"something"})#to be added later
+            # await connection.send_json({"type":"transaction_update","new_transaction":"something"})#to be added later
         return {"ok":True}
