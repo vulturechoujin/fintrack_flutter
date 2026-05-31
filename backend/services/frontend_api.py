@@ -9,6 +9,7 @@ from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
 from services.plaid_api import client, sandbox_create_access_token
 from plaid.model.accounts_get_request import AccountsGetRequest
+from database.database_operations import getAccessTokenInDatabase
 #Websocket and RestfulAPI
 connections = []
 #initializing frontend
@@ -20,7 +21,7 @@ def init_frontend(app):
 
             access_token = sandbox_create_access_token()
 
-            plaid_account_checking = getPlaidAccountId()
+            plaid_account_checking = getPlaidAccountId(access_token)
 
             accounts_response = client.accounts_get(AccountsGetRequest(access_token=access_token))
             accounts = accounts_response['accounts']
@@ -41,16 +42,19 @@ def init_frontend(app):
         
     @app.get('/get-transaction')
     def getTransaction():
-        process_sync_request()
-        fireItemWebhook() 
+        access_token = getAccessTokenInDatabase()
+        process_sync_request(access_token)
+        fireItemWebhook(access_token) 
         listOfTransaction = getLastThreeTransactionInDatabase()
         return listOfTransaction
     @app.get('/get-institution')
     def getPlaidInstitution():
-        return getInstitutionsNameById()    
+        access_token = getAccessTokenInDatabase()
+        return getInstitutionsNameById(access_token)    
     @app.get('/get-balance')
     def getBalance():
-        plaid_account_id = getPlaidAccountId()
+        access_token = getAccessTokenInDatabase()
+        plaid_account_id = getPlaidAccountId(access_token)
         balance = getAccountBalanceFromDatabase(plaid_account_id)
         return balance#to be replace latter
     #web socket endpoint
@@ -67,8 +71,10 @@ def init_frontend(app):
     async def webhook(request:Request):
         data = await request.body()
         print("webhook received",data)
-        new_balance = process_sync_request()
+        access_token = getAccessTokenInDatabase()
+        new_balance = process_sync_request(access_token)
         print(new_balance)
         for connection in connections:
             await connection.send_json({"type":"balance_update","new_balance":new_balance})
+            await connection.send_json({"type":"transaction_update","new_transaction":"something"})#to be added later
         return {"ok":True}
