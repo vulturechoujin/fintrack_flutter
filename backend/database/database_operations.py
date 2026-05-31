@@ -76,4 +76,4 @@ def getAccessTokenInDatabase(appAccountId):
                 .select("plaidAccessTokenEncrypted")
                 .eq("appAccountId", appAccountId)
                  .execute())
-    return response["plaidAccessTokenEncrypted"]
+    return response.data[0]["plaidAccessTokenEncrypted"]
