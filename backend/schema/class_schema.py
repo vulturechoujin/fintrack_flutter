@@ -10,9 +10,10 @@ class Transaction:
         self.transferType = transferType
 #PlaidAccount, must be stored securely in database or somewhere else
 class PlaidAccount:
-    def __init__(self,plaidAccountId,plaidAccountChecking,appAccountId,plaidAccessTokenEncrypted,balance):
+    def __init__(self,plaidAccountId,plaidAccountChecking,appAccountId,plaidAccessTokenEncrypted,plaidItemId,balance):
         self.plaidAccountId = plaidAccountId
         self.plaidAccountChecking = plaidAccountChecking
         self.appAccountId = appAccountId
         self.plaidAccessTokenEncrypted = plaidAccessTokenEncrypted
+        self.plaidItemId = plaidItemId
         self.balance = balance

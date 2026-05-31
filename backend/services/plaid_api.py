@@ -119,7 +119,12 @@ def sandbox_create_access_token():
         public_token=pt_response['public_token']
     )
     exchange_response = client.item_public_token_exchange(exchange_request)
-    return exchange_response['access_token']
+    access_token = exchange_response['access_token']
+    item_id = getPlaidItem(access_token)['item_id']
+    return {
+        "access_token": access_token,
+        "item_id": item_id
+    }
 
 #creating new transaction
 def transactionRefresh(access_token):

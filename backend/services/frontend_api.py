@@ -9,7 +9,7 @@ from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
 from services.plaid_api import client, sandbox_create_access_token
 from plaid.model.accounts_get_request import AccountsGetRequest
-from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase
+from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase,getAccessTokenInDatabaseFromItem
 #Websocket and RestfulAPI
 connections = []
 #initializing frontend
@@ -19,7 +19,9 @@ def init_frontend(app):
         try:
             app_account_id = x_user_id
 
-            access_token = sandbox_create_access_token()
+            result = sandbox_create_access_token()
+            access_token = result['access_token']
+            plaid_item_id = result['item_id']
 
             plaid_account_checking = getPlaidAccountId(access_token)
 
@@ -35,6 +37,7 @@ def init_frontend(app):
                 {"appAccountId": app_account_id,
                 "plaidAccountChecking": plaid_account_checking,
                 "plaidAccessTokenEncrypted": access_token,
+                "plaidItemId":plaid_item_id,
                 "balance": balance}, on_conflict="plaidAccountChecking",ignore_duplicates = True
                 ).execute()
         except Exception as e:
@@ -69,11 +72,11 @@ def init_frontend(app):
             print("Client disconnected")
     @app.post('/plaid/webhook')
     async def webhook(request:Request):
-        data = await request.body()
+        data = await request.body()        
         print("webhook received",data)
-        access_token = getAccessTokenInDatabase()
+        plaidItemId = data["item_id"]
+        access_token = getAccessTokenInDatabaseFromItem(plaidItemId)
         new_balance = process_sync_request(access_token)
-        print(new_balance)
         for connection in connections:
             await connection.send_json({"type":"balance_update","new_balance":new_balance})
             await connection.send_json({"type":"transaction_update","new_transaction":"something"})#to be added later

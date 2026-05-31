@@ -77,3 +77,11 @@ def getAccessTokenInDatabase(appAccountId):
                 .eq("appAccountId", appAccountId)
                  .execute())
     return response.data[0]["plaidAccessTokenEncrypted"]
+
+#get access token from item_id
+def getAccessTokenInDatabaseFromItem(plaidItemId):
+    response = (supabase.table("PlaidAccount")
+                .select("plaidAccessTokenEncrypted")
+                .eq("plaidItemId", plaidItemId)
+                 .execute())
+    return response.data[0]["plaidAccessTokenEncrypted"]
