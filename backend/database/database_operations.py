@@ -71,5 +71,9 @@ def updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking):
     # print(response)
 
 #get access token
-def getAccessTokenInDatabase():
-    return 500
+def getAccessTokenInDatabase(appAccountId):
+    response = (supabase.table("PlaidAccount")
+                .select("plaidAccessTokenEncrypted")
+                .eq("appAccountId", appAccountId)
+                 .execute())
+    return response["plaidAccessTokenEncrypted"]
