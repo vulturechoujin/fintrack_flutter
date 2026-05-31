@@ -32,9 +32,10 @@ def init_frontend(app):
         return getInstitutionsNameById()    
     @app.get('/get-balance')
     def getBalance():
-        plaid_account_id = getPlaidAccountId()
-        balance = getAccountBalanceFromDatabase(plaid_account_id)
-        return balance#to be replace latter
+        # plaid_account_id = getPlaidAccountId()
+        # balance = getAccountBalanceFromDatabase(plaid_account_id)
+        # return balance#to be replace latter
+        return 5000
     #web socket endpoint
     @app.websocket('/ws')
     async def plaid_webhook(websocket:WebSocket):
