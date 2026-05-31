@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
-import 'package:fintrack_flutter/screens/base_client.dart';
+import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';

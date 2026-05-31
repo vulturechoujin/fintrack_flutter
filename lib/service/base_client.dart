@@ -4,6 +4,7 @@ import 'package:http/http.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const String baseUrl = "https://fintrackflutter-production.up.railway.app";
+
 class BaseClient {
   var client = Client();
 
@@ -12,7 +13,7 @@ class BaseClient {
     final session = Supabase.instance.client.auth.currentSession;
     final token = session?.accessToken ?? '';
     final userId = session?.user.id ?? '';
-    
+
     return {
       'Content-Type': 'application/json',
       'Cache-control': 'private, max-age=30',
@@ -23,37 +24,44 @@ class BaseClient {
   }
 
   //Get
-  Future<dynamic> get(String api) async{
-    var url = Uri.parse(baseUrl + api);
-    var response = await client.get(url, headers : getHeaders());
-    if(response.statusCode==200){
+  Future<dynamic> get(String api) async {
+    final url = Uri(
+      scheme: "https",
+      host: baseUrl,
+      path: api,
+    );
+    var response = await client.get(url, headers: getHeaders());
+    if (response.statusCode == 200) {
       return response.body;
-    }
-    else{
+    } else {
       throw const HttpException('Invalid response');
     }
   }
-  Future<dynamic> post(String api,dynamic object) async{
+
+  Future<dynamic> post(String api, dynamic object) async {
     var url = Uri.parse(baseUrl + api);
     var payload = json.encode(object);
-    var response = await client.post(url,body:payload,headers:getHeaders());
-    if(response.statusCode == 201){
+    var response = await client.post(url, body: payload, headers: getHeaders());
+    if (response.statusCode == 201) {
       return response.body;
     }
   }
+
   //Put to change existing object.
-  Future<dynamic> put(String api,dynamic object) async{
+  Future<dynamic> put(String api, dynamic object) async {
     var url = Uri.parse(baseUrl + api);
     var payload = json.encode(object);
-    var response = await client.put(url,body:payload,headers:getHeaders());
-    if(response.statusCode == 200){//differentitate between creating a new one and changing
+    var response = await client.put(url, body: payload, headers: getHeaders());
+    if (response.statusCode == 200) {
+      //differentitate between creating a new one and changing
       return response.body;
     }
-  } 
-  Future<dynamic> delete(String api) async{
+  }
+
+  Future<dynamic> delete(String api) async {
     var url = Uri.parse(baseUrl + api);
-    var response = await client.delete(url,headers: getHeaders(),);
-    if(response.statusCode==200){
+    var response = await client.delete(url, headers: getHeaders());
+    if (response.statusCode == 200) {
       return response.body;
     }
   }
