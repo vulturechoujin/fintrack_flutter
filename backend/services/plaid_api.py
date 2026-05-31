@@ -34,7 +34,6 @@ import certifi
 import json
 from schema.class_schema import PlaidAccount
 from database.database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
-from database.get_token import getToken
 #Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)
@@ -123,20 +122,18 @@ def sandbox_create_access_token():
     return exchange_response['access_token']
 
 #creating new transaction
-def transactionRefresh():
-    access_token = getToken()
+def transactionRefresh(access_token):
     request = TransactionsRefreshRequest(access_token=access_token)
     response = client.transactions_refresh(request)
     return response
 
 #sync new transaction (will be modified to work with database)
-def transactionSync(plaidAccountChecking=""):
+def transactionSync(access_token,plaidAccountChecking=""):
     cursor = getPlaidAccountCursorInDatabaes(plaidAccountChecking)
     added = []
     modified = []
     removed = [] 
     has_more = True
-    access_token = getToken()
     # Iterate through each page of new transaction updates for item
     while has_more:
         request = TransactionsSyncRequest(
@@ -159,15 +156,14 @@ def getPlaidCheckingAccountId(accounts):
             return account["account_id"]
     return ""
 #get specific account id of the sandbox environment
-def getPlaidAccountId():
-    request = AccountsGetRequest(access_token=getToken())
+def getPlaidAccountId(access_token):
+    request = AccountsGetRequest(access_token)
     response = client.accounts_get(request)
     accounts = response['accounts']
     return getPlaidCheckingAccountId(accounts)
 
 #Get instituion name
-def getInstitionId(): 
-    access_token = getToken()
+def getInstitionId(access_token): 
     request = ItemGetRequest(
     access_token=access_token
     )
@@ -187,23 +183,20 @@ def getInstitutionsNameById():
 
 #Use this function for database implementation method
 #For now, access token will be stored without encryption or hashing
-def getPlaidAccountInformationInClass():
-    plaid_access_token = getToken()
-    plaid_account_id = getPlaidAccountId()
+def getPlaidAccountInformationInClass(plaid_access_token):
+    plaid_account_id = getPlaidAccountId(plaid_access_token)
     return PlaidAccount("",plaid_account_id,
                         "default",plaid_access_token, None)
 
 #Item
-def getPlaidItem():
-    access_token = getToken()
+def getPlaidItem(access_token):
     request = ItemGetRequest(access_token=access_token)
     response = client.item_get(request)
     item = response['item']
     print(item)
     return item
 #Webhook
-def fireItemWebhook():
-    access_token = getToken()
+def fireItemWebhook(access_token):
     request = SandboxItemFireWebhookRequest(
   access_token=access_token,
     webhook_type= WebhookType("TRANSACTIONS"),

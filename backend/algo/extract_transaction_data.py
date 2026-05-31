@@ -1,9 +1,9 @@
 from services.plaid_api import getPlaidAccountId
 from schema.class_schema import Transaction
 #extract important data after transactionSync() request to store in database.
-def extract_transaction_data(transactions):
+def extract_transaction_data(access_token,transactions):
     checking_account_transaction = []
-    checking_account_id = getPlaidAccountId()
+    checking_account_id = getPlaidAccountId(access_token)
     for transaction in transactions:
         if(transaction['account_id'] == checking_account_id):
             formattedTransaction = Transaction(

@@ -18,9 +18,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late Future<dynamic> transactionResponse;
   final socket = socketService;
   double? _balance;
+  List<Transaction>? _transactionList;
   late StreamSubscription balanceSubscription;
   late StreamSubscription transactionSubscription;
   String displayName = 'student';
@@ -28,13 +28,19 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     loadBalance();
-    balanceSubscription = socket.balanceStream.listen((newBalance){
+    loadTransaction();
+    balanceSubscription = socket.balanceStream.listen((newBalance) {
       setState(() {
         _balance = newBalance;
       });
     });
-    transactionSubscription = socket.transactionSream.listen((newTransaction){
-      transactionResponse = getTransactionResponse();
+    transactionSubscription = socket.transactionSream.listen((
+      newTransaction,
+    ) async {
+      final data = await getTransaction();
+      setState(() {
+        _transactionList = data;
+      });
     });
   }
 
@@ -45,30 +51,48 @@ class _HomeScreenState extends State<HomeScreen> {
     if (response == null) throw HttpException("An error has happen");
     return response;
   }
-  Future<dynamic> getTransactionResponse() async{
-    var response = await BaseClient().get('/get-transaction').catchError((err){throw err;});
-    if(response==null) throw HttpException("An error has happen");
+
+  Future<dynamic> getTransaction() async {
+    var response = await BaseClient().get('/get-transaction').catchError((err) {
+      throw err;
+    });
+    if (response == null) throw HttpException("An error has happen");
     var jsonTransactionData = jsonDecode(response) as List<dynamic>;
     var newMapValue = jsonTransactionData
         .map((json) => Transaction.fromJson(json))
         .toList();
     return newMapValue;
   }
-  Future<void> loadBalance() async{
-    try{
+
+  Future<void> loadBalance() async {
+    try {
       final newBalance = await getBalance();
-      setState((){
+      setState(() {
         _balance = double.parse(newBalance);
       });
-    }catch(e){
+    } catch (e) {
       rethrow;
     }
   }
+
+  Future<void> loadTransaction() async {
+    try {
+      final newTransactionList = await getTransaction();
+      setState(() {
+        _transactionList = newTransactionList;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   @override
-  void dispose(){
+  void dispose() {
     socket.disconnect();
     super.dispose();
-  }  Future<void> signOut() async {
+  }
+
+  Future<void> signOut() async {
     await Supabase.instance.client.auth.signOut();
     if (mounted) {
       Navigator.pushAndRemoveUntil(
@@ -167,7 +191,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 4),
                 // Total balance label
                 Text(
-                  _balance != null ? '\$${_balance!.toStringAsFixed(2)}' : '...',
+                  _balance != null
+                      ? '\$${_balance!.toStringAsFixed(2)}'
+                      : '...',
                   style: AppTextStyles.balance,
                 ),
 
@@ -231,26 +257,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Expanded(
-            child: FutureBuilder(
-              future: transactionResponse,
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  List<Transaction> transactionData = snapshot.data!;
-                  return ListView.builder(
-                    itemCount: transactionData.length,
+            child: _transactionList == null
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.builder(
+                    itemCount: _transactionList!.length,
                     itemBuilder: (context, index) {
-                      return Text(
-                        transactionData[index].transferType,
-                      ); //To be continued by my wondf teammate
+                      final transaction = _transactionList![index];
+
+                      return Text(transaction.transferType + " " + transaction.transferAmount.toStringAsFixed(2) + " " + transaction.currency) ;
                     },
-                  );
-                } else if (snapshot.hasError) {
-                  debugPrint('${snapshot.error}');
-                  Text('${snapshot.error}');
-                }
-                return Center(child: const CircularProgressIndicator());
-              },
-            ),
+                  ),
           ),
         ],
       ),
