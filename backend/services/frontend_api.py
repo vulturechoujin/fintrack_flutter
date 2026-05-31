@@ -41,19 +41,19 @@ def init_frontend(app):
             return {"error": str(e)};
         
     @app.get('/get-transaction')
-    def getTransaction():
-        access_token = getAccessTokenInDatabase()
+    def getTransaction(x_user_id:str = Header(None)):
+        access_token = getAccessTokenInDatabase(x_user_id)
         process_sync_request(access_token)
         fireItemWebhook(access_token) 
         listOfTransaction = getLastThreeTransactionInDatabase()
         return listOfTransaction
     @app.get('/get-institution')
-    def getPlaidInstitution():
-        access_token = getAccessTokenInDatabase()
+    def getPlaidInstitution(x_user_id:str = Header(None)):
+        access_token = getAccessTokenInDatabase(x_user_id)
         return getInstitutionsNameById(access_token)    
     @app.get('/get-balance')
-    def getBalance():
-        access_token = getAccessTokenInDatabase()
+    def getBalance(x_user_id:str = Header(None)):
+        access_token = getAccessTokenInDatabase(x_user_id)
         plaid_account_id = getPlaidAccountId(access_token)
         balance = getAccountBalanceFromDatabase(plaid_account_id)
         return balance#to be replace latter
