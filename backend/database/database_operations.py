@@ -21,6 +21,7 @@ def updateAccountBalanceInDatabase(plaidAccountChecking, balance):
 def getAlltransactionsInDatabase():
     response = (supabase.table("Transaction")
                 .select("*")
+                .order('transferDate',desc=True)
                 .execute())
     # print(response)
     return response.data
