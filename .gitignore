@@ -52,7 +52,7 @@ venv/
 
 # Supabase
 .supabase/
-
+supabase/.temp/
 # Secrets
 *.pem
 *.key

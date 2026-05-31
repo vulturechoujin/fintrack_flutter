@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS "Transaction";
+DROP TABLE IF EXISTS "PlaidAccount";
+DROP TABLE IF EXISTS "AppAccount";
+
+DROP EXTENSION IF EXISTS "pgcrypto";

@@ -1,4 +1,4 @@
-from database import supabase
+from backend.database.database import supabase
 
 try:
     result = supabase.table("AppAccount").select("*").execute()

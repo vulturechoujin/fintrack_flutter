@@ -16,19 +16,19 @@ CREATE TABLE "AppAccount" (
 
 CREATE TABLE "PlaidAccount" (
   "plaidAccountId"            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  "plaidAccountChecking"      TEXT,
+  "plaidAccountChecking" TEXT DEFAULT '' UNIQUE,
   "appAccountId"              UUID REFERENCES "AppAccount"("appAccountId"),
   "plaidAccessTokenEncrypted" TEXT,
-  "balance"                   NUMERIC(10,2),
-  "cursor"                    TEXT
+  balance FLOAT,
+  cursor TEXT DeFAULT ''
 );
 
 CREATE TABLE "Transaction" (
-  "transactionId"        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "transactionId"  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "plaidAccountChecking" TEXT REFERENCES "PlaidAccount"("plaidAccountChecking"),
-  "transferAmount"       NUMERIC(10,2),
-  "currency"             VARCHAR,
-  "transferDate"         TIMESTAMP,
-  "transferType"         VARCHAR,
-  "plaidTransactionId"   TEXT UNIQUE
+  "appAccountId"   UUID REFERENCES "AppAccount"("appAccountId"),
+  "transferAmount" FLOAT,
+  "currency"       VARCHAR,
+  "date"           TIMESTAMP,
+  "transferType"   VARCHAR
 );

@@ -7,23 +7,23 @@ part of 'base_class.dart';
 // **************************************************************************
 
 Transaction _$TransactionFromJson(Map<String, dynamic> json) => Transaction(
-  transactionId: json['transactionId'] as String,
-  plaidAccountId: json['plaidAccountId'] as String,
-  appAccountId: json['appAccountId'] as String,
+  transactionId: json['transactionId'] as String?,
+  plaidTransactionId: json['plaidTransactionId'] as String,
+  plaidAccountChecking: json['plaidAccountChecking'] as String,
   transferAmount: (json['transferAmount'] as num).toDouble(),
   currency: json['currency'] as String,
-  transferDate: _fromJson(json['transferDate'] as String),
+  transferDate: json['transferDate'] as String,
   transferType: json['transferType'] as String,
 );
 
 Map<String, dynamic> _$TransactionToJson(Transaction instance) =>
     <String, dynamic>{
       'transactionId': instance.transactionId,
-      'plaidAccountId': instance.plaidAccountId,
-      'appAccountId': instance.appAccountId,
+      'plaidTransactionId': instance.plaidTransactionId,
+      'plaidAccountChecking': instance.plaidAccountChecking,
       'transferAmount': instance.transferAmount,
       'currency': instance.currency,
-      'transferDate': _toJson(instance.transferDate),
+      'transferDate': instance.transferDate,
       'transferType': instance.transferType,
     };
 
@@ -32,17 +32,16 @@ const _$TransactionJsonSchema = {
   'type': 'object',
   'properties': {
     'transactionId': {'type': 'string'},
-    'plaidAccountId': {'type': 'string'},
-    'appAccountId': {'type': 'string'},
+    'plaidTransactionId': {'type': 'string'},
+    'plaidAccountChecking': {'type': 'string'},
     'transferAmount': {'type': 'number'},
     'currency': {'type': 'string'},
-    'transferDate': {'type': 'string', 'format': 'date-time'},
+    'transferDate': {'type': 'string'},
     'transferType': {'type': 'string'},
   },
   'required': [
-    'transactionId',
-    'plaidAccountId',
-    'appAccountId',
+    'plaidTransactionId',
+    'plaidAccountChecking',
     'transferAmount',
     'currency',
     'transferDate',
