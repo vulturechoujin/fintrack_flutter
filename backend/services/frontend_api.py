@@ -9,7 +9,7 @@ from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
 from services.plaid_api import client, sandbox_create_access_token
 from plaid.model.accounts_get_request import AccountsGetRequest
-from database.database_operations import getAccessTokenInDatabase
+from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase
 #Websocket and RestfulAPI
 connections = []
 #initializing frontend
@@ -45,7 +45,7 @@ def init_frontend(app):
         access_token = getAccessTokenInDatabase(x_user_id)
         process_sync_request(access_token)
         fireItemWebhook(access_token) 
-        listOfTransaction = getLastThreeTransactionInDatabase()
+        listOfTransaction = getAlltransactionsInDatabase()
         return listOfTransaction
     @app.get('/get-institution')
     def getPlaidInstitution(x_user_id:str = Header(None)):
