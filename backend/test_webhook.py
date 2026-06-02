@@ -1,3 +1,3 @@
 #Transaction refresh must be later integrated in frontend so that we can show it to the team manager.
 from services.plaid_api import transactionRefresh, fireItemWebhook
-transactionRefresh("access-sandbox-63fa6f3f-7ca9-44d5-b27b-b50dc9d7bc58")
+transactionRefresh("access-sandbox-5926d5fb-fb9f-4b49-8115-32f1fdaa097a")

@@ -29,19 +29,21 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     loadBalance();
     loadTransaction();
-    balanceSubscription = socket.balanceStream.listen((newBalance) {
+    balanceSubscription = socket.balanceStream.listen((newBalance) async{
+      final data = await getTransaction();
+      _transactionList = data;
       setState(() {
         _balance = newBalance;
       });
     });
-    transactionSubscription = socket.transactionSream.listen((
-      newTransaction,
-    ) async {
-      final data = await getTransaction();
-      setState(() {
-        _transactionList = data;
-      });
-    });
+    // transactionSubscription = socket.transactionSream.listen((
+    //   newTransaction,
+    // ) async {
+    //   final data = await getTransaction();
+    //   setState(() {
+    //     _transactionList = data;
+    //   });
+    // });
   }
 
   Future<dynamic> getBalance() async {
