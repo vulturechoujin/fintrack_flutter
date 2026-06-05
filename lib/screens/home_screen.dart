@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
+import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -239,17 +240,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(
-                  height: 120,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusCard),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Chart coming soon',
-                      style: TextStyle(color: AppColors.textGrey),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const OverviewScreen()),
+                    );
+                  },
+                  child: Container(
+                    height: 120,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusCard),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Chart coming soon',
+                        style: TextStyle(color: AppColors.textGrey),
+                      ),
                     ),
                   ),
                 ),
