@@ -102,7 +102,7 @@ class OverviewScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        '4,250.00',
+                        r'$4,250.00',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 32,
@@ -128,14 +128,14 @@ class OverviewScreen extends StatelessWidget {
                                   Text(
                                     'Income',
                                     style: TextStyle(
-                                      color: Colors.white70,
+                                      color: AppColors.income,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   SizedBox(height: 6),
                                   Text(
-                                    '4,450.00',
+                                    r'$4,450.00',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -163,14 +163,14 @@ class OverviewScreen extends StatelessWidget {
                                   Text(
                                     'Expenses',
                                     style: TextStyle(
-                                      color: Colors.white70,
+                                      color: AppColors.expense,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   SizedBox(height: 6),
                                   Text(
-                                    '1,202.40',
+                                    r'$1,202.40',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
