@@ -106,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           //blue header card
@@ -264,7 +264,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final transaction = _transactionList![index];
 
-                      return Text(transaction.transferType + " " + transaction.transferAmount.toStringAsFixed(2) + " " + transaction.currency) ;
+                      return Text(
+                        transaction.transferType +
+                            " " +
+                            transaction.transferAmount.toStringAsFixed(2) +
+                            " " +
+                            transaction.currency,
+                      );
                     },
                   ),
           ),

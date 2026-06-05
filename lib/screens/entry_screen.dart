@@ -59,7 +59,7 @@ class _EntryScreenState extends State<EntryScreen> {
 
     final displayName = user.userMetadata?['display_name'] ?? 'Student';
     return {'displayName': displayName};
-}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,14 +83,7 @@ class _EntryScreenState extends State<EntryScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'NUSave',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
-              ),
-            ),
+            const Text('NUSave', style: AppTextStyles.balance),
             const SizedBox(height: 8),
             Text(
               'National University of Singapore',
