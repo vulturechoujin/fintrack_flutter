@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -193,7 +194,7 @@ class OverviewScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Container(
             width: double.infinity,
-            height: 180,
+            height: 220,
             margin: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -205,6 +206,62 @@ class OverviewScreen extends StatelessWidget {
                   offset: Offset(0, 8),
                 ),
               ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: BarChart(
+                BarChartData(
+                  alignment: BarChartAlignment.spaceAround,
+                  maxY: 100,
+                  barTouchData: BarTouchData(enabled: false),
+                  titlesData: FlTitlesData(
+                    show: true,
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 24,
+                        getTitlesWidget: (value, meta) {
+                          const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+                          if (value >= 0 && value < labels.length) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6.0),
+                              child: Text(
+                                labels[value.toInt()],
+                                style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                    ),
+                  ),
+                  gridData: const FlGridData(show: false),
+                  borderData: FlBorderData(show: false),
+                  barGroups: [
+                    _makeBarGroup(0, 45, AppColors.primary),
+                    _makeBarGroup(1, 70, AppColors.primary),
+                    _makeBarGroup(2, 30, AppColors.primary),
+                    _makeBarGroup(3, 85, AppColors.primary),
+                    _makeBarGroup(4, 50, AppColors.primary),
+                    _makeBarGroup(5, 20, AppColors.primary),
+                    _makeBarGroup(6, 65, AppColors.primary),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -239,6 +296,25 @@ class OverviewScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  BarChartGroupData _makeBarGroup(int x, double y, Color barColor) {
+    return BarChartGroupData(
+      x: x,
+      barRods: [
+        BarChartRodData(
+          toY: y,
+          color: barColor,
+          width: 16,
+          borderRadius: BorderRadius.circular(8),
+          backDrawRodData: BackgroundBarChartRodData(
+            show: true,
+            toY: 100,
+            color: barColor.withOpacity(0.08),
+          ),
+        ),
+      ],
     );
   }
 }
