@@ -9,7 +9,7 @@ from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
 from services.plaid_api import client, sandbox_create_access_token, simulateCreateTransaction
 from plaid.model.accounts_get_request import AccountsGetRequest
-from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase,getAccessTokenInDatabaseFromItem,getAppAccountIdInDatabaseFromItem
+from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase,getAccessTokenInDatabaseFromItem,getAppAccountIdInDatabaseFromItem, getTransferAmount
 #Websocket and RestfulAPI
 connections = {} #connections = {app_account_id:Websocket}
 #initializing frontend
@@ -65,12 +65,23 @@ def init_frontend(app):
         plaid_account_id = getPlaidAccountId(access_token)
         balance = getAccountBalanceFromDatabase(plaid_account_id)
         return balance#to be replace latter
+    @app.get('/income-and-outgoing')
+    def getIncome(x_user_id:str = Header(None)):
+        access_token = getAccessTokenInDatabase(x_user_id)
+        plaid_account_id = getPlaidAccountId(access_token)
+        transferAmountArray = getTransferAmount(plaid_account_id)
+        income = 0
+        for transferAmount in  transferAmountArray:
+            if(transferAmount>0):
+                outgoing+=transferAmount
+            else:
+                income+=transferAmount
+
     @app.post('/new-transaction') #for testing
     def newTransaction(x_user_id:str = Header(None)):
         access_token = getAccessTokenInDatabase(x_user_id)
         simulateCreateTransaction(access_token) 
         fireItemWebhook(access_token)
-
     #web socket endpoint
     @app.websocket('/ws')
     async def plaid_webhook(websocket:WebSocket):

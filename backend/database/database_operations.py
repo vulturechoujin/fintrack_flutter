@@ -39,7 +39,29 @@ def getLastFiveTransactionInDatabase(plaidAccountChecking):
     return response.data
 
 #get transactions according to week
-def getTransactionInWeek(plaidAccountCheckin)
+def getTransactionInWeek(plaidAccountChecking,week_start,week_end):
+    response = (supabase.table("Transaction")
+                .select("*")
+                .eq("plaidAccountChecking"),plaidAccountChecking
+                .gte("transferDate",week_start.isoformat())
+                .lt("transferDate",week_end.isoformat())
+                .execute())
+    return response.date
+
+#get transactions in group
+def getTransactionInGroup(plaidAccountChecking):
+    response = (supabase.table("CategorySummary")
+                .select("*")
+                .eq("plaidAccountChecking",plaidAccountChecking)
+                .execute())
+    return response.data
+#get transaction amount
+def getTransferAmount(plaidAccountChecking):
+    response = (supabase.table("Transaction")
+                .select("transferAmount")
+                .eq("plaidAccountChecking",plaidAccountChecking)
+                .execute())
+    return response.data
 #store a new transaction
 def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category):
     response = (supabase.table("Transaction")
@@ -52,7 +74,6 @@ def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category)
                 })
                 .execute())
     return response.data
-
 # Editing a transaction amount
 def editTransactionAmountInDatabase(transactionId, newAmount):
     response = (supabase.table("Transaction")

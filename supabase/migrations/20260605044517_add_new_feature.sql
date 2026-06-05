@@ -30,6 +30,7 @@ CREATE INDEX idx_transaction_transactionDate ON "Transaction"("transferDate");
 -- Create CategorySummary view
 CREATE VIEW "CategorySummary" AS
 SELECT
+    plaidAccountChecking,
     "transferType",
     SUM("transferAmount") AS total
 FROM "Transaction"
