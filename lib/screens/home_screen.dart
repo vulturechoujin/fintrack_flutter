@@ -26,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String displayName = 'student';
   @override
   void initState() {
+    socket.connect();
     super.initState();
     loadBalance();
     loadTransaction();
@@ -55,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<dynamic> getTransaction() async {
-    var response = await BaseClient().get('/get-transaction').catchError((err) {
+    var response = await BaseClient().get('/get-all-transaction').catchError((err) {
       throw err;
     });
     if (response == null) throw HttpException("An error has happen");

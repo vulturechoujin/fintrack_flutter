@@ -27,17 +27,20 @@ from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCr
 from plaid.model.account_subtype import AccountSubtype
 from plaid.model.sandbox_item_fire_webhook_request import SandboxItemFireWebhookRequest
 from plaid.model.webhook_type import WebhookType
+from plaid.model.sandbox_transactions_create_request import SandboxTransactionsCreateRequest
+import random
 #Necessary server libs
 import os #os is a library for interacting with the operating system, used here to access environment variables
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 import certifi
 import json
-from schema.class_schema import PlaidAccount
+from schema.class_schema import PlaidAccount, TRANSACTION_DESCRIPTIONS
 from database.database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
+from datetime import date
+from config import WEBHOOK_URL
 #Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)
-
 #Intializing plaid connection
 client_id = os.getenv('CLIENT_ID')
 secret = os.getenv('SECRET')
@@ -110,7 +113,7 @@ def sandbox_create_access_token():
     options = SandboxPublicTokenCreateRequestOptions(
         override_username = 'user_transactions_dynamic',
         override_password = 'a',
-        webhook = 'https://fintrackflutter-production.up.railway.app/plaid/webhook')
+        webhook = WEBHOOK_URL)
     )
     pt_response = client.sandbox_public_token_create(pt_request)
     # The generated public_token can now be
@@ -133,7 +136,7 @@ def transactionRefresh(access_token):
     return response
 
 #sync new transaction (will be modified to work with database)
-def transactionSync(access_token,plaidAccountChecking=""):
+def transactionSync(access_token,plaidAccountChecking):
     cursor = getPlaidAccountCursorInDatabaes(plaidAccountChecking)
     added = []
     modified = []
@@ -200,11 +203,29 @@ def getPlaidItem(access_token):
     item = response['item']
     print(item)
     return item
+
 #Webhook
 def fireItemWebhook(access_token):
     request = SandboxItemFireWebhookRequest(
-  access_token=access_token,
+    access_token=access_token,
     webhook_type= WebhookType("TRANSACTIONS"),
     webhook_code="SYNC_UPDATES_AVAILABLE"
-)
+    )
     response = client.sandbox_item_fire_webhook(request)
+    print(response)
+#Transfer Request
+#simulating transaction process with sandbox environment
+def simulateCreateTransaction(access_token):
+    request = SandboxTransactionsCreateRequest(
+        access_token=access_token,
+        transactions=[
+            {
+                "amount": 1.00,
+                "date_transacted": date.today(),
+                "date_posted": date.today(),
+                "description": random.choice(TRANSACTION_DESCRIPTIONS)
+            }
+        ]
+    )
+    response = client.sandbox_transactions_create(request)
+    return response

@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:fintrack_flutter/config.dart';
 import 'package:http/http.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-const String baseUrl = "https://fintrackflutter-production.up.railway.app";
 class BaseClient {
-  var client = Client();
-
+  var client = Client();  
+  String baseUrl = AppConfig.apiBaseUrl;
   //attach user's JWT token and UUID to every Flask request
   Map<String, String> getHeaders() {
     final session = Supabase.instance.client.auth.currentSession;

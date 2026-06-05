@@ -18,23 +18,28 @@ def updateAccountBalanceInDatabase(plaidAccountChecking, balance):
     return response
 
 #get all transactions
-def getAlltransactionsInDatabase():
+def getAlltransactionsInDatabase(plaidAccountChecking):
     response = (supabase.table("Transaction")
                 .select("*")
+                .eq("plaidAccountChecking",plaidAccountChecking)
                 .order('transferDate',desc=True)
                 .execute())
     # print(response)
     return response.data
 
-#get last 3 transactions
-def getLastThreeTransactionInDatabase():
+#get last 5 transactions
+def getLastFiveTransactionInDatabase(plaidAccountChecking):
     response = (supabase.table("Transaction")
                 .select("*")
+                .eq("plaidAccountChecking",plaidAccountChecking)
                 .order('transferDate',desc=True)
-                .limit(3)
+                .order('createdAt',desc=True)
+                .limit(5)
                 .execute())
     return response.data
 
+#get transactions according to week
+def getTransactionInWeek(plaidAccountCheckin)
 #store a new transaction
 def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category):
     response = (supabase.table("Transaction")
@@ -57,12 +62,15 @@ def editTransactionAmountInDatabase(transactionId, newAmount):
     print(response)
 # Getting Plaid Account Cursor for Plaid Sync
 def getPlaidAccountCursorInDatabaes(plaidAccountChecking=""):
-    print(plaidAccountChecking)
-    response = (supabase.table("PlaidAccount")
-                .select("cursor")
-                .eq("plaidAccountChecking", plaidAccountChecking)
-                .execute())
-    return response.data[0]["cursor"]
+    try:
+        print(plaidAccountChecking)
+        response = (supabase.table("PlaidAccount")
+                    .select("cursor")
+                    .eq("plaidAccountChecking", plaidAccountChecking)
+                    .execute())
+        return response.data[0]["cursor"]
+    except Exception:
+        print(Exception)
 #Updating cursor
 def updatePlaidAccountCursorInDatabase(cursor,plaidAccountChecking):
     response  = (supabase.table("PlaidAccount")
@@ -86,3 +94,20 @@ def getAccessTokenInDatabaseFromItem(plaidItemId):
                 .eq("plaidItemId", plaidItemId)
                  .execute())
     return response.data[0]["plaidAccessTokenEncrypted"]
+
+#get app account id from item_id
+def getAppAccountIdInDatabaseFromItem(plaidItemId):
+    response = (supabase.table("PlaidAccount")
+                .select("appAccountId")
+                .eq("plaidItemId", plaidItemId)
+                 .execute())
+    return response.data[0]["appAccountId"]
+ 
+ #get data with categorization
+def getTransactionWithCategorization(plaidAccountChecking):
+    response = (supabase.table("Transaction")
+                .select("*")
+                .eq("plaidAccountChecking", plaidAccountChecking)
+
+                .execute())
+ 
