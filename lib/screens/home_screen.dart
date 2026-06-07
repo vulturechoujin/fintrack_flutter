@@ -27,18 +27,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    socket.connect();
     loadBalance();
     loadTransaction();
-    balanceSubscription = socket.balanceStream.listen((newBalance) {
-      setState(() {
-        _balance = newBalance;
-      });
-    });
-    transactionSubscription = socket.transactionSream.listen((
-      newTransaction,
-    ) async {
+    balanceSubscription = socket.balanceStream.listen((newBalance) async {
       final data = await getTransaction();
       setState(() {
+        _balance = newBalance;
         _transactionList = data;
       });
     });
@@ -264,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final transaction = _transactionList![index];
 
-                      return Text(transaction.transferType + " " + transaction.transferAmount.toStringAsFixed(2) + " " + transaction.currency) ;
+                      return Text("${transaction.transferType} ${transaction.transferAmount.toStringAsFixed(2)} ${transaction.currency}") ;
                     },
                   ),
           ),

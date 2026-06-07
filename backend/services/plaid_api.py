@@ -27,6 +27,8 @@ from plaid.model.sandbox_public_token_create_request import SandboxPublicTokenCr
 from plaid.model.account_subtype import AccountSubtype
 from plaid.model.sandbox_item_fire_webhook_request import SandboxItemFireWebhookRequest
 from plaid.model.webhook_type import WebhookType
+from plaid.model.sandbox_transactions_create_request import SandboxTransactionsCreateRequest
+from datetime import date
 #Necessary server libs
 import os #os is a library for interacting with the operating system, used here to access environment variables
 import dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
@@ -167,7 +169,6 @@ def getInstitionId(access_token):
     request = ItemGetRequest(
     access_token=access_token
     )
-
     response = client.item_get(request)
     # print(response)
     return response["item"]["institution_id"]
@@ -203,3 +204,17 @@ def fireItemWebhook(access_token):
     webhook_code="SYNC_UPDATES_AVAILABLE"
 )
     response = client.sandbox_item_fire_webhook(request)
+def simulateCreateTransaction(access_token):
+    request = SandboxTransactionsCreateRequest(
+        access_token=access_token,
+        transactions=[
+            {
+                "amount": 1.00,
+                "date_transacted": date.today(),
+                "date_posted": date.today(),
+                "description": "Something",
+            }
+        ]
+    )
+    response = client.sandbox_transactions_create(request)
+    return response
