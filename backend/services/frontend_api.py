@@ -32,7 +32,7 @@ def init_frontend(app):
                 if account['account_id'] == plaid_account_checking:
                     balance = account['balances']['current']
                     break
-
+            transactionSync(access_token)
             supabase.table("PlaidAccount").upsert(
                 {"appAccountId": app_account_id,
                 "plaidAccountChecking": plaid_account_checking,
@@ -46,8 +46,6 @@ def init_frontend(app):
     @app.get('/get-transaction')
     def getTransaction(x_user_id:str = Header(None)):
         access_token = getAccessTokenInDatabase(x_user_id)
-        process_sync_request(access_token)
-        fireItemWebhook(access_token) 
         listOfTransaction = getAlltransactionsInDatabase()
         return listOfTransaction
     @app.get('/get-institution')

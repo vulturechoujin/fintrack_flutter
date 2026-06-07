@@ -90,8 +90,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    socketService.disconnect();
     super.dispose();
+    socketService.disconnect();
   }
 
   Future<void> signOut() async {
