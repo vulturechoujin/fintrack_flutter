@@ -9,7 +9,7 @@ from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
 from services.plaid_api import client, sandbox_create_access_token
 from plaid.model.accounts_get_request import AccountsGetRequest
-from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase
+from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase,getAccessTokenInDatabaseFromItem,getAppAccountIdInDatabaseFromItem
 #Websocket and RestfulAPI
 connections = []
 #initializing frontend
@@ -68,12 +68,11 @@ def init_frontend(app):
             print("Client disconnected")
     @app.post('/plaid/webhook')
     async def webhook(request:Request):
-        data = await request.body()
+        data = await request.json()
         print("webhook received",data)
-        access_token = getAccessTokenInDatabase()
-        new_balance = process_sync_request(access_token)
-        print(new_balance)
-        for connection in connections:
-            await connection.send_json({"type":"balance_update","new_balance":new_balance})
-            await connection.send_json({"type":"transaction_update","new_transaction":"something"})#to be added later
+        plaidItemId = data["item_id"]
+        access_token = getAccessTokenInDatabaseFromItem(plaidItemId)
+        app_account_id = getAppAccountIdInDatabaseFromItem(plaidItemId)
+        process_sync_request(access_token)
+        await connections[app_account_id].send_json({"type":"balance_update"})
         return {"ok":True}
