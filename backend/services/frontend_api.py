@@ -75,5 +75,6 @@ def init_frontend(app):
         access_token = getAccessTokenInDatabaseFromItem(plaidItemId)
         app_account_id = getAppAccountIdInDatabaseFromItem(plaidItemId)
         process_sync_request(access_token)
-        await connections[app_account_id].send_json({"type":"balance_update"})
+        for connection in connections:
+            await connection.send_json({"type":"balance_update"})
         return {"ok":True}
