@@ -46,10 +46,11 @@ class Notification:
 
 #Goal class is used to track user savings goals
 class Goal:
-    def __init__(self,goalId,appAccountId,targetAmount,currentAmount,targetDate,createdAt):
+    def __init__(self,goalId,appAccountId,targetAmount,currentAmount,targetDate,levelImportance,createdAt):
         self.goalId = goalId
         self.appAccountId = appAccountId
         self.targetAmount = targetAmount
         self.currentAmount = currentAmount
         self.targetDate = targetDate
+        self.levelImportance = levelImportance #1 is the lowest,2 is medium,3 is highest level, 4 is critical need to solved immediately
         self.createdAt = createdAt

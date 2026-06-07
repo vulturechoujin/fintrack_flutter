@@ -1,5 +1,6 @@
 import os
 from database.database import supabase
+from datetime import date
 #Client type
 #get account balance
 def getAccountBalanceFromDatabase(plaidAccountChecking):
@@ -18,33 +19,22 @@ def updateAccountBalanceInDatabase(plaidAccountChecking, balance):
     return response
 
 #get all transactions
-def getAlltransactionsInDatabase(plaidAccountChecking):
+def getTransactionsInDatabase(plaidAccountChecking,limit:int,offset:int):
     response = (supabase.table("Transaction")
                 .select("*")
                 .eq("plaidAccountChecking",plaidAccountChecking)
                 .order('transferDate',desc=True)
+                .range(offset,offset+limit-1)
                 .execute())
     # print(response)
     return response.data
-
-#get last 5 transactions
-def getLastFiveTransactionInDatabase(plaidAccountChecking):
-    response = (supabase.table("Transaction")
-                .select("*")
-                .eq("plaidAccountChecking",plaidAccountChecking)
-                .order('transferDate',desc=True)
-                .order('createdAt',desc=True)
-                .limit(5)
-                .execute())
-    return response.data
-
 #get transactions according to week
-def getTransactionInWeek(plaidAccountChecking,week_start,week_end):
+def getTransactionInRange(plaidAccountChecking,week_start:date,week_end:date):
     response = (supabase.table("Transaction")
                 .select("*")
                 .eq("plaidAccountChecking"),plaidAccountChecking
-                .gte("transferDate",week_start.isoformat())
-                .lt("transferDate",week_end.isoformat())
+                .gte("transferDate",week_start)
+                .lt("transferDate",week_end)
                 .execute())
     return response.date
 
@@ -78,9 +68,16 @@ def storeTransactionToDatabase(plaidAccountId, amount, date, merchant, category)
 def editTransactionAmountInDatabase(transactionId, newAmount):
     response = (supabase.table("Transaction")
                 .update({"amount": newAmount})
-                .eq("id", transactionId)
+                .eq("transactionId", transactionId)
                 .execute())
     print(response)
+#Deletea transaction
+def deleteTransaction(transactionId):
+    response = (supabase.table("Transaction")
+                .delete()
+                .eq('transactionId',transactionId)
+                .execute())
+
 # Getting Plaid Account Cursor for Plaid Sync
 def getPlaidAccountCursorInDatabaes(plaidAccountChecking=""):
     try:
