@@ -73,8 +73,7 @@ def init_frontend(app):
         print("webhook received",data)
         plaidItemId = data["item_id"]
         access_token = getAccessTokenInDatabaseFromItem(plaidItemId)
-        app_account_id = getAppAccountIdInDatabaseFromItem(plaidItemId)
-        process_sync_request(access_token)
+        new_balance = process_sync_request(access_token)
         for connection in connections:
-            await connection.send_json({"type":"balance_update"})
+            await connection.send_json({"type":"balance_update","new_balance":new_balance})
         return {"ok":True}
