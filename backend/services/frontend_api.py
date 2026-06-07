@@ -65,6 +65,7 @@ def init_frontend(app):
             while True:
                 await websocket.receive_text()
         except WebSocketDisconnect:
+            connections.remove(websocket)
             print("Client disconnected")
     @app.post('/plaid/webhook')
     async def webhook(request:Request):
