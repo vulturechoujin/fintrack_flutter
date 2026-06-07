@@ -32,7 +32,7 @@ def init_frontend(app):
                 if account['account_id'] == plaid_account_checking:
                     balance = account['balances']['current']
                     break
-            transactionSync(access_token)
+            transactionSync(access_token,plaid_account_checking)
             supabase.table("PlaidAccount").upsert(
                 {"appAccountId": app_account_id,
                 "plaidAccountChecking": plaid_account_checking,

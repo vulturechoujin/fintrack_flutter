@@ -215,7 +215,7 @@ def simulateCreateTransaction(access_token):
         access_token=access_token,
         transactions=[
             {
-                "amount": 1.00,
+                "amount": 1000.00,
                 "date_transacted": date(2026,6,7),
                 "date_posted": date(2026,6,7),
                 "description": "Uber"
