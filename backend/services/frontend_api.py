@@ -32,7 +32,6 @@ def init_frontend(app):
                 if account['account_id'] == plaid_account_checking:
                     balance = account['balances']['current']
                     break
-            transactionSync(access_token,plaid_account_checking)
             supabase.table("PlaidAccount").upsert(
                 {"appAccountId": app_account_id,
                 "plaidAccountChecking": plaid_account_checking,
@@ -40,6 +39,7 @@ def init_frontend(app):
                 "plaidItemId":plaid_item_id,
                 "balance": balance}, on_conflict="plaidAccountChecking",ignore_duplicates = True
                 ).execute()
+            transactionSync(access_token,plaid_account_checking)
         except Exception as e:
             return {"error": str(e)};
         
