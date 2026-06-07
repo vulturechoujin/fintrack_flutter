@@ -18,7 +18,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final socket = socketService;
   double? _balance;
   List<Transaction>? _transactionList;
   late StreamSubscription balanceSubscription;
@@ -27,9 +26,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    socketService.connect();
     loadBalance();
     loadTransaction();
-    balanceSubscription = socket.balanceStream.listen((newBalance) async{
+    balanceSubscription = socketService.balanceStream.listen((newBalance) async{
       final data = await getTransaction();
       _transactionList = data;
       setState(() {
@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    socket.disconnect();
+    socketService.disconnect();
     super.dispose();
   }
 
