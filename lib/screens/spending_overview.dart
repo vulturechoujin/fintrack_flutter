@@ -2,8 +2,15 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-class OverviewScreen extends StatelessWidget {
+class OverviewScreen extends StatefulWidget {
   const OverviewScreen({super.key});
+  @override
+  State<OverviewScreen> createState() => _OverviewScreenState();
+}
+
+class _OverviewScreenState extends State<OverviewScreen> {
+  int highlightedIndex = 0;
+  final List<double> _weeklySpending = [25, 70, 30, 85, 50, 20, 65];
 
   @override
   Widget build(BuildContext context) {
@@ -251,15 +258,11 @@ class OverviewScreen extends StatelessWidget {
                   ),
                   gridData: const FlGridData(show: false),
                   borderData: FlBorderData(show: false),
-                  barGroups: [
-                    _makeBarGroup(0, 45, AppColors.primary),
-                    _makeBarGroup(1, 70, AppColors.primary),
-                    _makeBarGroup(2, 30, AppColors.primary),
-                    _makeBarGroup(3, 85, AppColors.primary),
-                    _makeBarGroup(4, 50, AppColors.primary),
-                    _makeBarGroup(5, 20, AppColors.primary),
-                    _makeBarGroup(6, 65, AppColors.primary),
-                  ],
+                  
+                  barGroups: List.generate(
+                    7,
+                    (i) => _makeBarGroup(i, _weeklySpending[i]),
+                  ),
                 ),
               ),
             ),
@@ -299,20 +302,15 @@ class OverviewScreen extends StatelessWidget {
     );
   }
 
-  BarChartGroupData _makeBarGroup(int x, double y, Color barColor) {
+  BarChartGroupData _makeBarGroup(int x, double y) {
     return BarChartGroupData(
       x: x,
       barRods: [
         BarChartRodData(
           toY: y,
-          color: barColor,
-          width: 16,
+          color: AppColors.primary,
+          width: 18,
           borderRadius: BorderRadius.circular(8),
-          backDrawRodData: BackgroundBarChartRodData(
-            show: true,
-            toY: 100,
-            color: barColor.withOpacity(0.08),
-          ),
         ),
       ],
     );

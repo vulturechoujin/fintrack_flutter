@@ -28,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    socketService.connect();
     loadBalance();
     loadTransaction();
     balanceSubscription = socket.balanceStream.listen((newBalance) {
