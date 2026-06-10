@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'package:fintrack_flutter/base_class.dart';
-import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 
@@ -19,74 +17,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final socket = socketService;
-  double? _balance;
-  List<Transaction>? _transactionList;
-  late StreamSubscription balanceSubscription;
-  late StreamSubscription transactionSubscription;
   String displayName = 'student';
   @override
   void initState() {
     socket.connect();
     super.initState();
-    loadBalance();
-    loadTransaction();
-    balanceSubscription = socket.balanceStream.listen((newBalance) async{
-      final data = await getTransaction();
-      _transactionList = data;
-      setState(() {
-        _balance = newBalance;
-      });
-    });
-    // transactionSubscription = socket.transactionSream.listen((
-    //   newTransaction,
-    // ) async {
-    //   final data = await getTransaction();
-    //   setState(() {
-    //     _transactionList = data;
-    //   });
-    // });
-  }
-
-  Future<dynamic> getBalance() async {
-    var response = await BaseClient().get('/get-balance').catchError((err) {
-      throw err;
-    });
-    if (response == null) throw HttpException("An error has happen");
-    return response;
-  }
-
-  Future<dynamic> getTransaction() async {
-    var response = await BaseClient().get('/get-all-transaction').catchError((err) {
-      throw err;
-    });
-    if (response == null) throw HttpException("An error has happen");
-    var jsonTransactionData = jsonDecode(response) as List<dynamic>;
-    var newMapValue = jsonTransactionData
-        .map((json) => Transaction.fromJson(json))
-        .toList();
-    return newMapValue;
-  }
-
-  Future<void> loadBalance() async {
-    try {
-      final newBalance = await getBalance();
-      setState(() {
-        _balance = double.parse(newBalance);
-      });
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<void> loadTransaction() async {
-    try {
-      final newTransactionList = await getTransaction();
-      setState(() {
-        _transactionList = newTransactionList;
-      });
-    } catch (e) {
-      rethrow;
-    }
   }
 
   @override
@@ -192,24 +127,46 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const SizedBox(height: 4),
-                // Total balance label
-                Text(
-                  _balance != null
-                      ? '\$${_balance!.toStringAsFixed(2)}'
-                      : '...',
-                  style: AppTextStyles.balance,
+                Consumer<HomepageProvider>(
+                  builder: (context, provider, child) {
+                    return provider.isLoading
+                        ? const CircularProgressIndicator()
+                        : Text(
+                            provider.balance != null
+                                ? '\$${provider.balance!.toStringAsFixed(2)}'
+                                : '...',
+                            style: AppTextStyles.balance,
+                          );
+                  },
                 ),
 
                 // Balance amount
-                // const Text('\$1,247.60', style: AppTextStyles.balance),
                 const SizedBox(height: 16),
 
                 // Income + Expense chips
-                Row(
-                  children: [
-                    Text("ABC"),
-                    Text("DEF"),
-                  ], //to be revert later :)))
+                Consumer<HomepageProvider>(
+                  builder: (context, provider, child) {
+                    return provider.isLoading
+                        ? const CircularProgressIndicator()
+                        : Row(
+                            children: [
+                              Expanded(
+                                child: _buildStatChip(
+                                  label: 'Expense',
+                                  amount:provider.outgoing.toStringAsFixed(2),
+                                  isIncome: false,
+                                ),
+                              ),
+                              Expanded(
+                                child: _buildStatChip(
+                                  label: 'Expense',
+                                  amount: provider.income.toStringAsFixed(2),
+                                  isIncome: true,
+                                ),
+                              ),
+                            ],
+                          );
+                  },
                 ),
               ],
             ),
@@ -258,18 +215,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: _transactionList == null
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    itemCount: _transactionList!.length,
-                    itemBuilder: (context, index) {
-                      final transaction = _transactionList![index];
-
-                      return Text(transaction.transferType + " " + transaction.transferAmount.toStringAsFixed(2) + " " + transaction.currency) ;
-                    },
-                  ),
           ),
         ],
       ),

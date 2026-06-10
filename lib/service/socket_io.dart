@@ -9,8 +9,12 @@ class SocketService {
   late WebSocketChannel channel;
   final balanceController = StreamController.broadcast();
   final transactionController = StreamController.broadcast();
+  final startSyncingController = StreamController.broadcast();
+  final completeSyncingController = StreamController.broadcast();
   Stream get balanceStream => balanceController.stream;
   Stream get transactionSream => transactionController.stream;
+  Stream get startSyncingStream => startSyncingController.stream;
+  Stream get completeSyncingStream => completeSyncingController.stream;
   void connect() {
     final session = Supabase.instance.client.auth.currentSession;
     final token = session?.accessToken ?? '';
@@ -24,13 +28,10 @@ class SocketService {
       final data = jsonDecode(message);
       switch(data["type"]){
         case "sync_started":
-          globalSyncState.startSync();
-          break;
+          startSyncingController.add(null);
         case "sync_complete":
-          globalSyncState.completeSync();
-          break;
-        case "transaction_update":
-          transactionController.add(data["new_transactions"]);
+          completeSyncingController.add(null);
+        break;
       }
     });
   }

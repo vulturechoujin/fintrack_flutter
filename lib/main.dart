@@ -1,10 +1,13 @@
+import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/screens/entry_screen.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +31,10 @@ class MyApp extends StatelessWidget {
         primaryColor: AppColors.primary,
         scaffoldBackgroundColor: AppColors.background,
       ),
-      home: const EntryScreen(),
+      home: MultiProvider(
+        providers: [ChangeNotifierProvider(create: (_) => HomepageProvider())],
+        child: EntryScreen(),
+      ),
     );
   }
 }

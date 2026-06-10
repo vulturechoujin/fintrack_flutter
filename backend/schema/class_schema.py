@@ -54,3 +54,12 @@ class Goal:
         self.targetDate = targetDate
         self.levelImportance = levelImportance #1 is the lowest,2 is medium,3 is highest level, 4 is critical need to solved immediately
         self.createdAt = createdAt
+
+class AppAccount:
+    def __init__(self,appAccountId,displayName,googleAccountId,profilePicture,createdAt,linkedAt):
+        self.appAccountId = appAccountId
+        self.displayName = displayName
+        self.googleAccountId = googleAccountId
+        self.profilePicture = profilePicture
+        self.createdAt = createdAt
+        self.linkedAt = linkedAt    
