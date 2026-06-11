@@ -31,6 +31,52 @@ class _OverviewScreenState extends State<OverviewScreen> {
     'monthly': ['W1', 'W2', 'W3', 'W4'],
   };
 
+  // ── [BACKEND] Replace with data from GET /transactions/income-vs-spending?year=2025
+  // Response shape: { "income": [...], "spending": [...] } — 12 values each, Jan–Dec
+  final List<double> _incomeData = [
+    2400,
+    2450,
+    2400,
+    2500,
+    2480,
+    2520,
+    2500,
+    2550,
+    2600,
+    2580,
+    2500,
+    2450,
+  ];
+  final List<double> _lineSpendingData = [
+    1900,
+    2100,
+    1950,
+    2050,
+    2200,
+    2400,
+    2100,
+    1800,
+    2300,
+    2600,
+    2200,
+    1600,
+  ];
+
+  static const _monthLabels = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
   List<double> get _activeData => _spendingData[_selectedPeriod]!;
   List<String> get _activeLabels => _periodLabels[_selectedPeriod]!;
   double get _maxY => _activeData.reduce((a, b) => a > b ? a : b) * 1.25;
@@ -303,6 +349,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // ── bar chart ───────────────────────────────────────
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
@@ -440,6 +487,11 @@ class _OverviewScreenState extends State<OverviewScreen> {
 
                   const SizedBox(height: 16),
 
+                  // ── Line chart card ──────────────────────────────────────
+                  // ── [BACKEND] Expected endpoint:
+                  // GET /transactions/income-vs-spending
+                  // Response shape:
+                  // { "income": [...], "spending": [...] } — 12 values, Jan–Dec
                   Container(
                     width: double.infinity,
                     height: 180,
@@ -451,6 +503,149 @@ class _OverviewScreenState extends State<OverviewScreen> {
                           color: Colors.black.withOpacity(0.05),
                           blurRadius: 20,
                           offset: Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ── Card header ──────────────────────────────────
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                          child: Text(
+                            'Income vs Spending',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+
+                        // ── Legend ───────────────────────────────────────
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                          child: Row(
+                            children: [
+                              _legendItem(
+                                AppColors.primary,
+                                'Income',
+                                dashed: false,
+                              ),
+                              const SizedBox(width: 16),
+                              _legendItem(
+                                AppColors.expense,
+                                'Spending',
+                                dashed: true,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // ── Line chart ───────────────────────────────────
+                        SizedBox(
+                          height: 160,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 12, 16, 8),
+                            child: LineChart(
+                              LineChartData(
+                                minY: _lineMinY,
+                                maxY: _lineMaxY,
+                                lineTouchData: LineTouchData(enabled: false),
+                                gridData: FlGridData(
+                                  show: true,
+                                  drawVerticalLine: false,
+                                  horizontalInterval: 500,
+                                  getDrawingHorizontalLine: (_) => FlLine(
+                                    color: Colors.grey.withOpacity(0.1),
+                                    strokeWidth: 1,
+                                  ),
+                                ),
+                                borderData: FlBorderData(show: false),
+                                titlesData: FlTitlesData(
+                                  topTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  rightTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  leftTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      reservedSize: 44,
+                                      interval: 500,
+                                      getTitlesWidget: (value, meta) => Text(
+                                        '\$${(value / 1000).toStringAsFixed(1)}k',
+                                        style: const TextStyle(
+                                          color: Colors.grey,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  bottomTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      reservedSize: 24,
+                                      interval: 1,
+                                      getTitlesWidget: (value, meta) {
+                                        final idx = value.toInt();
+                                        if (idx >= 0 &&
+                                            idx < _monthLabels.length) {
+                                          if (idx % 2 != 0) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 6,
+                                            ),
+                                            child: Text(
+                                              _monthLabels[idx],
+                                              style: const TextStyle(
+                                                color: Colors.grey,
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                        return const SizedBox.shrink();
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                lineBarsData: [
+                                  // Income line — solid blue
+                                  LineChartBarData(
+                                    spots: List.generate(
+                                      _incomeData.length,
+                                      (i) =>
+                                          FlSpot(i.toDouble(), _incomeData[i]),
+                                    ),
+                                    isCurved: true,
+                                    curveSmoothness: 0.35,
+                                    color: AppColors.primary,
+                                    barWidth: 2,
+                                    dotData: const FlDotData(show: false),
+                                  ),
+                                  // Spending line — dashed red
+                                  LineChartBarData(
+                                    spots: List.generate(
+                                      _lineSpendingData.length,
+                                      (i) => FlSpot(
+                                        i.toDouble(),
+                                        _lineSpendingData[i],
+                                      ),
+                                    ),
+                                    isCurved: true,
+                                    curveSmoothness: 0.35,
+                                    color: AppColors.expense,
+                                    barWidth: 2,
+                                    dotData: const FlDotData(show: false),
+                                    dashArray: [5, 4],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -512,6 +707,22 @@ class _OverviewScreenState extends State<OverviewScreen> {
           value,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
+      ],
+    );
+  }
+
+  Widget _legendItem(Color color, String label, {required bool dashed}) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 20,
+          child: CustomPaint(
+            painter: _DashLinePainter(color: color, dashed: dashed),
+            size: const Size(20, 2),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
       ],
     );
   }
