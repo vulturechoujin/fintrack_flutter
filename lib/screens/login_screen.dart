@@ -33,11 +33,15 @@ class LoginScreenState extends State<LoginScreen> {
           context,
           MaterialPageRoute(builder: (_) => const HomeScreen()),
         );
-      } 
+      }
     } on AuthException catch (e) {
-      setState(() { errorMessage = e.message; });
+      setState(() {
+        errorMessage = e.message;
+      });
     } finally {
-      setState(() { isLoading = false; });
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
@@ -97,15 +101,18 @@ class LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: Colors.red.shade200),
                   ),
-                  child: Text(errorMessage!, style: TextStyle(color: Colors.red.shade700)),
+                  child: Text(
+                    errorMessage!,
+                    style: TextStyle(color: Colors.red.shade700),
+                  ),
                 ),
 
               //email
               _buildTextField(
                 label: 'Email',
                 hint: 'your.email@u.nus.edu',
-                keyboard: TextInputType.emailAddress, 
-                controller: emailController
+                keyboard: TextInputType.emailAddress,
+                controller: emailController,
               ),
 
               const SizedBox(height: 20),
@@ -115,7 +122,7 @@ class LoginScreenState extends State<LoginScreen> {
                 label: 'Password',
                 hint: 'Enter your password',
                 obscure: true,
-                controller: passwordController
+                controller: passwordController,
               ),
 
               const SizedBox(height: 10),
@@ -151,8 +158,14 @@ class LoginScreenState extends State<LoginScreen> {
                   onPressed: isLoading ? null : signIn,
                   child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text('Sign In',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
+                      : const Text(
+                          'Sign In',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ),
 
@@ -165,12 +178,16 @@ class LoginScreenState extends State<LoginScreen> {
                   children: [
                     Text("Don't have an account? ", style: AppTextStyles.label),
                     GestureDetector(
-                      onTap: isLoading ? null : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                       );
-                     },
+                      onTap: isLoading
+                          ? null
+                          : () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const SignUpScreen(),
+                                ),
+                              );
+                            },
                       child: const Text(
                         'Sign up',
                         style: TextStyle(
@@ -211,14 +228,14 @@ class LoginScreenState extends State<LoginScreen> {
             hintText: hint,
             hintStyle: AppTextStyles.label,
             filled: true,
-            fillColor: const Color(0xFFF9FAFB),
+            fillColor: AppColors.inputFill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              borderSide: const BorderSide(color: AppColors.inputBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              borderSide: const BorderSide(color: AppColors.inputBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),

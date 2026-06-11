@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
+import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    socketService.connect();
     loadBalance();
     loadTransaction();
     balanceSubscription = socket.balanceStream.listen((newBalance) {
@@ -106,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           //blue header card
@@ -239,17 +241,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(
-                  height: 120,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusCard),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'Chart coming soon',
-                      style: TextStyle(color: AppColors.textGrey),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const OverviewScreen()),
+                    );
+                  },
+                  child: Container(
+                    height: 120,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusCard),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Chart coming soon',
+                        style: TextStyle(color: AppColors.textGrey),
+                      ),
                     ),
                   ),
                 ),
@@ -264,7 +274,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final transaction = _transactionList![index];
 
-                      return Text(transaction.transferType + " " + transaction.transferAmount.toStringAsFixed(2) + " " + transaction.currency) ;
+                      return Text(
+                        transaction.transferType +
+                            " " +
+                            transaction.transferAmount.toStringAsFixed(2) +
+                            " " +
+                            transaction.currency,
+                      );
                     },
                   ),
           ),

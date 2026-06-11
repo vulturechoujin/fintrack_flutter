@@ -83,13 +83,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
       });
 
       await Future.delayed(const Duration(seconds: 2));
-        if (mounted) {
-            Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginScreen()),
-          );
-        }
-
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      }
     } on AuthException catch (e) {
       setState(() => errorMessage = e.message);
     } finally {
@@ -302,14 +301,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
             hintText: hint,
             hintStyle: AppTextStyles.label,
             filled: true,
-            fillColor: const Color(0xFFF9FAFB),
+            fillColor: AppColors.inputFill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              borderSide: const BorderSide(color: AppColors.inputBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              borderSide: const BorderSide(color: AppColors.inputBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.radiusButton),
