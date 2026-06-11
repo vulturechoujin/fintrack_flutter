@@ -494,7 +494,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   // { "income": [...], "spending": [...] } — 12 values, Jan–Dec
                   Container(
                     width: double.infinity,
-                    height: 180,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
@@ -508,6 +507,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         // ── Card header ──────────────────────────────────
                         const Padding(
@@ -543,9 +543,9 @@ class _OverviewScreenState extends State<OverviewScreen> {
 
                         // ── Line chart ───────────────────────────────────
                         SizedBox(
-                          height: 160,
+                          height: 180,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 12, 16, 8),
+                            padding: const EdgeInsets.fromLTRB(8, 12, 16, 16),
                             child: LineChart(
                               LineChartData(
                                 minY: _lineMinY,
