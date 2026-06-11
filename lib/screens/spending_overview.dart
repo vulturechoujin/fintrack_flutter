@@ -1,47 +1,147 @@
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+  import 'package:fl_chart/fl_chart.dart';
+  import 'package:flutter/material.dart';
+  import '../theme/app_theme.dart';
 
-class OverviewScreen extends StatefulWidget {
-  const OverviewScreen({super.key});
-  @override
-  State<OverviewScreen> createState() => _OverviewScreenState();
-}
+  class OverviewScreen extends StatefulWidget {
+    const OverviewScreen({super.key});
+    @override
+    State<OverviewScreen> createState() => _OverviewScreenState();
+  }
 
-class _OverviewScreenState extends State<OverviewScreen> {
-  int highlightedIndex = 0;
-  final List<double> _weeklySpending = [25, 70, 30, 85, 50, 20, 65];
+  class _OverviewScreenState extends State<OverviewScreen> {
+    String _selectedPeriod = 'weekly';
+     // ── [BACKEND] Replace these hardcoded maps with data fetched from the API.
+      // Expected endpoint: GET /transactions/summary?period=daily|weekly|monthly
+      // Expected response shape:
+      // {
+      //   "daily":   [8, 22, 45, 18, 62, 35, 12],   // 7 values, one per time bucket
+      //   "weekly":  [25, 70, 30, 85, 50, 20, 65],  // 7 values, Mon–Sun
+      //   "monthly": [210, 340, 180, 290]            // 4 values, one per week
+      // }
+      // Initialise as empty lists and populate in initState() via an async fetch.
+    final Map<String, List<double>> _spendingData = {
+      'daily':   [8, 22, 45, 18, 62, 35, 12],
+      'weekly':  [25, 70, 30, 85, 50, 20, 65],
+      'monthly': [210, 340, 180, 290],
+    };
 
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
+    final Map<String, List<String>> _periodLabels = {
+      'daily':   ['6am','9am','12pm','3pm','6pm','9pm','12am'],
+      'weekly':  ['M','T','W','T','F','S','S'],
+      'monthly': ['W1','W2','W3','W4'],
+    };
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: [
-          // ── Blue header ──────────────────────────────────────────────────
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(24, top + 20, 24, 24),
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(28),
-                bottomRight: Radius.circular(28),
+    List<double> get _activeData   => _spendingData[_selectedPeriod]!;
+    List<String> get _activeLabels => _periodLabels[_selectedPeriod]!;
+    double       get _maxY         => _activeData.reduce((a, b) => a > b ? a : b) * 1.25;
+
+    String get _periodLabel {
+      switch (_selectedPeriod) {
+        case 'daily':   return 'Today';
+        case 'weekly':  return 'This Week';
+        case 'monthly': return 'This Month';
+        default:        return 'This Week';
+      }
+    }
+
+    void _showPeriodPicker(BuildContext context) {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('View by',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              ...['daily', 'weekly', 'monthly'].map((period) {
+                final isSelected = _selectedPeriod == period;
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    period[0].toUpperCase() + period.substring(1),
+                    style: TextStyle(
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                      color: isSelected ? AppColors.primary : null,
+                    ),
+                  ),
+                  trailing: isSelected
+                      ? const Icon(Icons.check, color: AppColors.primary)
+                      : null,
+                  onTap: () {
+                    setState(() => _selectedPeriod = period);
+                    Navigator.pop(context);
+                  },
+                );
+              }),
+            ],
+          ),
+        ),
+      );
+    }
+
+    @override
+    Widget build(BuildContext context) {
+      final top = MediaQuery.of(context).padding.top;
+
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          children: [
+            // ── Blue header ──────────────────────────────────────────────────
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(24, top + 20, 24, 24),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(28),
+                  bottomRight: Radius.circular(28),
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Back button
-                    GestureDetector(
-                      onTap: () => Navigator.maybePop(context),
-                      child: Container(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Back button
+                      GestureDetector(
+                        onTap: () => Navigator.maybePop(context),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+
+                      // Title
+                      const Text(
+                        'Spending Overview',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+
+                      // Avatar
+                      Container(
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
@@ -49,270 +149,323 @@ class _OverviewScreenState extends State<OverviewScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
-                          Icons.arrow_back_ios_new,
+                          Icons.person,
                           color: Colors.white,
-                          size: 16,
+                          size: 18,
                         ),
-                      ),
-                    ),
-
-                    // Title
-                    const Text(
-                      'Spending Overview',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-
-                    // Avatar
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.person,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 24,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.16),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Total Balance',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        r'$4,250.00',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 16,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.32),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text(
-                                    'Income',
-                                    style: TextStyle(
-                                      color: AppColors.income,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    r'$4,450.00',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 16,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.32),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text(
-                                    'Expenses',
-                                    style: TextStyle(
-                                      color: AppColors.expense,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    r'$1,202.40',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            height: 220,
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 20,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: BarChart(
-                BarChartData(
-                  alignment: BarChartAlignment.spaceAround,
-                  maxY: 100,
-                  barTouchData: BarTouchData(enabled: false),
-                  titlesData: FlTitlesData(
-                    show: true,
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
+                  const SizedBox(height: 24),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
                     ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 24,
-                        getTitlesWidget: (value, meta) {
-                          const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-                          if (value >= 0 && value < labels.length) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 6.0),
-                              child: Text(
-                                labels[value.toInt()],
-                                style: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.10),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.16),
+                        width: 1,
                       ),
                     ),
-                  ),
-                  gridData: const FlGridData(show: false),
-                  borderData: FlBorderData(show: false),
-                  
-                  barGroups: List.generate(
-                    7,
-                    (i) => _makeBarGroup(i, _weeklySpending[i]),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            height: 180,
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 20,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-          ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Total Balance',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
 
-          // ── Scrollable body ──────────────────────────────────────────────
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Content goes here
+                        // ── [BACKEND] Replace with: Text('\$${balance.toStringAsFixed(2)}')
+                      // Source: GET /accounts/summary → field: "balance"
+                        const Text(
+                          r'$4,250.00',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 16,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withOpacity(0.32),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: const [
+                                    Text(
+                                      'Income',
+                                      style: TextStyle(
+                                        color: AppColors.income,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6),
+                                    // ── [BACKEND] Replace with: Text('\$${totalIncome.toStringAsFixed(2)}')
+                                  // Source: GET /accounts/summary → field: "total_income"
+                                    Text(
+                                      r'$4,450.00',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 16,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withOpacity(0.32),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: const [
+                                    Text(
+                                      'Expenses',
+                                      style: TextStyle(
+                                        color: AppColors.expense,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6),
+                                    // ── [BACKEND] Replace with: Text('\$${totalExpenses.toStringAsFixed(2)}')
+                                  // Source: GET /accounts/summary → field: "total_expenses"
+                                    Text(
+                                      r'$1,202.40',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
+
+            const SizedBox(height: 12),
+
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Spending Overview',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        GestureDetector(
+                          onTap: () => _showPeriodPicker(context),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              children: [
+                                Text(_periodLabel,
+                                    style: const TextStyle(
+                                        color: AppColors.primary,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600)),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.keyboard_arrow_down,
+                                    color: AppColors.primary, size: 16),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    height: 160,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+                      child: BarChart(
+                        BarChartData(
+                          alignment: BarChartAlignment.spaceAround,
+                          maxY: _maxY,
+                          barTouchData: BarTouchData(enabled: false),
+                          titlesData: FlTitlesData(
+                            topTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            leftTitles: const AxisTitles(
+                                sideTitles: SideTitles(showTitles: false)),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 24,
+                                getTitlesWidget: (value, meta) {
+                                  final idx = value.toInt();
+                                  if (idx >= 0 && idx < _activeLabels.length) {
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Text(_activeLabels[idx],
+                                          style: const TextStyle(
+                                              color: Colors.grey, fontSize: 11)),
+                                    );
+                                  }
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                            ),
+                          ),
+                          gridData: const FlGridData(show: false),
+                          borderData: FlBorderData(show: false),
+                          barGroups: List.generate(
+                            _activeData.length,
+                            (i) => _makeBarGroup(i, _activeData[i]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _statItem('Highest', _highestLabel),
+                        _statItem('Average', _averageLabel),
+                        _statItem('Lowest', _lowestLabel),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              height: 180,
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+            ),
+
+            // ── Scrollable body ──────────────────────────────────────────────
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Content goes here
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    BarChartGroupData _makeBarGroup(int x, double y) {
+      return BarChartGroupData(
+        x: x,
+        barRods: [
+          BarChartRodData(
+            toY: y,
+            color: AppColors.primary,
+            width: 18,
+            borderRadius: BorderRadius.circular(8),
           ),
         ],
-      ),
-    );
-  }
+      );
+    }
 
-  BarChartGroupData _makeBarGroup(int x, double y) {
-    return BarChartGroupData(
-      x: x,
-      barRods: [
-        BarChartRodData(
-          toY: y,
-          color: AppColors.primary,
-          width: 18,
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ],
-    );
+    String get _highestLabel {
+      final idx = _activeData.indexOf(_activeData.reduce((a, b) => a > b ? a : b));
+      return '${_activeLabels[idx]} \$${_activeData[idx].toStringAsFixed(0)}';
+    }
+
+    String get _lowestLabel {
+      final idx = _activeData.indexOf(_activeData.reduce((a, b) => a < b ? a : b));
+      return '${_activeLabels[idx]} \$${_activeData[idx].toStringAsFixed(0)}';
+    }
+
+    String get _averageLabel {
+      final avg = _activeData.reduce((a, b) => a + b) / _activeData.length;
+      final unit = _selectedPeriod == 'monthly' ? '/ week'
+                : _selectedPeriod == 'daily'   ? '/ hr'
+                : '/ day';
+      return '\$${avg.toStringAsFixed(0)} $unit';
+    }
+
+    Widget _statItem(String label, String value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
+          const SizedBox(height: 4),
+          Text(value, style: const TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w700)),
+        ],
+      );
+    }
   }
-}
