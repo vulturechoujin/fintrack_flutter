@@ -35,6 +35,18 @@ class _OverviewScreenState extends State<OverviewScreen> {
   List<String> get _activeLabels => _periodLabels[_selectedPeriod]!;
   double get _maxY => _activeData.reduce((a, b) => a > b ? a : b) * 1.25;
 
+  double get _lineMinY {
+    final all = [..._incomeData, ..._lineSpendingData];
+    final min = all.reduce((a, b) => a < b ? a : b);
+    return (min * 0.9).floorToDouble();
+  }
+
+  double get _lineMaxY {
+    final all = [..._incomeData, ..._lineSpendingData];
+    final max = all.reduce((a, b) => a > b ? a : b);
+    return (max * 1.1).ceilToDouble();
+  }
+
   String get _periodLabel {
     switch (_selectedPeriod) {
       case 'daily':
@@ -503,4 +515,41 @@ class _OverviewScreenState extends State<OverviewScreen> {
       ],
     );
   }
+}
+
+class _DashLinePainter extends CustomPainter {
+  final Color color;
+  final bool dashed;
+  const _DashLinePainter({required this.color, required this.dashed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+
+    if (!dashed) {
+      canvas.drawLine(
+        Offset(0, size.height / 2),
+        Offset(size.width, size.height / 2),
+        paint,
+      );
+    } else {
+      double x = 0;
+      const dashWidth = 4.0;
+      const dashGap = 3.0;
+      while (x < size.width) {
+        canvas.drawLine(
+          Offset(x, size.height / 2),
+          Offset(x + dashWidth, size.height / 2),
+          paint,
+        );
+        x += dashWidth + dashGap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashLinePainter old) =>
+      old.color != color || old.dashed != dashed;
 }
