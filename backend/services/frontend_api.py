@@ -1,6 +1,6 @@
 from fastapi import WebSocket,WebSocketDisconnect,Header,Request,BackgroundTasks
 from services.plaid_api import transactionSync, getInstitutionsNameById, getPlaidAccountInformationInClass,getPlaidAccountId,fireItemWebhook #
-from schema.class_schema import Transaction,PlaidAccount
+from schema.class_schema import Transaction,PlaidAccount,CategorySummary
 from database.database import supabase
 from database.database_operations import getAccountBalanceFromDatabase,getTransactionsInDatabase,getTransactionInRange
 from algo.caculate_balance import updateBalanceAfterSyncing
@@ -9,7 +9,8 @@ from algo.process_sync_request import process_sync_request
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
 from services.plaid_api import client, sandbox_create_access_token, simulateCreateTransaction
 from plaid.model.accounts_get_request import AccountsGetRequest
-from database.database_operations import getAccessTokenInDatabase,getAlltransactionsInDatabase,getAccessTokenInDatabaseFromItem,getAppAccountIdInDatabaseFromItem, getTransferAmount,deleteTransaction
+from database.database_operations import getAccessTokenInDatabase,getAccessTokenInDatabaseFromItem,getAppAccountIdInDatabaseFromItem, getTransferAmount,deleteTransaction,getTransactionInGroupFromDatabase
+from datetime import date
 #Websocket and RestfulAPI
 connections = {} #connections = {app_account_id:Websocket}
 #initializing frontend
@@ -50,8 +51,10 @@ def init_frontend(app):
         plaid_account_checking = getPlaidAccountId(access_token)
         listOfTransaction = []
         if(start_date == "" and end_date == ""):
-            listOfTransaction = getTransactionsInDatabase(plaid_account_checking,limit,offset)
-            print(listOfTransaction)
+            # listOfTransaction = getTransactionsInDatabase(plaid_account_checking,limit,offset)
+            # print(listOfTransaction)
+            Transaction1 = Transaction("abc","def","mnk",100.5,"USD",date(2026,6,10),"FOOD_AND_DRINK","Starbucks",date(2026,5,9))
+            return [Transaction1]
         else:
             listOfTransaction = getTransactionInRange(plaid_account_checking,start_date,end_date)
             print(listOfTransaction)
@@ -71,32 +74,37 @@ def init_frontend(app):
     #web socket endpoint    
     @app.get('/transaction/categories')
     def getTransactionInGroup(x_user_id:str = Header(None)):
-        access_token = getAccessTokenInDatabase(x_user_id)
-        plaid_account_checking = getPlaidAccountId(access_token)
-        transactionInGroup = getTransactionInGroup(plaid_account_checking)
-        print(transactionInGroup)
-    @app.get('/get-institution')
+        # access_token = getAccessTokenInDatabase(x_user_id)
+        # plaid_account_checking = getPlaidAccountId(access_token)
+        # transactionInGroup = getTransactionInGroupFromDatabase(plaid_account_checking)
+        Transaction1 = CategorySummary("abc","FOOD_AND_DRINK",115.00)
+        Transaction2 = CategorySummary("abc","TRANSPORTATION",115.00)
+        Transaction3 = CategorySummary("abc","ENTERTAINMENT",115.00)
+        return [Transaction1,Transaction2,Transaction3]
+    @app.get('/institution')
     def getPlaidInstitution(x_user_id:str = Header(None)):
         access_token = getAccessTokenInDatabase(x_user_id)
         return getInstitutionsNameById(access_token)    
-    @app.get('/get-balance')
+    @app.get('/balance')
     def getBalance(x_user_id:str = Header(None)):
         access_token = getAccessTokenInDatabase(x_user_id)
         plaid_account_id = getPlaidAccountId(access_token)
         balance = getAccountBalanceFromDatabase(plaid_account_id)
         return balance#to be replace latter
-    @app.get('/income-and-outgoing')
+    @app.get('/cash-flow')
     def getIncome(x_user_id:str = Header(None)):
-        access_token = getAccessTokenInDatabase(x_user_id)
-        plaid_account_id = getPlaidAccountId(access_token)
-        transferAmountArray = getTransferAmount(plaid_account_id)
-        income = 0
-        for transferAmount in  transferAmountArray:
-            if(transferAmount>0):
-                outgoing+=transferAmount
-            else:
-                income+=transferAmount
-        return {"outgoing":outgoing,"income":income}
+        # access_token = getAccessTokenInDatabase(x_user_id)
+        # plaid_account_id = getPlaidAccountId(access_token)
+        # transferAmountArray = getTransferAmount(plaid_account_id)
+        # income = 0
+        # for transferAmount in  transferAmountArray:
+        #     if(transferAmount>0):
+        #         outgoing+=transferAmount
+        #     else:
+        #         income+=transferAmount
+        # return {"outgoing":outgoing,"income":income}
+        return {"outgoing":500.0,"income":500.0}
+
     @app.websocket('/ws')
     async def plaid_webhook(websocket:WebSocket):
         await websocket.accept()

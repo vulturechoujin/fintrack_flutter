@@ -22,14 +22,9 @@ app.add_middleware(
 plaid_api.plaid_init(app)
 init_frontend(app)
 if __name__ == '__main__':
-    # uvicorn.run(
-    #     "main:app",
-    #     host="0.0.0.0",
-    #     port=8000,
-    #     reload=True
-    # )
-    # print(plaid_api.getPlaidAccountId("access-sandbox-f5fb57b3-3539-4239-96c7-ac2ff6e0fcf0"))
-    # print(plaid_api.getPlaidAccountId("access-sandbox-fb8de76b-2eb0-4e64-bbfd-34e148f7481c"))
-    # print(plaid_api.getPlaidAccountId("access-sandbox-400ce937-d609-47ce-ac9a-3aeab57efd25"))
-    # print(plaid_api.getPlaidAccountId("access-sandbox-fb8de76b-2eb0-4e64-bbfd-34e148f7481c"))
-    print(getThisWeekRange(date(2026,6,5)))
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True
+    )

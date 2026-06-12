@@ -24,16 +24,16 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'NUSave',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primaryColor: AppColors.primary,
-        scaffoldBackgroundColor: AppColors.background,
-      ),
-      home: MultiProvider(
-        providers: [ChangeNotifierProvider(create: (_) => HomepageProvider())],
-        child: EntryScreen(),
+    return MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => HomepageProvider()..init())],
+      child: MaterialApp(
+        title: 'NUSave',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          primaryColor: AppColors.primary,
+          scaffoldBackgroundColor: AppColors.background,
+        ),
+        home: EntryScreen(),
       ),
     );
   }

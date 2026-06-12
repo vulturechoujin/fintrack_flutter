@@ -14,6 +14,8 @@ Transaction _$TransactionFromJson(Map<String, dynamic> json) => Transaction(
   currency: json['currency'] as String,
   transferDate: json['transferDate'] as String,
   transferType: json['transferType'] as String,
+  merchantName: json['merchantName'] as String,
+  createdAt: json['createdAt'] as String,
 );
 
 Map<String, dynamic> _$TransactionToJson(Transaction instance) =>
@@ -25,6 +27,8 @@ Map<String, dynamic> _$TransactionToJson(Transaction instance) =>
       'currency': instance.currency,
       'transferDate': instance.transferDate,
       'transferType': instance.transferType,
+      'merchantName': instance.merchantName,
+      'createdAt': instance.createdAt,
     };
 
 const _$TransactionJsonSchema = {
@@ -38,6 +42,8 @@ const _$TransactionJsonSchema = {
     'currency': {'type': 'string'},
     'transferDate': {'type': 'string'},
     'transferType': {'type': 'string'},
+    'merchantName': {'type': 'string'},
+    'createdAt': {'type': 'string'},
   },
   'required': [
     'plaidTransactionId',
@@ -46,6 +52,8 @@ const _$TransactionJsonSchema = {
     'currency',
     'transferDate',
     'transferType',
+    'merchantName',
+    'createdAt',
   ],
 };
 
@@ -86,4 +94,29 @@ const _$AppAccountJsonSchema = {
     'createdAt',
     'linkedAt',
   ],
+};
+
+CategorySummary _$CategorySummaryFromJson(Map<String, dynamic> json) =>
+    CategorySummary(
+      plaidAccountChecking: json['plaidAccountChecking'] as String?,
+      transferType: json['transferType'] as String,
+      totalTransferAmount: (json['totalTransferAmount'] as num).toDouble(),
+    );
+
+Map<String, dynamic> _$CategorySummaryToJson(CategorySummary instance) =>
+    <String, dynamic>{
+      'plaidAccountChecking': instance.plaidAccountChecking,
+      'transferType': instance.transferType,
+      'totalTransferAmount': instance.totalTransferAmount,
+    };
+
+const _$CategorySummaryJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'plaidAccountChecking': {'type': 'string'},
+    'transferType': {'type': 'string'},
+    'totalTransferAmount': {'type': 'number'},
+  },
+  'required': ['transferType', 'totalTransferAmount'],
 };

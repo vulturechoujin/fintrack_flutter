@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fintrack_flutter/config.dart';
-import 'package:fintrack_flutter/global_state.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 class SocketService {
@@ -19,7 +18,6 @@ class SocketService {
     final session = Supabase.instance.client.auth.currentSession;
     final token = session?.accessToken ?? '';
     final userId = session?.user.id ?? '';
-    print(AppConfig.webSocketBaseUrl);
     channel = WebSocketChannel.connect(
       Uri.parse(AppConfig.webSocketBaseUrl),
     );

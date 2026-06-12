@@ -39,7 +39,7 @@ def getTransactionInRange(plaidAccountChecking,week_start:date,week_end:date):
     return response.date
 
 #get transactions in group
-def getTransactionInGroup(plaidAccountChecking):
+def getTransactionInGroupFromDatabase(plaidAccountChecking):
     response = (supabase.table("CategorySummary")
                 .select("*")
                 .eq("plaidAccountChecking",plaidAccountChecking)

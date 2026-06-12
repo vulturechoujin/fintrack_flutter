@@ -63,3 +63,14 @@ class AppAccount:
         self.profilePicture = profilePicture
         self.createdAt = createdAt
         self.linkedAt = linkedAt    
+
+class CategorySummary:
+    def __init__(
+        self,
+        plaidAccountChecking=None,
+        transferType="",
+        totalTransferAmount=""
+    ):
+        self.plaidAccountChecking = plaidAccountChecking
+        self.transferType = transferType
+        self.totalTransferAmount = totalTransferAmount

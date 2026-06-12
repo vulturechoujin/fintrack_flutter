@@ -9,13 +9,18 @@ class Transaction {
   final String currency;
   final String transferDate;
   final String transferType;
+  final String merchantName;
+  final String createdAt;
   Transaction({this.transactionId,
   required this.plaidTransactionId,
   required this.plaidAccountChecking, 
   required this.transferAmount,
   required this.currency,
   required this.transferDate,
-  required this.transferType});
+  required this.transferType,
+  required this.merchantName,
+  required this.createdAt,
+  });
   factory Transaction.fromJson(Map<String, dynamic> json) => _$TransactionFromJson(json);
   Map<String, dynamic> toJson() => _$TransactionToJson(this);
   static const jsonSchema = _$TransactionJsonSchema;
@@ -36,6 +41,19 @@ class AppAccount {
   required this.linkedAt});
   factory AppAccount.fromJson(Map<String, dynamic> json) => _$AppAccountFromJson(json);
   Map<String, dynamic> toJson() => _$AppAccountToJson(this);
-  static const jsonSchema = _$TransactionJsonSchema;
+  static const jsonSchema = _$AppAccountJsonSchema;
+}
+@JsonSerializable(createJsonSchema: true)
+class CategorySummary {
+  final String? plaidAccountChecking;
+  final String transferType;
+  final double totalTransferAmount;
+  CategorySummary({this.plaidAccountChecking,
+  required this.transferType,
+  required this.totalTransferAmount, 
+});
+  factory CategorySummary.fromJson(Map<String, dynamic> json) => _$CategorySummaryFromJson(json);
+  Map<String, dynamic> toJson() => _$CategorySummaryToJson(this);
+  static const jsonSchema = _$CategorySummaryJsonSchema;
 }
 

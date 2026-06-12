@@ -45,7 +45,13 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
     color: AppColors.textGrey,
   );
-
+  static const TextStyle expense = TextStyle(
+    color: Color(0xFF0A0A0A),
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    fontFamily: 'Inter',
+    height:1.56,
+  );
   //small labels "email", "password", etc
   static const TextStyle label = TextStyle(
     fontSize: 13,
