@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
+import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:fintrack_flutter/utils/recent_transactions.dart';
 import 'package:fintrack_flutter/utils/top_category.dart';
@@ -202,7 +203,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Container(
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const OverviewScreen()),
+                    );
+                  },
+                  child: Container(
                     height: 120,
                     width: double.infinity,
                     decoration: BoxDecoration(
@@ -216,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
+                ),
                 ],
               ),
             ),
