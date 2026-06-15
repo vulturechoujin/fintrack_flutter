@@ -85,7 +85,7 @@ class CategoryRowCard extends StatelessWidget {
           ),
 
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right, color: AppColors.textGrey, size: 20),
+          //const Icon(Icons.chevron_right, color: AppColors.textGrey, size: 20),
         ],
       ),
     );
