@@ -15,22 +15,13 @@ class CategoriesScreen extends StatelessWidget {
       
       // Kept the glass layout tracking container for your overview context
       headerSummaryCard: const BlueHeaderChildCard(
-        totalBalanceLabel: 'Category Spending',
-        totalBalanceAmount: r'$0.00',
-        incomeAmount: r'$0.00',
-        expenseAmount: r'$0.00',
+        child: SizedBox(height: 80),
       ),
       
       bodyChildren: [
         // Card 1: Main Categories Container (Completely Empty)
         WhiteContentCard(
           title: 'Category Breakdown',
-          trailing: IconButton(
-            icon: const Icon(Icons.add, size: 20, color: AppColors.primary),
-            onPressed: () {
-              // Action to handle adding custom categories later
-            },
-          ),
           child: const SizedBox(
             height: 180,
             child: Center(
