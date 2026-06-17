@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
@@ -6,7 +7,9 @@ import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:fintrack_flutter/utils/recent_transactions.dart';
 import 'package:fintrack_flutter/utils/top_category.dart';
+import 'package:fintrack_flutter/service/base_client.dart'; // Import your BaseClient layout framework
 import 'package:flutter/material.dart';
+import 'package:plaid_flutter/plaid_flutter.dart'; // Native Plaid overlay dependency
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
@@ -22,6 +25,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final socket = socketService;
   String displayName = 'student';
+  
+  // Instantiating your existing HTTP core wrapper client
+  final BaseClient _apiClient = BaseClient();
+
   @override
   void initState() {
     socket.connect();
@@ -34,13 +41,69 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  /// Triggers the dynamic Plaid overlay configuration lifecycle sequence
+  Future<void> _launchPlaidLink() async {
+    try {
+      // 1. Automatically pulls active user UUID context parameters from Supabase session storage
+      final currentUserId = Supabase.instance.client.auth.currentSession?.user.id ?? 'anonymous_user';
+
+      // 2. Fetch the link token using your app's standard POST client handler
+      // This will automatically route to /api/plaid/create_link_token relative to your AppConfig.apiBaseUrl
+      final responseString = await _apiClient.post(
+        '/api/plaid/create_link_token', 
+        {'userId': currentUserId}
+      );
+
+      if (responseString == null) throw Exception("Empty response received from backend api pipeline.");
+      
+      final linkToken = jsonDecode(responseString)['link_token'];
+      LinkTokenConfiguration configuration = LinkTokenConfiguration(token: linkToken);
+
+      // 3. Bind result handlers to track native client platform callback triggers
+      PlaidLink.onSuccess.listen((LinkSuccess success) async {
+        debugPrint("Plaid Handshake Success! Public Token: ${success.publicToken}");
+
+        // 4. Trade public link keys for stable system access tokens via your BaseClient setup
+        final exchangeResult = await _apiClient.post(
+          '/api/plaid/exchange_public_token',
+          {
+            'public_token': success.publicToken,
+            'userId': currentUserId,
+          },
+        );
+
+        if (exchangeResult != null && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Bank account matched and synchronized successfully!')),
+          );
+        }
+      });
+
+      PlaidLink.onExit.listen((LinkExit exit) {
+        debugPrint("User dropped out of independent bank selection pane: ${exit.error?.description}");
+      });
+
+      // 5. Present the native bank linkage frame layout interface to the user
+      await PlaidLink.create(configuration: configuration);
+      PlaidLink.open();
+
+    } catch (e) {
+      debugPrint("Plaid link channel process thrown exception: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not complete bank linking operation: $e')),
+        );
+      }
+    }
+  }
+
   Future<void> signOut() async {
     await Supabase.instance.client.auth.signOut();
     if (mounted) {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false, // clears entire navigation stack
+        (route) => false,
       );
     }
   }
@@ -52,7 +115,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            //blue header card
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(24, 56, 24, 24),
@@ -66,20 +128,19 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Welcome + avatar
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Welcome back,',
                             style: TextStyle(color: Colors.white70, fontSize: 13),
                           ),
                           Text(
                             displayName,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -89,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       PopupMenuButton<String>(
                         onSelected: (value) {
+                          if (value == 'link_bank') _launchPlaidLink();
                           if (value == 'signout') signOut();
                         },
                         color: Colors.white,
@@ -96,6 +158,24 @@ class _HomeScreenState extends State<HomeScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         itemBuilder: (context) => [
+                          const PopupMenuItem(
+                            value: 'link_bank',
+                            child: Row(
+                              children: [
+                                Icon(Icons.link, size: 18, color: Colors.blue),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Link Bank Account',
+                                  style: TextStyle(
+                                    color: Colors.blue,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const PopupMenuDivider(),
                           const PopupMenuItem(
                             value: 'signout',
                             child: Row(
@@ -125,7 +205,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-        
                   const SizedBox(height: 20),
                   const Text(
                     'Total Balance',
@@ -142,11 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                     },
                   ),
-        
-                  // Balance amount
                   const SizedBox(height: 16),
-        
-                  // Income + Expense chips
                   Consumer<HomepageProvider>(
                     builder: (context, provider, child) {
                       return provider.isLoading
@@ -161,7 +236,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     isIncome: false,
                                   ),
                                 ),
-        
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Expense',
@@ -176,10 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-        
             const SizedBox(height: 24),
-        
-            //spending overview
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(

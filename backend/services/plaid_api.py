@@ -38,12 +38,15 @@ from schema.class_schema import PlaidAccount, TRANSACTION_DESCRIPTIONS
 from database.database_operations import getPlaidAccountCursorInDatabaes, updatePlaidAccountCursorInDatabase
 from datetime import date
 from config import WEBHOOK_URL
+
 #Get environment file
 environment_file = dotenv.find_dotenv()
 dotenv.load_dotenv(environment_file)
+
 #Intializing plaid connection
 client_id = os.getenv('CLIENT_ID')
 secret = os.getenv('SECRET')
+
 #config to connect to sandbox environment of plaid
 configuration = plaid.Configuration(
     host=plaid.Environment.Sandbox,
@@ -55,40 +58,50 @@ configuration = plaid.Configuration(
 
 api_client = plaid.ApiClient(configuration) 
 client = plaid_api.PlaidApi(api_client)
-#Prevent certificatio error
+#Prevent certification error
 os.environ["SSL_CERT_FILE"] = certifi.where()
 
 
-#interacting with frontend and create a Plaid link token (may not be used)
+# Interacting with frontend and creating a Plaid link token
 def plaid_init(app):
-    @app.get('/create_link_token')
     
-    def create_link_token():
-        request = LinkTokenCreateRequest(
+    # OPTION 1 FIX: Explicitly enforce status_code=201 to accommodate Flutter's BaseClient rules
+    @app.post('/api/plaid/create_link_token', status_code=201)
+    async def create_link_token(request: Request):
+        try:
+            # Parse dynamic incoming data stream safely
+            data = await request.json()
+            user_id = data.get("userId", "123-test-user-id")
+        except Exception:
+            user_id = "123-test-user-id"
+
+        request_config = LinkTokenCreateRequest(
             products=[Products('auth'), Products('transactions')],
-            client_name="Plaid Test App",
+            client_name="FinTrack Flutter App",
             country_codes=[CountryCode('US')],
             language='en',
             webhook='https://sample-web-hook.com',
             link_customization_name='default',
-            android_package_name='cdn.plaid.test',
+            android_package_name='your.package.fintrack', # Replace with your target package identifier if needed
             user=LinkTokenCreateRequestUser(
-                client_user_id='123-test-user-id'
+                client_user_id=user_id
             ) 
         )
-        # create link token
-        response = client.link_token_create(request) #response of requesting link token creation
+        # Create link token
+        response = client.link_token_create(request_config)
         print(response)
         link_token = response['link_token']
-        return ({
+        return {
             "link_token": link_token
-        })
-    #exchange public token route with frontend
-    @app.post('/exchange_public_token')
-    def exchange_public_token(request:Request):
-        try:
-            data = request.get_json()
+        }
 
+    # Exchange public token route with frontend
+    # OPTION 1 FIX: Enforce 201 Created and refactored Flask json invocation to async FastAPI context
+    @app.post('/api/plaid/exchange_public_token', status_code=201)
+    async def exchange_public_token(request: Request):
+        try:
+            # Replaced Flask syntax (.get_json()) with native async FastAPI syntax (.json())
+            data = await request.json()
             public_token = data["public_token"]
 
             exchange_request = ItemPublicTokenExchangeRequest(
@@ -97,14 +110,15 @@ def plaid_init(app):
 
             response = client.item_public_token_exchange(exchange_request)
             access_token = response["access_token"]
-            return ({
+            return {
                 "message": "Bank linked successfully",
                 "access_token": access_token
-            })
+            }
         except Exception as e:
-            return ({
+            return {
                 "error": str(e)
-            })
+            }
+
 #Auto creating the necessary access_token for testing
 def sandbox_create_access_token():
     pt_request = SandboxPublicTokenCreateRequest(
@@ -165,14 +179,13 @@ def getPlaidAccountId(access_token):
     accounts = response['accounts']
     return getPlaidCheckingAccountId(accounts)
 
-#Get instituion name
+#Get institution name
 def getInstitionId(access_token): 
     request = ItemGetRequest(
     access_token=access_token
     )
 
     response = client.item_get(request)
-    # print(response)
     return response["item"]["institution_id"]
 
 def getInstitutionsNameById():
@@ -208,6 +221,7 @@ def fireItemWebhook(access_token):
     )
     response = client.sandbox_item_fire_webhook(request)
     print(response)
+
 #Transfer Request
 #simulating transaction process with sandbox environment
 def simulateCreateTransaction(access_token):
@@ -223,4 +237,3 @@ def simulateCreateTransaction(access_token):
         ]
     )
     response = client.sandbox_transactions_create(request)
-    return response
