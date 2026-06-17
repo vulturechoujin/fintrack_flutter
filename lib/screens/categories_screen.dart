@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/base_screen.dart';
 import 'package:fintrack_flutter/utils/blue_header_child_cards.dart';
 import 'package:fintrack_flutter/utils/category_row_cards.dart';
@@ -35,7 +34,7 @@ class CategoriesScreen extends StatelessWidget {
         ),
 
         const SizedBox(height: 12),
-        
+
         const CategoryRowCard(
           emoji: '🎬',
           categoryName: 'Entertainment',
