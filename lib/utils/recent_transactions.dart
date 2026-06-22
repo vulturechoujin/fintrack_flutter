@@ -1,6 +1,7 @@
 import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/transaction_card.dart';
+import 'package:fintrack_flutter/screens/transactions_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,13 +18,21 @@ class RecentTransactions extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Recent Transaction',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TransactionsScreen()),
+                  );
+                },
+                child: const Text(
+                  'Recent Transaction',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
               ),
               Text(
-                'See All',
-                style: AppTextStyles.label.copyWith(color: AppColors.primary),
+                  'See All',
+                  style: AppTextStyles.label.copyWith(color: AppColors.primary),
               ),
             ],
           ),
