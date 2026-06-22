@@ -3,6 +3,7 @@ import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
+import 'package:fintrack_flutter/screens/transactions_screen.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:fintrack_flutter/utils/recent_transactions.dart';
 import 'package:fintrack_flutter/utils/top_category.dart';
@@ -75,7 +76,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Text(
                             'Welcome back,',
-                            style: TextStyle(color: Colors.white70, fontSize: 13),
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
                           ),
                           Text(
                             displayName,
@@ -125,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-        
+
                   const SizedBox(height: 20),
                   const Text(
                     'Total Balance',
@@ -142,10 +146,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                     },
                   ),
-        
+
                   // Balance amount
                   const SizedBox(height: 16),
-        
+
                   // Income + Expense chips
                   Consumer<HomepageProvider>(
                     builder: (context, provider, child) {
@@ -157,11 +161,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Expense',
-                                    amount: provider.outgoing.toStringAsFixed(2),
+                                    amount: provider.outgoing.toStringAsFixed(
+                                      2,
+                                    ),
                                     isIncome: false,
                                   ),
                                 ),
-        
+
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Expense',
@@ -176,9 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-        
+
             const SizedBox(height: 24),
-        
+
             //spending overview
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -204,28 +210,32 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const OverviewScreen()),
-                    );
-                  },
-                  child: Container(
-                    height: 120,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusCard),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'Chart coming soon',
-                        style: TextStyle(color: AppColors.textGrey),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const OverviewScreen(),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      height: 120,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusCard,
+                        ),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'Chart coming soon',
+                          style: TextStyle(color: AppColors.textGrey),
+                        ),
                       ),
                     ),
                   ),
-                ),
                 ],
               ),
             ),
