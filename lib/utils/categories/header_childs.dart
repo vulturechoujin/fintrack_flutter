@@ -4,17 +4,29 @@ import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/blue_header_child_cards.dart';
 import 'package:fintrack_flutter/utils/categories/base_model.dart';
 
-// Fixed colours per finalized category — order matches _categories list
 const Map<String, Color> categoryColors = {
-  'Food & Dining':             Color(0xFFFF6B6B),
-  'Transportation':            Color(0xFFFFB347),
-  'Shopping & Retail':         Color(0xFFFF69B4),
-  'Others':                    Color(0xFF9CA3AF),
-  'Utilities & Services':      Color(0xFF60A5FA),
-  'Healthcare & Medical':      Color(0xFF34D399),
-  'Entertainment & Recreation':Color(0xFFA78BFA),
-  'Income':                    Color(0xFF4ADE80),
-  'Charity & Donations':       Color(0xFFFBBF24),
+  'Food & Dining':              Color(0xFFFF6B6B),
+  'Transportation':             Color(0xFFFFB347),
+  'Shopping & Retail':          Color(0xFFFF69B4),
+  'Others':                     Color(0xFF9CA3AF),
+  'Utilities & Services':       Color(0xFF60A5FA),
+  'Healthcare & Medical':       Color(0xFF34D399),
+  'Entertainment & Recreation': Color(0xFFA78BFA),
+  'Income':                     Color(0xFF4ADE80),
+  'Charity & Donations':        Color(0xFFFBBF24),
+};
+
+// Abbreviations for the legend to prevent truncation
+const Map<String, String> categoryAbbreviations = {
+  'Food & Dining':              'Food',
+  'Transportation':             'Transport',
+  'Shopping & Retail':          'Shopping',
+  'Others':                     'Others',
+  'Utilities & Services':       'Utilities',
+  'Healthcare & Medical':       'Healthcare',
+  'Entertainment & Recreation': 'Entertainment',
+  'Income':                     'Income',
+  'Charity & Donations':        'Charity',
 };
 
 class CategoryHeaderCard extends StatelessWidget {
@@ -84,7 +96,6 @@ class CategoryHeaderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      // TODO: Replace with GET /categories/summary?month=YYYY-MM → total_spent
                       '\$${_totalSpent.toStringAsFixed(0)}',
                       style: const TextStyle(
                         fontSize: 26,
@@ -119,7 +130,6 @@ class CategoryHeaderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      // TODO: Replace with GET /budget?month=YYYY-MM → remaining
                       '\$${remaining.toStringAsFixed(0)} remaining of \$${totalBudget.toStringAsFixed(0)}',
                       style: TextStyle(
                         fontSize: 11,
@@ -134,40 +144,37 @@ class CategoryHeaderCard extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          // Colour legend — wraps across rows
+          // Legend using abbreviations — 2 columns for consistent layout
           Wrap(
             spacing: 12,
             runSpacing: 6,
-            children: spendingCategories.map((c) {
-              final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
-              // Shorten long names for the legend
-              final shortName = c.categoryName
-                  .replaceAll('& ', '& ')
-                  .split(' ')
-                  .take(2)
-                  .join(' ');
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    shortName,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.white.withOpacity(0.80),
-                    ),
-                  ),
-                ],
-              );
-            }).toList(),
+            children: spendingCategories.map((c) => _legendItem(c)).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legendItem(CategoryData c) {
+    final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
+    final label = categoryAbbreviations[c.categoryName] ?? c.categoryName;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withOpacity(0.85),
+            ),
           ),
         ],
       ),
