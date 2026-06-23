@@ -1,12 +1,15 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
+import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 
 class CategoryRowCard extends StatelessWidget {
   final String emoji;
   final String categoryName;
   final int transactionCount;
   final double totalSpent;
-  final double monthOverMonthChange; // e.g. 12.0 = +12%, -8.0 = -8%
+  final double monthOverMonthChange;
+  final List<double> monthlyTrend; // last 4 months oldest → newest
 
   const CategoryRowCard({
     super.key,
@@ -15,6 +18,7 @@ class CategoryRowCard extends StatelessWidget {
     required this.transactionCount,
     required this.totalSpent,
     required this.monthOverMonthChange,
+    required this.monthlyTrend,
   });
 
   @override
@@ -24,6 +28,10 @@ class CategoryRowCard extends StatelessWidget {
     final changeIcon = isPositive ? Icons.trending_up : Icons.trending_down;
     final changeStr =
         '${isPositive ? '+' : ''}${monthOverMonthChange.toStringAsFixed(0)}% vs last month';
+    final barColor = categoryColors[categoryName] ?? AppColors.primary;
+    final maxTrend = monthlyTrend.isEmpty
+        ? 1.0
+        : monthlyTrend.reduce((a, b) => a > b ? a : b);
 
     return Container(
       width: double.infinity,
@@ -60,7 +68,6 @@ class CategoryRowCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Category name + transaction count
                 Text(
                   categoryName,
                   style: const TextStyle(
@@ -71,7 +78,6 @@ class CategoryRowCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  // TODO: Replace with actual transaction count from backend
                   '$transactionCount transactions',
                   style: const TextStyle(
                     fontSize: 12,
@@ -81,9 +87,7 @@ class CategoryRowCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    // Total spent
                     Text(
-                      // TODO: Replace with actual total spent from backend
                       '\$${totalSpent.toStringAsFixed(2)}',
                       style: const TextStyle(
                         fontSize: 15,
@@ -92,11 +96,9 @@ class CategoryRowCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    // Month-over-month change
                     Icon(changeIcon, size: 13, color: changeColor),
                     const SizedBox(width: 2),
                     Text(
-                      // TODO: Replace with actual MoM change from backend
                       changeStr,
                       style: TextStyle(
                         fontSize: 11,
@@ -110,6 +112,47 @@ class CategoryRowCard extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(width: 8),
+
+          // Mini bar chart
+          SizedBox(
+            width: 48,
+            height: 40,
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                maxY: maxTrend * 1.2,
+                barTouchData: BarTouchData(enabled: false),
+                titlesData: const FlTitlesData(
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                ),
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                barGroups: List.generate(
+                  monthlyTrend.length,
+                  (i) => BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: monthlyTrend[i],
+                        // Last bar (current month) is full color, others are faded
+                        color: i == monthlyTrend.length - 1
+                            ? barColor
+                            : barColor.withOpacity(0.3),
+                        width: 6,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 8),
           const Icon(Icons.chevron_right, color: AppColors.textGrey, size: 20),
         ],
       ),
