@@ -16,17 +16,19 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
   // TODO: Replace with GET /categories/summary?month=YYYY-MM
-  // monthlyTrend: last 4 months oldest → newest
+  // Backend returns: categoryName, transactionCount, totalSpent,
+  //                  monthOverMonthChange, monthlyTrend
+  // Frontend maps emoji and color from categoryEmojis and categoryColors
   static const List<CategoryData> _categories = [
-    CategoryData(emoji: '🍔', categoryName: 'Food & Dining',              transactionCount: 18, totalSpent: 342.00, monthOverMonthChange: 12.0,  monthlyTrend: [280, 310, 305, 342]),
-    CategoryData(emoji: '🚗', categoryName: 'Transportation',             transactionCount: 11, totalSpent: 198.00, monthOverMonthChange: -8.0,  monthlyTrend: [210, 225, 215, 198]),
-    CategoryData(emoji: '🛍️', categoryName: 'Shopping & Retail',         transactionCount: 7,  totalSpent: 156.00, monthOverMonthChange: 5.0,   monthlyTrend: [120, 140, 148, 156]),
-    CategoryData(emoji: '📦', categoryName: 'Others',                     transactionCount: 4,  totalSpent: 63.00,  monthOverMonthChange: 0.0,   monthlyTrend: [60, 55, 63, 63]),
-    CategoryData(emoji: '💡', categoryName: 'Utilities & Services',       transactionCount: 5,  totalSpent: 89.00,  monthOverMonthChange: -3.0,  monthlyTrend: [95, 92, 92, 89]),
-    CategoryData(emoji: '💊', categoryName: 'Healthcare & Medical',       transactionCount: 3,  totalSpent: 52.00,  monthOverMonthChange: 0.0,   monthlyTrend: [50, 48, 52, 52]),
-    CategoryData(emoji: '🎬', categoryName: 'Entertainment & Recreation', transactionCount: 6,  totalSpent: 107.00, monthOverMonthChange: 3.0,   monthlyTrend: [90, 98, 104, 107]),
-    CategoryData(emoji: '💰', categoryName: 'Income',                     transactionCount: 2,  totalSpent: 0.00,   monthOverMonthChange: 0.0,   monthlyTrend: [0, 0, 0, 0]),
-    CategoryData(emoji: '🤲', categoryName: 'Charity & Donations',        transactionCount: 1,  totalSpent: 30.00,  monthOverMonthChange: 0.0,   monthlyTrend: [30, 30, 30, 30]),
+    CategoryData(categoryName: 'Food & Dining',              transactionCount: 18, totalSpent: 342.00, monthOverMonthChange: 12.0,  monthlyTrend: [280, 310, 305, 342]),
+    CategoryData(categoryName: 'Transportation',             transactionCount: 11, totalSpent: 198.00, monthOverMonthChange: -8.0,  monthlyTrend: [210, 225, 215, 198]),
+    CategoryData(categoryName: 'Shopping & Retail',          transactionCount: 7,  totalSpent: 156.00, monthOverMonthChange: 5.0,   monthlyTrend: [120, 140, 148, 156]),
+    CategoryData(categoryName: 'Others',                     transactionCount: 4,  totalSpent: 63.00,  monthOverMonthChange: 0.0,   monthlyTrend: [60, 55, 63, 63]),
+    CategoryData(categoryName: 'Utilities & Services',       transactionCount: 5,  totalSpent: 89.00,  monthOverMonthChange: -3.0,  monthlyTrend: [95, 92, 92, 89]),
+    CategoryData(categoryName: 'Healthcare & Medical',       transactionCount: 3,  totalSpent: 52.00,  monthOverMonthChange: 0.0,   monthlyTrend: [50, 48, 52, 52]),
+    CategoryData(categoryName: 'Entertainment & Recreation', transactionCount: 6,  totalSpent: 107.00, monthOverMonthChange: 3.0,   monthlyTrend: [90, 98, 104, 107]),
+    CategoryData(categoryName: 'Income',                     transactionCount: 2,  totalSpent: 0.00,   monthOverMonthChange: 0.0,   monthlyTrend: [0, 0, 0, 0]),
+    CategoryData(categoryName: 'Charity & Donations',        transactionCount: 1,  totalSpent: 30.00,  monthOverMonthChange: 0.0,   monthlyTrend: [30, 30, 30, 30]),
   ];
 
   // TODO: Replace with GET /budget?month=YYYY-MM
@@ -128,10 +130,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
         const SizedBox(height: 16),
 
-        // Category rows
+        // Category rows — emoji derived from categoryEmojis map
         for (int i = 0; i < _categories.length; i++) ...[
           CategoryRowCard(
-            emoji: _categories[i].emoji,
+            emoji: categoryEmojis[_categories[i].categoryName] ?? '📦',
             categoryName: _categories[i].categoryName,
             transactionCount: _categories[i].transactionCount,
             totalSpent: _categories[i].totalSpent,

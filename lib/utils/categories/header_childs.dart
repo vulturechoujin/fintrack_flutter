@@ -4,6 +4,7 @@ import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/blue_header_child_cards.dart';
 import 'package:fintrack_flutter/utils/categories/base_model.dart';
 
+// Single source of truth for all category metadata on the frontend
 const Map<String, Color> categoryColors = {
   'Food & Dining':              Color(0xFFFF6B6B),
   'Transportation':             Color(0xFFFFB347),
@@ -14,6 +15,19 @@ const Map<String, Color> categoryColors = {
   'Entertainment & Recreation': Color(0xFFA78BFA),
   'Income':                     Color(0xFF4ADE80),
   'Charity & Donations':        Color(0xFFFBBF24),
+};
+
+// Emoji per category — frontend maps this, backend doesn't need to send it
+const Map<String, String> categoryEmojis = {
+  'Food & Dining':              '🍔',
+  'Transportation':             '🚗',
+  'Shopping & Retail':          '🛍️',
+  'Others':                     '📦',
+  'Utilities & Services':       '💡',
+  'Healthcare & Medical':       '💊',
+  'Entertainment & Recreation': '🎬',
+  'Income':                     '💰',
+  'Charity & Donations':        '🤲',
 };
 
 // Abbreviations for the legend to prevent truncation
@@ -54,11 +68,9 @@ class CategoryHeaderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top row: donut chart + stats
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Donut chart
               SizedBox(
                 width: 90,
                 height: 90,
@@ -78,10 +90,7 @@ class CategoryHeaderCard extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(width: 16),
-
-              // Total spent + progress
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,10 +150,7 @@ class CategoryHeaderCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
-          // Legend using abbreviations — 2 columns for consistent layout
           Wrap(
             spacing: 12,
             runSpacing: 6,
@@ -158,26 +164,23 @@ class CategoryHeaderCard extends StatelessWidget {
   Widget _legendItem(CategoryData c) {
     final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
     final label = categoryAbbreviations[c.categoryName] ?? c.categoryName;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.white.withOpacity(0.85),
           ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withOpacity(0.85),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
