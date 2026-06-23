@@ -1,81 +1,173 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/blue_header_child_cards.dart';
+import 'package:fintrack_flutter/utils/categories/base_model.dart';
+
+// Fixed colours per finalized category — order matches _categories list
+const Map<String, Color> categoryColors = {
+  'Food & Dining':             Color(0xFFFF6B6B),
+  'Transportation':            Color(0xFFFFB347),
+  'Shopping & Retail':         Color(0xFFFF69B4),
+  'Others':                    Color(0xFF9CA3AF),
+  'Utilities & Services':      Color(0xFF60A5FA),
+  'Healthcare & Medical':      Color(0xFF34D399),
+  'Entertainment & Recreation':Color(0xFFA78BFA),
+  'Income':                    Color(0xFF4ADE80),
+  'Charity & Donations':       Color(0xFFFBBF24),
+};
 
 class CategoryHeaderCard extends StatelessWidget {
-  final double totalSpent;
-  final double totalBudget; // TODO: Replace with real budget from backend
+  final List<CategoryData> categories;
+  final double totalBudget;
 
   const CategoryHeaderCard({
     super.key,
-    required this.totalSpent,
+    required this.categories,
     required this.totalBudget,
   });
 
+  double get _totalSpent => categories
+      .where((c) => c.categoryName != 'Income')
+      .fold(0, (sum, c) => sum + c.totalSpent);
+
   @override
   Widget build(BuildContext context) {
-    final progress = (totalSpent / totalBudget).clamp(0.0, 1.0);
-    final remaining = totalBudget - totalSpent;
+    final progress = (_totalSpent / totalBudget).clamp(0.0, 1.0);
+    final remaining = totalBudget - _totalSpent;
+    final spendingCategories =
+        categories.where((c) => c.categoryName != 'Income').toList();
 
     return BlueHeaderChildCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Label
-          Text(
-            'Total Spent',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.white.withOpacity(0.75),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // Amount
-          Text(
-            // TODO: Replace with actual total spent from backend
-            '\$${totalSpent.toStringAsFixed(0)}',
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Progress bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: Colors.white.withOpacity(0.20),
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Remaining budget text
+          // Top row: donut chart + stats
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                // TODO: Replace with actual remaining from backend budget
-                '\$${remaining.toStringAsFixed(0)} remaining',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.white.withOpacity(0.75),
+              // Donut chart
+              SizedBox(
+                width: 90,
+                height: 90,
+                child: PieChart(
+                  PieChartData(
+                    sectionsSpace: 2,
+                    centerSpaceRadius: 28,
+                    sections: spendingCategories.map((c) {
+                      final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
+                      return PieChartSectionData(
+                        value: c.totalSpent,
+                        color: color,
+                        radius: 16,
+                        showTitle: false,
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
-              Text(
-                'of \$${totalBudget.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.white.withOpacity(0.75),
+
+              const SizedBox(width: 16),
+
+              // Total spent + progress
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Total Spent',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white.withOpacity(0.75),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      // TODO: Replace with GET /categories/summary?month=YYYY-MM → total_spent
+                      '\$${_totalSpent.toStringAsFixed(0)}',
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 6,
+                              backgroundColor: Colors.white.withOpacity(0.20),
+                              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${(progress * 100).toStringAsFixed(0)}%',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.white.withOpacity(0.75),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      // TODO: Replace with GET /budget?month=YYYY-MM → remaining
+                      '\$${remaining.toStringAsFixed(0)} remaining of \$${totalBudget.toStringAsFixed(0)}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.white.withOpacity(0.65),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
+          ),
+
+          const SizedBox(height: 14),
+
+          // Colour legend — wraps across rows
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: spendingCategories.map((c) {
+              final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
+              // Shorten long names for the legend
+              final shortName = c.categoryName
+                  .replaceAll('& ', '& ')
+                  .split(' ')
+                  .take(2)
+                  .join(' ');
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    shortName,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.white.withOpacity(0.80),
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
           ),
         ],
       ),
