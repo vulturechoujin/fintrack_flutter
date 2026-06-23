@@ -1,76 +1,133 @@
 import 'package:flutter/material.dart';
+import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/base_screen.dart';
 import 'package:fintrack_flutter/utils/categories/category_row_cards.dart';
 import 'package:fintrack_flutter/utils/categories/base_model.dart';
 import 'package:fintrack_flutter/utils/categories/header_childs.dart';
-
-class CategoriesScreen extends StatelessWidget {
+ 
+class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
-
+ 
+  @override
+  State<CategoriesScreen> createState() => _CategoriesScreenState();
+}
+ 
+class _CategoriesScreenState extends State<CategoriesScreen> {
+  DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
+ 
   // TODO: Replace with GET /categories/summary?month=YYYY-MM
-  // Response shape: list of { emoji, categoryName, transactionCount, totalSpent, monthOverMonthChange }
   static const List<CategoryData> _categories = [
-    CategoryData(
-      emoji: '🍔',
-      categoryName: 'Food & Dining',
-      transactionCount: 18,
-      totalSpent: 342.00,
-      monthOverMonthChange: 12.0,
-    ),
-    CategoryData(
-      emoji: '🚗',
-      categoryName: 'Transport',
-      transactionCount: 11,
-      totalSpent: 198.00,
-      monthOverMonthChange: -8.0,
-    ),
-    CategoryData(
-      emoji: '🛍️',
-      categoryName: 'Shopping',
-      transactionCount: 7,
-      totalSpent: 156.00,
-      monthOverMonthChange: 5.0,
-    ),
-    CategoryData(
-      emoji: '📚',
-      categoryName: 'Education',
-      transactionCount: 4,
-      totalSpent: 79.00,
-      monthOverMonthChange: -20.0,
-    ),
-    CategoryData(
-      emoji: '💊',
-      categoryName: 'Health',
-      transactionCount: 3,
-      totalSpent: 52.00,
-      monthOverMonthChange: 0.0,
-    ),
-    CategoryData(
-      emoji: '🎬',
-      categoryName: 'Entertainment',
-      transactionCount: 5,
-      totalSpent: 107.00,
-      monthOverMonthChange: 3.0,
-    ),
+    CategoryData(emoji: '🍔', categoryName: 'Food & Dining',              transactionCount: 18, totalSpent: 342.00, monthOverMonthChange: 12.0),
+    CategoryData(emoji: '🚗', categoryName: 'Transportation',             transactionCount: 11, totalSpent: 198.00, monthOverMonthChange: -8.0),
+    CategoryData(emoji: '🛍️', categoryName: 'Shopping & Retail',         transactionCount: 7,  totalSpent: 156.00, monthOverMonthChange: 5.0),
+    CategoryData(emoji: '📦', categoryName: 'Others',                     transactionCount: 4,  totalSpent: 63.00,  monthOverMonthChange: 0.0),
+    CategoryData(emoji: '💡', categoryName: 'Utilities & Services',       transactionCount: 5,  totalSpent: 89.00,  monthOverMonthChange: -3.0),
+    CategoryData(emoji: '💊', categoryName: 'Healthcare & Medical',       transactionCount: 3,  totalSpent: 52.00,  monthOverMonthChange: 0.0),
+    CategoryData(emoji: '🎬', categoryName: 'Entertainment & Recreation', transactionCount: 6,  totalSpent: 107.00, monthOverMonthChange: 3.0),
+    CategoryData(emoji: '💰', categoryName: 'Income',                     transactionCount: 2,  totalSpent: 0.00,   monthOverMonthChange: 0.0),
+    CategoryData(emoji: '🤲', categoryName: 'Charity & Donations',        transactionCount: 1,  totalSpent: 30.00,  monthOverMonthChange: 0.0),
   ];
-
-  // Derived from category list — no hardcoding needed
-  double get _totalSpent =>
-      _categories.fold(0, (sum, c) => sum + c.totalSpent);
-
-  // TODO: Replace with real budget from backend GET /budget?month=YYYY-MM
+ 
+  // TODO: Replace with GET /budget?month=YYYY-MM
   static const double _totalBudget = 1220.00;
-
+ 
+  void _previousMonth() {
+    setState(() {
+      _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1);
+    });
+  }
+ 
+  void _nextMonth() {
+    if (!_isCurrentMonth) {
+      setState(() {
+        _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1);
+      });
+    }
+  }
+ 
+  bool get _isCurrentMonth {
+    final now = DateTime.now();
+    return _selectedMonth.year == now.year && _selectedMonth.month == now.month;
+  }
+ 
+  String get _monthLabel {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return '${months[_selectedMonth.month - 1]} ${_selectedMonth.year}';
+  }
+ 
   @override
   Widget build(BuildContext context) {
     return BaseScreenLayout(
       title: 'Categories',
       onBackPress: () => Navigator.maybePop(context),
       headerSummaryCard: CategoryHeaderCard(
-        totalSpent: _totalSpent,
+        categories: _categories,
         totalBudget: _totalBudget,
       ),
       bodyChildren: [
+        // Month navigator
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            GestureDetector(
+              onTap: _previousMonth,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.chevron_left, size: 20, color: AppColors.primary),
+              ),
+            ),
+            Text(
+              _monthLabel,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Colors.black87,
+              ),
+            ),
+            GestureDetector(
+              onTap: _nextMonth,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: _isCurrentMonth ? AppColors.textGrey : AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+ 
+        const SizedBox(height: 16),
+ 
+        // Category rows
         for (int i = 0; i < _categories.length; i++) ...[
           CategoryRowCard(
             emoji: _categories[i].emoji,
