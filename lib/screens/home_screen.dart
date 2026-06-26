@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:fintrack_flutter/utils/homeScreenWidgets/weeklySpendingChart.dart';
 
 class HomeScreen extends StatefulWidget {
   final String? displayName;
@@ -212,27 +213,14 @@ Widget build(BuildContext context) {
                     ),
                     const SizedBox(height: 12),
                     GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const OverviewScreen(),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        height: 120,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppSizes.radiusCard),
-                        ),
-                        child: const Center(
-                          child: Text(
-                            'Chart coming soon',
-                            style: TextStyle(color: AppColors.textGrey),
-                          ),
-                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const OverviewScreen()),
+                          );
+                        },
+                      child: AbsorbPointer(
+                        child: const WeeklySpendingChart(),
                       ),
                     ),
                   ],
