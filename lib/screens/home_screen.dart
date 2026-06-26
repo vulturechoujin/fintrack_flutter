@@ -4,6 +4,7 @@ import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/transactions_screen.dart';
+import 'package:fintrack_flutter/screens/transaction_add.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:fintrack_flutter/utils/recent_transactions.dart';
 import 'package:fintrack_flutter/utils/top_category.dart';
@@ -281,7 +282,19 @@ Widget build(BuildContext context) {
                       sublabel: 'Create, edit or delete',
                       iconBgColor: AppColors.primaryDark,
                       iconColor: Colors.white,
-                      onTap: () {},
+                      onTap: () {
+                        showGeneralDialog(
+                          context: context,
+                          barrierDismissible: true,
+                          barrierLabel: 'Add Transaction',
+                          barrierColor: Colors.black.withValues(alpha: 0.3),
+                          pageBuilder: (_, __, ___) => AddTransactionModal(
+                            onTransactionAdded: (transaction) {
+                              debugPrint('New transaction: ${transaction.merchantName}');
+                            },
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
