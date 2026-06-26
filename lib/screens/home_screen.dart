@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
+import 'package:file_picker/file_picker.dart';
 
 class HomeScreen extends StatefulWidget {
   final String? displayName;
@@ -316,7 +317,19 @@ Widget build(BuildContext context) {
                       sublabel: 'Import bank statement',
                       iconBgColor: const Color(0xFFEDE9FE),
                       iconColor: const Color(0xFF7C3AED),
-                      onTap: () {},
+                      onTap: () async {
+                          final result = await FilePicker.platform.pickFiles(
+                          type: FileType.custom,
+                          allowedExtensions: ['pdf'],
+                        );
+
+                        if (result != null) {
+                          final file = result.files.single;
+                          debugPrint('Picked: ${file.name} at ${file.path}');
+                          // TODO: send file.path to FastAPI POST /parse-pdf endpoint
+                          // On success: refresh HomepageProvider + TransactionsScreen
+                        }
+                      },
                     ),
                   ),
                 ],
