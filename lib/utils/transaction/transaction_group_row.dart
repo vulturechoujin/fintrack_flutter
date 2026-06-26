@@ -52,6 +52,11 @@ class TransactionGroupCard extends StatelessWidget {
                   TransactionRowItem(
                     transaction: transactions[i],
                     showDivider: i < transactions.length - 1,
+                    onDelete: () {
+                      // TODO: bubble up to TransactionsScreen to remove from _allTransactions
+                      // For now just prints
+                      debugPrint('Deleted: ${transactions[i].merchantName}');
+                    },
                   ),
               ],
             ),
