@@ -290,6 +290,17 @@ Widget build(BuildContext context) {
                           barrierColor: Colors.black.withValues(alpha: 0.3),
                           pageBuilder: (_, __, ___) => AddTransactionModal(
                             onTransactionAdded: (transaction) {
+                              // TODO: POST /transactions
+                              // Body: {
+                              //   "merchantName": transaction.merchantName,
+                              //   "category": transaction.category,
+                              //   "emoji": transaction.emoji,
+                              //   "amount": transaction.amount,
+                              //   "isIncome": transaction.isIncome,
+                              //   "dateTime": transaction.dateTime.toIso8601String(),
+                              // }
+                              // On success: refresh HomepageProvider (balance, income, outgoing)
+                              // and TransactionsScreen list for the current month
                               debugPrint('New transaction: ${transaction.merchantName}');
                             },
                           ),
