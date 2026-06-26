@@ -140,7 +140,13 @@ class TransactionRowItem extends StatelessWidget {
           ),
         );
       },
-      
+
+      onDismissed: (_) {
+        // TODO: DELETE /transactions/${transaction.id}
+        // On success: refresh TransactionsScreen list + HomepageProvider
+        onDelete?.call();
+      },
+
       child: Column(
         children: [
           Padding(
