@@ -1,13 +1,13 @@
 import 'dart:async';
-import 'package:fintrack_flutter/global_state.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
-import 'package:fintrack_flutter/screens/transactions_screen.dart';
 import 'package:fintrack_flutter/screens/transaction_add.dart';
-import 'package:fintrack_flutter/service/socket_io.dart';
-import 'package:fintrack_flutter/utils/homeScreenWidgets/recent_transactions.dart';
-import 'package:fintrack_flutter/utils/homeScreenWidgets/top_category.dart';
+import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:fintrack_flutter/state_object/cash_state.dart';
+import 'package:fintrack_flutter/state_object/transaction_state.dart';
+import 'package:fintrack_flutter/utils/recent_transactions-proto.dart';
+import 'package:fintrack_flutter/utils/top_category-proto.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -24,17 +24,17 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final socket = socketService;
+  // final socket = socketService;
   String displayName = 'student';
   @override
   void initState() {
-    socket.connect();
+    // socket.connect();
     super.initState();
   }
 
   @override
   void dispose() {
-    socket.disconnect();
+    // socket.disconnect();
     super.dispose();
   }
 
@@ -136,54 +136,55 @@ Widget build(BuildContext context) {
                       ],
                     ),
 
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Total Balance',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
-                    const SizedBox(height: 4),
-                    Consumer<HomepageProvider>(
-                      builder: (context, provider, child) {
-                        return provider.isLoading
-                            ? const CircularProgressIndicator()
-                            : Text(
-                                '\$${provider.balance.toStringAsFixed(2)}',
-                                style: AppTextStyles.balance,
-                              );
-                      },
-                    ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Total Balance',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 4),
+                  Consumer<CashState>(
+                    builder: (context, provider, child) {
+                      return provider.isLoading
+                          ? const CircularProgressIndicator()
+                          : Text(
+                              '\$${provider.balance.toStringAsFixed(2)}',
+                              style: AppTextStyles.balance,
+                            );
+                    },
+                  ),
 
                     const SizedBox(height: 16),
 
-                    // Income + Expense chips
-                    Consumer<HomepageProvider>(
-                      builder: (context, provider, child) {
-                        return provider.isLoading
-                            ? const CircularProgressIndicator()
-                            : Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildStatChip(
-                                      label: 'Expense',
-                                      amount: provider.outgoing.toStringAsFixed(2),
-                                      isIncome: false,
-                                    ),
+                  // Income + Expense chips
+                  Consumer<CashState>(
+                    builder: (context, provider, child) {
+                      return provider.isLoading
+                          ? const CircularProgressIndicator()
+                          : Row(
+                              spacing: 8,
+                              children: [
+                                Expanded(
+                                  child: _buildStatChip(
+                                    label: 'Expense',
+                                    amount: provider.outgoingTotal.toStringAsFixed(2),
+                                    isIncome: false,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: _buildStatChip(
-                                      label: 'Income',
-                                      amount: provider.income.toStringAsFixed(2),
-                                      isIncome: true,
-                                    ),
+                                ),
+
+                                Expanded(
+                                  child: _buildStatChip(
+                                    label: 'Income',
+                                    amount: provider.incomeTotal.toStringAsFixed(2),
+                                    isIncome: true,
                                   ),
-                                ],
-                              );
-                      },
-                    ),
-                  ],
-                ),
+                                ),
+                              ],
+                            );
+                    },
+                  ),
+                ],
               ),
+            ),
 
               const SizedBox(height: 24),
 
@@ -233,7 +234,7 @@ Widget build(BuildContext context) {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const CategoriesScreen()),
+                    MaterialPageRoute(builder: (_) => CategoriesScreen()),
                   );
                 },
                 child: TopCategory(),
@@ -278,19 +279,11 @@ Widget build(BuildContext context) {
                           barrierLabel: 'Add Transaction',
                           barrierColor: Colors.black.withValues(alpha: 0.3),
                           pageBuilder: (_, __, ___) => AddTransactionModal(
-                            onTransactionAdded: (transaction) {
-                              // TODO: POST /transactions
-                              // Body: {
-                              //   "merchantName": transaction.merchantName,
-                              //   "category": transaction.category,
-                              //   "emoji": transaction.emoji,
-                              //   "amount": transaction.amount,
-                              //   "isIncome": transaction.isIncome,
-                              //   "dateTime": transaction.dateTime.toIso8601String(),
-                              // }
+                            onTransactionAdded: (transaction) async {
+                            await context.read<TransactionState>().addTransaction(transaction);
                               // On success: refresh HomepageProvider (balance, income, outgoing)
                               // and TransactionsScreen list for the current month
-                              debugPrint('New transaction: ${transaction.merchantName}');
+                              debugPrint('New transaction: ${transaction.merchantDescription}');
                             },
                           ),
                         );
@@ -314,6 +307,11 @@ Widget build(BuildContext context) {
                         if (result != null) {
                           final file = result.files.single;
                           debugPrint('Picked: ${file.name} at ${file.path}');
+                          BaseClient().sendPDF(file);
+                          if(context.mounted){
+                            await context.read<CashState>().refresh();
+                            await context.read<TransactionState>().refresh();
+                          }
                           // TODO: send file.path to FastAPI POST /parse-pdf endpoint
                           // On success: refresh HomepageProvider + TransactionsScreen
                         }
@@ -344,7 +342,7 @@ Widget build(BuildContext context) {
       child: Row(
         children: [
           Icon(
-            isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+            isIncome ? Icons.arrow_upward : Icons.arrow_downward,
             color: isIncome ? AppColors.income : AppColors.expense,
             size: 16,
           ),

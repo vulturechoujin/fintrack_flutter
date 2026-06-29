@@ -1,5 +1,7 @@
-import 'package:fintrack_flutter/global_state.dart';
+import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/notification_service.dart';
+import 'package:fintrack_flutter/state_object/cash_state.dart';
+import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/screens/entry_screen.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
@@ -23,9 +25,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => HomepageProvider()..init())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => CashState()..init()),
+        ChangeNotifierProvider(create: (_) => TransactionState()..init()),
+      ],
       child: MaterialApp(
         title: 'NUSave',
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          overscroll: false,
+        ),
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           primaryColor: AppColors.primary,

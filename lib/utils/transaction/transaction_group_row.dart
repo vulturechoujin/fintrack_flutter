@@ -1,5 +1,5 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
-import 'base_model.dart';
 import 'transaction_row_data.dart';
  
 class TransactionGroupCard extends StatelessWidget {
@@ -55,7 +55,7 @@ class TransactionGroupCard extends StatelessWidget {
                     onDelete: () {
                       // TODO: bubble up to TransactionsScreen to remove from _allTransactions
                       // For now just prints
-                      debugPrint('Deleted: ${transactions[i].merchantName}');
+                      debugPrint('Deleted: ${transactions[i].merchantDescription}');
                     },
                   ),
               ],

@@ -1,13 +1,13 @@
+import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'base_model.dart';
- 
+import 'package:uuid/uuid.dart'; 
 class TransactionRowItem extends StatelessWidget {
   final Transaction transaction;
   final bool showDivider;
   final VoidCallback? onDelete;
- 
+
   const TransactionRowItem({
     super.key,
     required this.transaction,
@@ -17,11 +17,11 @@ class TransactionRowItem extends StatelessWidget {
  
   @override
   Widget build(BuildContext context) {
-    final timeStr = DateFormat('h:mm a').format(transaction.dateTime);
-    final amountStr = transaction.isIncome
-        ? '+\$${transaction.amount.toStringAsFixed(2)}'
-        : '\$${transaction.amount.toStringAsFixed(2)}';
-    final amountColor = transaction.isIncome
+    final timeStr = transaction.transferDate;
+    final amountStr = transaction.category=='Income'
+        ? '+\$${transaction.transferAmount}'
+        : '\$${transaction.transferAmount}';
+    final amountColor = transaction.category=='Income'
         ? const Color(0xFF22C55E)
         : Colors.black87;
  
@@ -97,7 +97,7 @@ class TransactionRowItem extends StatelessWidget {
     );
     */
     return Dismissible(
-      key: Key(transaction.id),
+      key: Key("223"),
       direction: DismissDirection.endToStart, // swipe left only
       background: Container(
         alignment: Alignment.centerRight,
@@ -118,7 +118,7 @@ class TransactionRowItem extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             content: Text(
-              'Remove "${transaction.merchantName}" from your transactions.',
+              'Remove "${transaction.merchantDescription}" from your transactions.',
               style: const TextStyle(fontSize: 14, color: AppColors.textGrey),
             ),
             actions: [
@@ -162,7 +162,7 @@ class TransactionRowItem extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      transaction.emoji,
+                      categoryEmojis[transaction.category]!,
                       style: const TextStyle(fontSize: 22),
                     ),
                   ),
@@ -173,7 +173,7 @@ class TransactionRowItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        transaction.merchantName,
+                        transaction.merchantDescription,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
