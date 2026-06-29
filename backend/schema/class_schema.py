@@ -1,76 +1,111 @@
-TRANSACTION_DESCRIPTIONS = (
-    "Coffee Shop",
-    "Lunch",
-    "Supermarket",
-    "Salary Deposit",
-    "Netflix",
-    "Electric Bill",
-    "Grab",
-    "Uber",
-    "Gas Station",
-    "Movie Ticket",
-    "Gym Membership",
-)
-#Transaction class is used between frontend and backend, stored in database. To get it, use transactionSync()
-class Transaction:
-    def __init__(self,transactionId,plaidTransactionId,plaidAccountChecking,transferAmount,currency,date,transferType,merchantName,createdAt):
-        self.transactionId = transactionId
-        self.plaidTransactionId = plaidTransactionId
-        self.plaidAccountChecking = plaidAccountChecking
-        self.transferAmount = transferAmount
-        self.currency = currency
-        self.transferDate = date
-        self.transferType = transferType
-        self.merchantName = merchantName
-        self.createdAt = createdAt
-#PlaidAccount, must be stored securely in database or somewhere else
-class PlaidAccount:
-    def __init__(self,plaidAccountId,plaidAccountChecking,appAccountId,plaidAccessTokenEncrypted,plaidItemId,balance):
-        self.plaidAccountId = plaidAccountId
-        self.plaidAccountChecking = plaidAccountChecking
-        self.appAccountId = appAccountId
-        self.plaidAccessTokenEncrypted = plaidAccessTokenEncrypted
-        self.plaidItemId = plaidItemId
-        self.balance = balance
+from __future__ import annotations
 
-#Notification class is used to track user notifications
-class Notification:
-    def __init__(self,notificationId,appAccountId,notificationType,notificationTitle,notificationMessage,notificationIsRead,notificationCreatedAt):
-        self.notificationId = notificationId
-        self.appAccountId = appAccountId
-        self.notificationType = notificationType
-        self.notificationTitle = notificationTitle
-        self.notificationMessage = notificationMessage
-        self.notificationIsRead = notificationIsRead
-        self.notificationCreatedAt = notificationCreatedAt
+from datetime import date, datetime
+from decimal import Decimal
+from uuid import UUID
 
-#Goal class is used to track user savings goals
-class Goal:
-    def __init__(self,goalId,appAccountId,targetAmount,currentAmount,targetDate,levelImportance,createdAt):
-        self.goalId = goalId
-        self.appAccountId = appAccountId
-        self.targetAmount = targetAmount
-        self.currentAmount = currentAmount
-        self.targetDate = targetDate
-        self.levelImportance = levelImportance #1 is the lowest,2 is medium,3 is highest level, 4 is critical need to solved immediately
-        self.createdAt = createdAt
+from pydantic import BaseModel, ConfigDict
 
-class AppAccount:
-    def __init__(self,appAccountId,displayName,googleAccountId,profilePicture,createdAt,linkedAt):
-        self.appAccountId = appAccountId
-        self.displayName = displayName
-        self.googleAccountId = googleAccountId
-        self.profilePicture = profilePicture
-        self.createdAt = createdAt
-        self.linkedAt = linkedAt    
+class AppAccount(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
 
-class CategorySummary:
-    def __init__(
-        self,
-        plaidAccountChecking=None,
-        transferType="",
-        totalTransferAmount=""
-    ):
-        self.plaidAccountChecking = plaidAccountChecking
-        self.transferType = transferType
-        self.totalTransferAmount = totalTransferAmount
+    appAccountId: UUID| None = None
+    displayName: str | None = None
+    googleAccountId: str | None = None
+    profilePicture: str | None = None
+
+    createdAt: datetime | None = None
+    lastLoginDate: date | None = None
+    linkedAt: datetime | None = None
+
+    googleRefreshTokenEncrypted: str | None = None
+    googleAccessTokenEncrypted: str | None = None
+
+    isDeleted: bool = False
+
+    @classmethod
+    def from_json(cls, data: dict) -> "AppAccount":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class BankAccount(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    bankAccountId: UUID | None = None
+    appAccountId: UUID | None = None
+
+    accountName: str | None = None
+    accountNumber: str | None = None
+
+    balance: Decimal = Decimal("0.00")
+
+    @classmethod
+    def from_json(cls, data: dict) -> "BankAccount":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class Transaction(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    transactionId: UUID | None = None
+    bankAccountId: UUID | None = None
+    appAccountId: UUID | None = None
+    transferAmount: float |None =  None
+    currency: str = "SGD"
+
+    transferDate: date |None = None
+
+    merchantDescription: str | None = None
+    category: str | None = None
+
+    @classmethod
+    def from_json(cls, data: dict) -> "Transaction":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class Statement(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    statementId: UUID
+    bankAccountId: UUID
+
+    statementStartDate: date | None = None
+    statementEndDate: date | None = None
+
+    openingBalance: Decimal | None = None
+    closingBalance: Decimal | None = None
+
+    fileName: str | None = None
+    uploadedAt: datetime | None = None
+
+    @classmethod
+    def from_json(cls, data: dict) -> "Statement":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class CategorySummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    appAccountId:str
+    category: str
+    total: Decimal
+    numTransactions: int
+
+    @classmethod
+    def from_json(cls, data: dict) -> "CategorySummary":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")

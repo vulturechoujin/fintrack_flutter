@@ -1,19 +1,11 @@
 import 'dart:ui';
+import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/utils/category_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/transaction/base_model.dart';
 
-const List<Map<String, String>> _categories = [
-  {'name': 'Food & Dining', 'emoji': '🍜'},
-  {'name': 'Transport', 'emoji': '🚗'},
-  {'name': 'Shopping', 'emoji': '🛍️'},
-  {'name': 'Education', 'emoji': '📚'},
-  {'name': 'Entertainment', 'emoji': '🎬'},
-  {'name': 'Health', 'emoji': '💊'},
-  {'name': 'Groceries', 'emoji': '🛒'},
-  {'name': 'Income', 'emoji': '💼'},
-];
 
 class AddTransactionModal extends StatefulWidget {
   final Function(Transaction) onTransactionAdded;
@@ -95,17 +87,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
       _selectedTime.hour,
       _selectedTime.minute,
     );
-
-    final transaction = Transaction(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      merchantName: merchant,
-      category: _selectedCategory!['name']!,
-      emoji: _selectedCategory!['emoji']!,
-      dateTime: dateTime,
-      amount: amount,
-      isIncome: !_isExpense,
-    );
-
+    final transaction =Transaction(transferAmount:_isExpense == true? -amount:amount, currency: 'SGD', transferDate: dateTime.toIso8601String(), merchantDescription: merchant, category: _selectedCategory!['name']!);
     widget.onTransactionAdded(transaction);
     Navigator.pop(context);
   }
@@ -218,7 +200,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                     style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                   ),
                   decoration: _inputDecoration(null).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
-                  items: _categories.map((cat) {
+                  items: categories.map((cat) {
                     return DropdownMenuItem(
                       value: cat,
                       child: Text(

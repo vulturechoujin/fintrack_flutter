@@ -50,6 +50,10 @@ env/
 venv/
 .venv/
 
+# Large/generated data
+transaction_categorization_filtered.csv
+banking-class/model_data/
+
 # Supabase
 .supabase/
 supabase/.temp/
@@ -59,3 +63,4 @@ supabase/.temp/
 service_account.json
 google_credentials.json
 *secret*
+build/

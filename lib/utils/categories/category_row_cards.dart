@@ -7,7 +7,7 @@ class CategoryRowCard extends StatelessWidget {
   final String emoji;
   final String categoryName;
   final int transactionCount;
-  final double totalSpent;
+  final String totalSpent;
   final double monthOverMonthChange;
   final List<double> monthlyTrend; // last 4 months oldest → newest
 
@@ -88,7 +88,7 @@ class CategoryRowCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      '\$${totalSpent.toStringAsFixed(2)}',
+                      totalSpent,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
