@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fl_chart/fl_chart.dart';
