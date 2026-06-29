@@ -2,7 +2,6 @@ import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:uuid/uuid.dart'; 
 class TransactionRowItem extends StatelessWidget {
   final Transaction transaction;
   final bool showDivider;

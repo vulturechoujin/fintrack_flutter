@@ -89,7 +89,7 @@ There are two methods to install the application.
 
 ### Option 1: Install the APK (Recommended)
 
-1. Download the provided APK file.  
+1. Download the APK file from [APK Folder](https://drive.google.com/drive/folders/1t_ASqWofKqzADZNI0LGTtPG2q5PLQBx9?usp=drive_link)
 2. Ensure the Android emulator is running.  
 3. Drag and drop the APK onto the emulator.  
 4. The application will be installed automatically.
