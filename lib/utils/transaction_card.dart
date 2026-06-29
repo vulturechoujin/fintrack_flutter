@@ -1,3 +1,6 @@
+import 'package:decimal/decimal.dart';
+import 'package:fintrack_flutter/theme/app_theme.dart';
+import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 import 'package:flutter/material.dart';
 
 class TransactionCard extends StatelessWidget {
@@ -5,7 +8,6 @@ class TransactionCard extends StatelessWidget {
   final String category;
   final String amount;
   final String dateTime;
-
   const TransactionCard({
     super.key,
     required this.merchantName,
@@ -13,9 +15,9 @@ class TransactionCard extends StatelessWidget {
     required this.amount,
     required this.dateTime,
   });
-
   @override
   Widget build(BuildContext context) {
+    print(category);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -51,9 +53,8 @@ class TransactionCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Icon(Icons.food_bank,size:18),
+            child: Text(categoryEmojis[category]!),
           ),
-
           const SizedBox(width: 16),
 
           Expanded(
@@ -89,8 +90,10 @@ class TransactionCard extends StatelessWidget {
             children: [
               Text(
                 amount,
-                style: const TextStyle(
-                  color: Colors.black,
+                style: TextStyle(
+                  color: Decimal.parse(amount).sign!=-1
+                      ? AppColors.income
+                      : AppColors.textDark,
                   fontSize: 16,
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w700,

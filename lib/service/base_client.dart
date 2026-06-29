@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:fintrack_flutter/config.dart';
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 class BaseClient {
-  var client = Client();  
+  var client = Client();
   String baseUrl = AppConfig.apiBaseUrl;
   //attach user's JWT token and UUID to every Flask request
   Map<String, String> getHeaders() {
@@ -13,7 +16,7 @@ class BaseClient {
     final userId = session?.user.id ?? '';
     return {
       'Content-Type': 'application/json',
-      'Cache-control': 'private, max-age=30',
+      'Cache-control': 'private, no-cache, no-store, must-revalidate',
       'X-Frame-Options': 'DENY',
       'Authorization': 'Bearer $token',
       'X-User-ID': userId,
@@ -21,38 +24,51 @@ class BaseClient {
   }
 
   //Get
-  Future<dynamic> get(String api) async{
+  Future<dynamic> get(String api) async {
     var url = Uri.parse(baseUrl + api);
-    var response = await client.get(url, headers : getHeaders());
-    if(response.statusCode==200){
+    var response = await client.get(url, headers: getHeaders());
+    if (response.statusCode == 200) {
       return response.body;
-    }
-    else{
+    } else {
       throw const HttpException('Invalid response');
     }
   }
-  Future<dynamic> post(String api,dynamic object) async{
+
+  Future<dynamic> post(String api, Map<String, dynamic> payload) async {
+    print(payload);
     var url = Uri.parse(baseUrl + api);
-    var payload = json.encode(object);
-    var response = await client.post(url,body:payload,headers:getHeaders());
-    if(response.statusCode == 201){
+    var response = await client.post(url, body: jsonEncode(payload), headers: getHeaders());
+    if (response.statusCode == 201) {
       return response.body;
     }
   }
+
   //Put to change existing object.
-  Future<dynamic> put(String api,dynamic object) async{
+  Future<dynamic> put(String api, dynamic object) async {
     var url = Uri.parse(baseUrl + api);
     var payload = json.encode(object);
-    var response = await client.put(url,body:payload,headers:getHeaders());
-    if(response.statusCode == 200){//differentitate between creating a new one and changing
+    var response = await client.put(url, body: payload, headers: getHeaders());
+    if (response.statusCode == 200) {
+      //differentitate between creating a new one and changing
       return response.body;
     }
-  } 
-  Future<dynamic> delete(String api) async{
+  }
+
+  Future<dynamic> delete(String api) async {
     var url = Uri.parse(baseUrl + api);
-    var response = await client.delete(url,headers: getHeaders(),);
-    if(response.statusCode==200){
+    var response = await client.delete(url, headers: getHeaders());
+    if (response.statusCode == 200) {
       return response.body;
+    }
+  }
+
+  Future<dynamic> sendPDF(PlatformFile file) async {
+    var request = MultipartRequest('POST', Uri.parse('$baseUrl/upload'));
+    request.files.add(await MultipartFile.fromPath('file', file.path!));
+    request.headers.addAll(getHeaders());
+    var response = await request.send();
+    if (response.statusCode != 200) {
+      debugPrint('Something');
     }
   }
 }

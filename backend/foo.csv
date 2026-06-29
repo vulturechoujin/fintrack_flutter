@@ -1,0 +1,35 @@
+,0,1,2,3,4,5,6
+0,OCBC FRANK ACCOUNT,,,,,,1  SEP 2025 TO 30 SEP 2025
+1,Account No. 625865548001,,,,,,
+2,Transaction,Value,,,,,
+3,Date,Date,Description,Cheque,Withdrawal,Deposit,Balance
+4,12 SEP,12 SEP,FAST PAYMENT,,35.00,,23.84
+5,,,via PayNow-Mobile,,,,
+6,,,to ALICIA CHEN,,,,
+7,,,OTHR - OTHR,,,,
+8,15 SEP,15 SEP,DEBIT PURCHASE,,12.13,,11.71
+9,,,14/09/25,,,,
+10,,,xx-9610 NTUC FP - NUH,,,,
+11,,,S,,,,
+12,16 SEP,16 SEP,PAYMENT/TRANSFER,,,0.01,11.72
+13,,,DBSS,,,,
+14,,,from LE XUAN HAI,,,,
+15,,,OTHR Transfer,,,,
+16,19 SEP,19 SEP,PAYMENT/TRANSFER,,,"3,600.00","3,611.72"
+17,,,DBSS,,,,
+18,,,from NGUYEN THUY HA,,,,
+19,,,OTHR Me Quyen chuyen,,,,
+20,23 SEP,23 SEP,NETS QR,,3.00,,"3,608.72"
+21,,,52819901,,,,
+22,,,NETS QR PURCHASE,,,,
+23,,,BEST DEAL SHOP 2,,,,
+24,29 SEP,29 SEP,GIRO,,880.61,,"2,728.11"
+25,,,COLL A0325768N,,,,
+26,,,NATIONAL UNIVERSITY,,,,
+27,,,Ref: A0325768N + Hostel F,,,,
+28,,,STURH,,,,
+29,30 SEP,30 SEP,INTEREST CREDIT,,,0.11,"2,728.22"
+30,,,BALANCE C/F,,,,"2,728.22"
+31,,,Total Withdrawals/Deposits,,971.90,"3,700.12",
+32,,,Total Interest Paid This Year,,,0.11,
+33,,,Average Balance,,,"1,416.85",

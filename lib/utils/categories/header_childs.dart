@@ -1,8 +1,9 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/blue_header_child_cards.dart';
-import 'package:fintrack_flutter/utils/categories/base_model.dart';
+// import 'package:fintrack_flutter/utils/categories/base_model.dart';
 
 // Single source of truth for all category metadata on the frontend
 const Map<String, Color> categoryColors = {
@@ -44,7 +45,7 @@ const Map<String, String> categoryAbbreviations = {
 };
 
 class CategoryHeaderCard extends StatelessWidget {
-  final List<CategoryData> categories;
+  final List<CategorySummary> categories;
   final double totalBudget;
 
   const CategoryHeaderCard({
@@ -54,15 +55,15 @@ class CategoryHeaderCard extends StatelessWidget {
   });
 
   double get _totalSpent => categories
-      .where((c) => c.categoryName != 'Income')
-      .fold(0, (sum, c) => sum + c.totalSpent);
+      .where((c) => c.category!= 'Income')
+      .fold(0, (sum, c) => sum + (c.total));
 
   @override
   Widget build(BuildContext context) {
     final progress = (_totalSpent / totalBudget).clamp(0.0, 1.0);
     final remaining = totalBudget - _totalSpent;
     final spendingCategories =
-        categories.where((c) => c.categoryName != 'Income').toList();
+        categories.where((c) => c.category != 'Income').toList();
 
     return BlueHeaderChildCard(
       child: Column(
@@ -79,9 +80,9 @@ class CategoryHeaderCard extends StatelessWidget {
                     sectionsSpace: 2,
                     centerSpaceRadius: 28,
                     sections: spendingCategories.map((c) {
-                      final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
+                      final color = categoryColors[c.category] ?? AppColors.textGrey;
                       return PieChartSectionData(
-                        value: c.totalSpent,
+                        value: (c.total),
                         color: color,
                         radius: 16,
                         showTitle: false,
@@ -161,9 +162,9 @@ class CategoryHeaderCard extends StatelessWidget {
     );
   }
 
-  Widget _legendItem(CategoryData c) {
-    final color = categoryColors[c.categoryName] ?? AppColors.textGrey;
-    final label = categoryAbbreviations[c.categoryName] ?? c.categoryName;
+  Widget _legendItem(CategorySummary c) {
+    final color = categoryColors[c.category ?? AppColors.textGrey];
+    final label = categoryAbbreviations[c.category ?? c.category];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -174,7 +175,7 @@ class CategoryHeaderCard extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          label,
+          label!,
           style: TextStyle(
             fontSize: 11,
             color: Colors.white.withOpacity(0.85),

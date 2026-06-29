@@ -8,27 +8,25 @@ part of 'base_class.dart';
 
 Transaction _$TransactionFromJson(Map<String, dynamic> json) => Transaction(
   transactionId: json['transactionId'] as String?,
-  plaidTransactionId: json['plaidTransactionId'] as String,
-  plaidAccountChecking: json['plaidAccountChecking'] as String,
+  bankAccountId: json['bankAccountId'] as String?,
+  appAccountId: json['appAccountId'] as String?,
   transferAmount: (json['transferAmount'] as num).toDouble(),
   currency: json['currency'] as String,
   transferDate: json['transferDate'] as String,
-  transferType: json['transferType'] as String,
-  merchantName: json['merchantName'] as String,
-  createdAt: json['createdAt'] as String,
+  merchantDescription: json['merchantDescription'] as String,
+  category: json['category'] as String,
 );
 
 Map<String, dynamic> _$TransactionToJson(Transaction instance) =>
     <String, dynamic>{
       'transactionId': instance.transactionId,
-      'plaidTransactionId': instance.plaidTransactionId,
-      'plaidAccountChecking': instance.plaidAccountChecking,
+      'bankAccountId': instance.bankAccountId,
+      'appAccountId': instance.appAccountId,
       'transferAmount': instance.transferAmount,
       'currency': instance.currency,
       'transferDate': instance.transferDate,
-      'transferType': instance.transferType,
-      'merchantName': instance.merchantName,
-      'createdAt': instance.createdAt,
+      'merchantDescription': instance.merchantDescription,
+      'category': instance.category,
     };
 
 const _$TransactionJsonSchema = {
@@ -36,24 +34,20 @@ const _$TransactionJsonSchema = {
   'type': 'object',
   'properties': {
     'transactionId': {'type': 'string'},
-    'plaidTransactionId': {'type': 'string'},
-    'plaidAccountChecking': {'type': 'string'},
+    'bankAccountId': {'type': 'string'},
+    'appAccountId': {'type': 'string'},
     'transferAmount': {'type': 'number'},
     'currency': {'type': 'string'},
     'transferDate': {'type': 'string'},
-    'transferType': {'type': 'string'},
-    'merchantName': {'type': 'string'},
-    'createdAt': {'type': 'string'},
+    'merchantDescription': {'type': 'string'},
+    'category': {'type': 'string'},
   },
   'required': [
-    'plaidTransactionId',
-    'plaidAccountChecking',
     'transferAmount',
     'currency',
     'transferDate',
-    'transferType',
-    'merchantName',
-    'createdAt',
+    'merchantDescription',
+    'category',
   ],
 };
 
@@ -61,7 +55,7 @@ AppAccount _$AppAccountFromJson(Map<String, dynamic> json) => AppAccount(
   appAccountId: json['appAccountId'] as String?,
   displayName: json['displayName'] as String,
   googleAccountId: json['googleAccountId'] as String,
-  profilePicture: (json['profilePicture'] as num).toDouble(),
+  profilePicture: json['profilePicture'] as String,
   createdAt: json['createdAt'] as String,
   linkedAt: json['linkedAt'] as String,
 );
@@ -83,7 +77,7 @@ const _$AppAccountJsonSchema = {
     'appAccountId': {'type': 'string'},
     'displayName': {'type': 'string'},
     'googleAccountId': {'type': 'string'},
-    'profilePicture': {'type': 'number'},
+    'profilePicture': {'type': 'string'},
     'createdAt': {'type': 'string'},
     'linkedAt': {'type': 'string'},
   },
@@ -98,25 +92,74 @@ const _$AppAccountJsonSchema = {
 
 CategorySummary _$CategorySummaryFromJson(Map<String, dynamic> json) =>
     CategorySummary(
-      plaidAccountChecking: json['plaidAccountChecking'] as String?,
-      transferType: json['transferType'] as String,
-      totalTransferAmount: (json['totalTransferAmount'] as num).toDouble(),
+      appAccountId: json['appAccountId'] as String?,
+      category: json['category'] as String,
+      numTransactions: (json['numTransactions'] as num).toInt(),
+      total: (json['total'] as num).toDouble(),
     );
 
 Map<String, dynamic> _$CategorySummaryToJson(CategorySummary instance) =>
     <String, dynamic>{
-      'plaidAccountChecking': instance.plaidAccountChecking,
-      'transferType': instance.transferType,
-      'totalTransferAmount': instance.totalTransferAmount,
+      'appAccountId': instance.appAccountId,
+      'category': instance.category,
+      'numTransactions': instance.numTransactions,
+      'total': instance.total,
     };
 
 const _$CategorySummaryJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
   'type': 'object',
   'properties': {
-    'plaidAccountChecking': {'type': 'string'},
-    'transferType': {'type': 'string'},
-    'totalTransferAmount': {'type': 'number'},
+    'appAccountId': {'type': 'string'},
+    'category': {'type': 'string'},
+    'numTransactions': {'type': 'integer'},
+    'total': {'type': 'number'},
   },
-  'required': ['transferType', 'totalTransferAmount'],
+  'required': ['category', 'numTransactions', 'total'],
+};
+
+Statement _$StatementFromJson(Map<String, dynamic> json) => Statement(
+  statementId: json['statementId'] as String?,
+  bankAccountId: json['bankAccountId'] as String,
+  statementStartDate: DateTime.parse(json['statementStartDate'] as String),
+  statementEndDate: DateTime.parse(json['statementEndDate'] as String),
+  openingBalance: json['openingBalance'] as String,
+  closingBalance: json['closingBalance'] as String,
+  fileName: json['fileName'] as String,
+  uploadedAt: DateTime.parse(json['uploadedAt'] as String),
+);
+
+Map<String, dynamic> _$StatementToJson(Statement instance) => <String, dynamic>{
+  'statementId': instance.statementId,
+  'bankAccountId': instance.bankAccountId,
+  'statementStartDate': instance.statementStartDate.toIso8601String(),
+  'statementEndDate': instance.statementEndDate.toIso8601String(),
+  'openingBalance': instance.openingBalance,
+  'closingBalance': instance.closingBalance,
+  'fileName': instance.fileName,
+  'uploadedAt': instance.uploadedAt.toIso8601String(),
+};
+
+const _$StatementJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'statementId': {'type': 'string'},
+    'bankAccountId': {'type': 'string'},
+    'statementStartDate': {'type': 'string', 'format': 'date-time'},
+    'statementEndDate': {'type': 'string', 'format': 'date-time'},
+    'openingBalance': {'type': 'string'},
+    'closingBalance': {'type': 'string'},
+    'fileName': {'type': 'string'},
+    'uploadedAt': {'type': 'string', 'format': 'date-time'},
+  },
+  'required': [
+    'bankAccountId',
+    'statementStartDate',
+    'statementEndDate',
+    'openingBalance',
+    'closingBalance',
+    'fileName',
+    'uploadedAt',
+  ],
 };
