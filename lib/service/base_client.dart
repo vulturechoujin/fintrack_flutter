@@ -16,7 +16,6 @@ class BaseClient {
     final userId = session?.user.id ?? '';
     return {
       'Content-Type': 'application/json',
-      'Cache-control': 'private, no-cache, no-store, must-revalidate',
       'X-Frame-Options': 'DENY',
       'Authorization': 'Bearer $token',
       'X-User-ID': userId,

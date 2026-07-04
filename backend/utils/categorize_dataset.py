@@ -9,6 +9,8 @@ from algo.regex_extract import cleaned_dataframe
 log_reg = joblib.load('utils/logistic_model.joblib')
 embeddingFileLoad = open('utils/glove_embeddings', 'rb')
 embeddings = pickle.load(embeddingFileLoad)
+category_hardcode = ['OTHR']
+category_int = ['3']
 def make_word_feature(merchants,embeddings):
     vector_length  = len(embeddings['food'])
     word_feature =  np.zeros((len(merchants), vector_length)) 
@@ -38,6 +40,10 @@ def categorize_known_transaction(df):
             merchant_df['cat_int']
         )
     )
+    category_map = dict(
+        zip(category_hardcode,
+            category_int)
+    )
     df['cat_int'] = None
     for index, row in df.iterrows():   
         merchant =  row['merchant_description']
@@ -47,7 +53,10 @@ def categorize_known_transaction(df):
             if word in merchant_map:
                 df.at[index, 'cat_int'] = merchant_map[word]
                 break
-def unknown():
+            if word in category_hardcode:
+                df.at[index, 'cat_int'] = category_map[word]
+                break
+def unknown_idx():
     # find the category number associated with "unknown"
     cats = pd.read_csv('utils/cats.txt',squeeze=True,header=None)
     idx = int( cats[cats=='unknown'].index[0])
@@ -73,8 +82,18 @@ def categorize(dataframe):
     unknown_mask = dataframe['cat_int'].isna()
     if unknown_mask.any():
         X_test = make_word_feature(dataframe.loc[unknown_mask, 'merchant_description'],embeddings)
-        dataframe.loc[unknown_mask, 'cat_int'] = log_reg.predict(
-            X_test
-        )
+        if hasattr(log_reg, 'predict_proba'):
+            probs = log_reg.predict_proba(X_test)
+        else:
+            scores = log_reg.decision_function(X_test)
+            if scores.ndim == 1:
+                probs = np.vstack([1 - 1 / (1 + np.exp(-scores)), 1 / (1 + np.exp(-scores))]).T
+            else:
+                exp_scores = np.exp(scores - scores.max(axis=1, keepdims=True))
+                probs = exp_scores / exp_scores.sum(axis=1, keepdims=True)
+        preds = log_reg.classes_[np.argmax(probs, axis=1)]
+        confidences = np.max(probs, axis=1)
+        preds[confidences < 0.4] = unknown_idx()
+        dataframe.loc[unknown_mask, 'cat_int'] = preds
     int_to_cat(dataframe)
     return dataframe
