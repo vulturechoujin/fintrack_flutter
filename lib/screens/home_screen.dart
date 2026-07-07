@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
+import 'package:fintrack_flutter/screens/goals_screen.dart';
 import 'package:fintrack_flutter/screens/transaction_add.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
@@ -239,6 +240,44 @@ Widget build(BuildContext context) {
                 },
                 child: TopCategory(),
               ),
+
+              const SizedBox(height: 24),
+
+              // Goals entry point — placeholder box until goal cards are wired up
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const GoalsScreen()),
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: AppColors.inputBorder,
+                        width: 0.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Goals preview placeholder',
+                      style: TextStyle(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
 
               RecentTransactions(),
             ],
