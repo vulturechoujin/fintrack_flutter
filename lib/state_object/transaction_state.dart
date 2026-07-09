@@ -201,7 +201,6 @@ class TransactionState extends ChangeNotifier {
   }
   Future<void> addTransaction(Transaction newTransaction) async {
     // Save to backend/database
-    print(newTransaction.toJson());
     BaseClient().post('/transaction/new',newTransaction.toJson());
     refresh();
     notifyListeners();

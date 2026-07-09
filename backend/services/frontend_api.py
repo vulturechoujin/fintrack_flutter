@@ -16,21 +16,6 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 # connections = {} #connections = {app_account_id:Websocket}
 #initializing frontend
 def init_frontend(app):
-    # @app.post('/create-bank-account')
-    # async def createBankAccount(request: Request, x_user_id:str = Header(None)):
-    #     try:
-    #         app_account_id = x_user_id
-            
-    #         response = supabase.table("BankAccount").insert({
-    #             "appAccountId": app_account_id,
-    #             "accountNumber": "",
-    #             "accountName": "",
-    #             "balance": 0.00
-    #         }).execute()
-    #         return response.data
-    #     except Exception as e:
-    #         return {"error": str(e)}
-        
     @app.get('/transaction')
     async def getTransaction(start_date="",end_date="",
                             limit:int = 0,offset:int = 0,
@@ -74,6 +59,7 @@ def init_frontend(app):
     def getTransactionInGroup(x_user_id: str = Header(None)):
         transaction_category = database.getTransactionWithCategorization(x_user_id)
         return transaction_category
+
     @app.get('/balance')
     def getBalance(x_user_id:str = Header(None)):
         app_account_id = x_user_id
@@ -81,7 +67,9 @@ def init_frontend(app):
         if(len(data)==0):
             return 0.00
         else:
+            print(data)
             return data[0]["balance"]
+        
     @app.get('/cash-flow')
     def getIncome(start_date="",end_date="",x_user_id:str = Header(None)):
         app_account_id = x_user_id
@@ -98,6 +86,7 @@ def init_frontend(app):
             data  = database.getExpenseSummaryInRange(start_date,end_date,app_account_id)
             array_data = database.getIncomeOutgoingArray(app_account_id,start_date,end_date)
             return {"outgoing":data['totalInflow'],"income":data['totalOutflow'],"outgoing_array":array_data["income_array"],"income_array":array_data["outgoing_array"]}
+        
     @app.post("/upload")
     async def upload_pdf(x_user_id: str = Header(None),file: UploadFile = File(...)):
         app_account_id = x_user_id

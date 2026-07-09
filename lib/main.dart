@@ -1,4 +1,3 @@
-import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';

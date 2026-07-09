@@ -281,10 +281,14 @@ Widget build(BuildContext context) {
                           pageBuilder: (_, __, ___) => AddTransactionModal(
                             onTransactionAdded: (transaction) async {
                             await context.read<TransactionState>().addTransaction(transaction);
+                            if(context.mounted){
+                              await context.read<CashState>().refresh();
+                            }
                               // On success: refresh HomepageProvider (balance, income, outgoing)
                               // and TransactionsScreen list for the current month
                               debugPrint('New transaction: ${transaction.merchantDescription}');
                             },
+                            
                           ),
                         );
                       },
