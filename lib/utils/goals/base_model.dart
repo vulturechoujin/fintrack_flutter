@@ -2,7 +2,6 @@ class Goal {
   final String id;
   final String userId;
   final String name;
-  final String iconKey; // maps to a Tabler icon via goalIcons, e.g. 'plane', 'laptop'
   final String colorHex; // e.g. '#155DFC' — stored as string for JSON/Supabase persistence
   final double targetAmount;
   final double currentAmount;
@@ -13,7 +12,6 @@ class Goal {
     required this.id,
     required this.userId,
     required this.name,
-    required this.iconKey,
     required this.colorHex,
     required this.targetAmount,
     required this.currentAmount,
@@ -45,7 +43,6 @@ class Goal {
       id: json['id'] as String,
       userId: json['user_id'] as String,
       name: json['name'] as String,
-      iconKey: json['icon_key'] as String,
       colorHex: json['color_hex'] as String,
       targetAmount: (json['target_amount'] as num).toDouble(),
       currentAmount: (json['current_amount'] as num).toDouble(),
@@ -59,7 +56,6 @@ class Goal {
       'id': id,
       'user_id': userId,
       'name': name,
-      'icon_key': iconKey,
       'color_hex': colorHex,
       'target_amount': targetAmount,
       'current_amount': currentAmount,
@@ -70,7 +66,6 @@ class Goal {
 
   Goal copyWith({
     String? name,
-    String? iconKey,
     String? colorHex,
     double? targetAmount,
     double? currentAmount,
@@ -80,7 +75,6 @@ class Goal {
       id: id,
       userId: userId,
       name: name ?? this.name,
-      iconKey: iconKey ?? this.iconKey,
       colorHex: colorHex ?? this.colorHex,
       targetAmount: targetAmount ?? this.targetAmount,
       currentAmount: currentAmount ?? this.currentAmount,
