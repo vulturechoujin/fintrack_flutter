@@ -9,12 +9,13 @@ def getAccountBalanceFromDatabase(appAccountId):
                 .select("balance")
                 .eq("appAccountId", appAccountId)
                 .execute())
-    return response.data
+    total_balance = sum(float(item.get("balance", 0) or 0) for item in (response.data or []))
+    return total_balance
 # Update account balance in BankAccount table
-def updateAccountBalanceInDatabase(bankAccountId, balance):
+def updateAccountBalanceInDatabase(appAccountId, balance):
     response = (supabase.table("BankAccount")
-                .update({"balance": balance})
-                .eq("bankAccountId", bankAccountId)
+                .update({"balance": balance })
+                .eq("appAccountId", appAccountId)
                 .execute())
     return response
 
@@ -55,10 +56,10 @@ def getTransactionInGroupFromDatabase(appAccountId):
     return response.data
 
 # Get transfer amounts for a bank account
-def getTransferAmount(bankAccountId):
+def getTransferAmount(appAccountId):
     response = (supabase.table("Transaction")
                 .select("transferAmount", "transferDate")
-                .eq("bankAccountId", bankAccountId)
+                .eq("appAccountId", appAccountId)
                 .execute())
     return response.data
 
@@ -101,6 +102,18 @@ def getTransactionWithCategorization(appAccountId):
                 .execute())
     return response.data
 
+# Get transactions with categorization for a specific month/year
+def getTransactionWithCategorizationMonthly(appAccountId, month, year):
+    response = (supabase.rpc(
+        "transaction_total_by_account_monthly",
+        {
+            "app_account_id": appAccountId,
+            "select_year": year,
+            "select_month": month,
+        },
+    ).execute())
+    return response.data
+
 # Get income and outgoing arrays for a date range
 def getIncomeOutgoingArray(appAccountId, start_date, end_date):
     income = (supabase.table("Transaction")
@@ -141,5 +154,6 @@ def getBankAccountIdFromDatabase(appAccountId):
     response = (supabase.table("BankAccount")
                 .select("bankAccountId")
                 .eq("appAccountId", appAccountId)
+                .eq("bankName", "MANUAL")
                 .execute())
     return response.data[0]["bankAccountId"]

@@ -35,7 +35,7 @@ Future<dynamic> getCashFlowInRange(startDate, endDate) async {
   return jsonData;
 }
 
-class CashState extends ChangeNotifier {
+  class CashState extends ChangeNotifier {
   // final socket = socketService;
   double balance = 0.00;
   bool isLoading = false;

@@ -102,7 +102,7 @@ class CategorySummary(BaseModel):
     category: str
     total: Decimal
     numTransactions: int
-
+    monthOverMonthChange:int | None = 0.0
     @classmethod
     def from_json(cls, data: dict) -> "CategorySummary":
         return cls.model_validate(data)

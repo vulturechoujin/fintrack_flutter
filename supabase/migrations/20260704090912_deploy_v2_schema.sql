@@ -33,3 +33,29 @@ BEGIN
 END;
 $$;
 
+ALTER TABLE "BankAccount"
+RENAME COLUMN "accountName" TO "bankName" VARCHAR(20) NOT NULL
+    CHECK ("bankName" IN ('OCBC', 'MANUAL'));
+
+
+CREATE OR REPLACE FUNCTION transaction_total_by_account_monthly(
+    app_account_id UUID,
+    select_year INT,
+    select_month INT
+)
+RETURNS TABLE (
+    category TEXT,
+    total NUMERIC,
+    "numTransactions" BIGINT
+)
+AS $$
+SELECT
+    "category",
+    SUM("transferAmount") AS total,
+    COUNT(*) AS "numTransactions"
+FROM "Transaction"
+WHERE "appAccountId" = app_account_id
+  AND EXTRACT(YEAR FROM "transferDate") = select_year
+  AND EXTRACT(MONTH FROM "transferDate") = select_month
+GROUP BY "category";
+$$ LANGUAGE sql STABLE;
