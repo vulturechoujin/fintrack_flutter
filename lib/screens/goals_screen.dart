@@ -131,7 +131,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     return Consumer<CashState>(
       builder: (context, cashState, child) {
         return BaseScreenLayout(
-          title: 'My Goals',
+          title: 'Goals',
           onBackPress: () => Navigator.maybePop(context),
           headerSummaryCard: GoalSummaryCard(goals: _goals, balance: cashState.balance),
           bodyChildren: [
