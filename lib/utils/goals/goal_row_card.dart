@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/goals/base_model.dart';
+import 'package:fintrack_flutter/utils/goals/add_money.dart';
 
 class GoalCard extends StatelessWidget {
   final Goal goal;
   final VoidCallback? onTap;
+  final void Function(double amount)? onAddMoney;
 
-  const GoalCard({super.key, required this.goal, this.onTap});
+  const GoalCard({super.key, required this.goal, this.onTap, this.onAddMoney});
 
   Color _parseColor(String hex) {
     final cleaned = hex.replaceFirst('#', '');
@@ -66,6 +68,33 @@ class GoalCard extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                 ),
+                if (onAddMoney != null) ...[
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                        ),
+                        builder: (_) => AddMoneySheet(
+                          goal: goal,
+                          onAdd: onAddMoney!,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.add, size: 16, color: color),
+                    ),
+                  ),
+                ],
               ],
             ),
 
