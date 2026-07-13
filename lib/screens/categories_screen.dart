@@ -1,3 +1,4 @@
+import 'package:fintrack_flutter/state_object/analysis_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
@@ -114,23 +115,23 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ),
 
         const SizedBox(height: 16),
-        Consumer<TransactionState>(builder:(context,provider,child){
-          return provider.isLoading?CircularProgressIndicator():
+        Consumer2<TransactionState,AnalysisState>(builder:(context,transactionProvider,analysisProvider,child){
+          return transactionProvider.isLoading?CircularProgressIndicator():
                   ListView.separated(
-                      itemCount: provider.transaction.length,
+                      itemCount: transactionProvider.transaction.length,
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       physics: const NeverScrollableScrollPhysics(),
                       separatorBuilder: (BuildContext context, int index) => const SizedBox(height:12,),
                       itemBuilder: (context, index) {
-                        final currentCategory = provider.transactionGroup[index];
+                        final currentCategory = transactionProvider.transactionGroup[index];
                         return       CategoryRowCard(
                               emoji: categoryEmojis[currentCategory.category] ?? '📦',
                               categoryName: currentCategory.category,
                               transactionCount: currentCategory.numTransactions,
                               totalSpent: currentCategory.total.toStringAsFixed(2),
-                                monthOverMonthChange: 0.05,
-                                monthlyTrend: [100.00, 100.00,100.00,100.00],
+                              monthOverMonthChange: currentCategory.monthOverMonthChange,
+                              monthlyTrend: analysisProvider.groupTransactionCategoryWeekly[currentCategory.category]!,
                               );
                         },
                       );

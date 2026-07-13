@@ -96,6 +96,7 @@ CategorySummary _$CategorySummaryFromJson(Map<String, dynamic> json) =>
       category: json['category'] as String,
       numTransactions: (json['numTransactions'] as num).toInt(),
       total: (json['total'] as num).toDouble(),
+      monthOverMonthChange: (json['monthOverMonthChange'] as num).toDouble(),
     );
 
 Map<String, dynamic> _$CategorySummaryToJson(CategorySummary instance) =>
@@ -104,6 +105,7 @@ Map<String, dynamic> _$CategorySummaryToJson(CategorySummary instance) =>
       'category': instance.category,
       'numTransactions': instance.numTransactions,
       'total': instance.total,
+      'monthOverMonthChange': instance.monthOverMonthChange,
     };
 
 const _$CategorySummaryJsonSchema = {
@@ -114,8 +116,9 @@ const _$CategorySummaryJsonSchema = {
     'category': {'type': 'string'},
     'numTransactions': {'type': 'integer'},
     'total': {'type': 'number'},
+    'monthOverMonthChange': {'type': 'number'},
   },
-  'required': ['category', 'numTransactions', 'total'],
+  'required': ['category', 'numTransactions', 'total', 'monthOverMonthChange'],
 };
 
 Statement _$StatementFromJson(Map<String, dynamic> json) => Statement(

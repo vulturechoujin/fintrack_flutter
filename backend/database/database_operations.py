@@ -75,6 +75,13 @@ def storeTransactionToDatabase(newTransaction:schema.Transaction):
                     "category": newTransaction.category,
                 })
                 .execute())
+    supabase.rpc(
+        "update_balance",
+        {
+            "bank_account_id": newTransaction.bankAccountId,
+            "p_change": newTransaction.transferAmount
+        }
+    ).execute()
     return response.data
 
 # Edit a transaction amount

@@ -97,7 +97,23 @@ def init_frontend(app):
     def getBalance(x_user_id:str = Header(None)):
         app_account_id = x_user_id
         balance = getBalance(app_account_id)
-        return balance        
+        return balance
+
+    @app.get('/v1/large-payload')
+    def getLargePayload(x_user_id: str = Header(None)):
+        app_account_id = x_user_id
+        today = date.today()
+        start_date = today.replace(day=1).isoformat()
+        end_date = today.isoformat()
+
+        list_of_transaction = database.getTransactionInRange(app_account_id, start_date, end_date)
+        month_change_category: dict[str, list[dict]] = {}
+
+        for transaction in list_of_transaction or []:
+            category = transaction.get("category")
+            month_change_category.setdefault(category, []).append(transaction)
+
+        return {'monthly-transaction':month_change_category}
     @app.get('/cash-flow')
     def getIncome(start_date="",end_date="",x_user_id:str = Header(None)):
         app_account_id = x_user_id

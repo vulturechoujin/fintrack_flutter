@@ -45,7 +45,7 @@ CREATE OR REPLACE FUNCTION transaction_total_by_account_monthly(
 )
 RETURNS TABLE (
     category TEXT,
-    total NUMERIC,
+    total DECIMAL(12,2),
     "numTransactions" BIGINT
 )
 AS $$
@@ -59,3 +59,18 @@ WHERE "appAccountId" = app_account_id
   AND EXTRACT(MONTH FROM "transferDate") = select_month
 GROUP BY "category";
 $$ LANGUAGE sql STABLE;
+
+
+CREATE OR REPLACE FUNCTION update_balance(
+    bank_account_id UUID,
+    p_change NUMERIC
+)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE "BankAccount"
+    SET balance = balance + p_change
+    WHERE "bankAccountId" = bank_account_id;
+END;
+$$;
