@@ -1,2 +1,1 @@
-backend/utils/glove_embeddings filter=lfs diff=lfs merge=lfs -text
 banking-class/** filter=lfs diff=lfs merge=lfs -text
