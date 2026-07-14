@@ -1,4 +1,4 @@
-from fastapi import FastAPI,WebSocket,WebSocketDisconnect
+from fastapi import FastAPI,WebSocket,WebSocketDisconnect,Request
 from dotenv import load_dotenv #dotenv is a library for loading environment variables from a .env file, used here to load environment variables for the application
 from services.frontend_api import init_frontend
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,6 +16,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def cache_header_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"   
+    return response
+
 init_frontend(app)
 if __name__ == '__main__':
     uvicorn.run(
@@ -24,5 +30,3 @@ if __name__ == '__main__':
         port=8000,
         reload=True
     )
-    # print(cleaned_text("WOK EXPRESS"))
-    # parse_transaction()

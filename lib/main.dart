@@ -1,4 +1,3 @@
-import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
@@ -24,23 +23,17 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => CashState()..init()),
-        ChangeNotifierProvider(create: (_) => TransactionState()..init()),
-      ],
-      child: MaterialApp(
-        title: 'NUSave',
-        scrollBehavior: const MaterialScrollBehavior().copyWith(
-          overscroll: false,
-        ),
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          primaryColor: AppColors.primary,
-          scaffoldBackgroundColor: AppColors.background,
-        ),
-        home: EntryScreen(),
+    return MaterialApp(
+      title: 'NUSave',
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        overscroll: false,
       ),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primaryColor: AppColors.primary,
+        scaffoldBackgroundColor: AppColors.background,
+      ),
+      home: EntryScreen(),
     );
   }
 }

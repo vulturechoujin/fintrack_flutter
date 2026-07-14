@@ -19,7 +19,8 @@ def upload_transaction_and_bank_to_dabase(data:dict[str,list],app_account_id,fil
         "bankAccountId": bank_account_id,
         "appAccountId": app_account_id,
         "accountNumber": account_number,
-        "balance": 500.00
+        "balance": closing_balance,
+        "lastUpdatedAt":statement_end_date,
     }).execute()
     supabase.table('Statement').upsert({
         "bankAccountId": bank_account_id,
@@ -33,6 +34,8 @@ def upload_transaction_and_bank_to_dabase(data:dict[str,list],app_account_id,fil
     for idx in range(len(transaction_list)):
         transaction_list[idx].merchantDescription = merchant_df.iloc[idx]['merchant_description']
         transaction_list[idx].category = merchant_df.iloc[idx]['category']
+        if(transaction_list[idx].transferAmount>0):
+            transaction_list[idx].category = 'Income'
         supabase.table('Transaction').upsert({
             "appAccountId": app_account_id,
             "bankAccountId": bank_account_id,

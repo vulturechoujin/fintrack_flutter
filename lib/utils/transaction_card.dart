@@ -17,7 +17,6 @@ class TransactionCard extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    print(category);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
