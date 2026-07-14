@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
-
+#App account schema
 class AppAccount(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -30,7 +30,7 @@ class AppAccount(BaseModel):
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
 
-
+#Bank account schema
 class BankAccount(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -49,7 +49,7 @@ class BankAccount(BaseModel):
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
 
-
+#Transaction schema
 class Transaction(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -71,7 +71,7 @@ class Transaction(BaseModel):
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
 
-
+#Statement schema
 class Statement(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -94,7 +94,7 @@ class Statement(BaseModel):
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
 
-
+#Category Summary
 class CategorySummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -109,3 +109,43 @@ class CategorySummary(BaseModel):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
+
+
+class Notification(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    notificationId: UUID | None = None
+    appAccountId: UUID | None = None
+    notificationType: UUID | None = None
+    notificationTitle: str | None = None
+    notificationMessage: str | None = None
+    notificationIsRead: bool | None = None
+    notificationCreatedAt: datetime | None = None
+
+    @classmethod
+    def from_json(cls, data: dict) -> "Notification":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")
+
+
+class Goal(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    goalId: UUID | None = None
+    appAccountId: UUID | None = None
+    goalName: str | None = None
+    targetAmount: Decimal = Decimal("0.00")
+    currentAmount: Decimal = Decimal("0.00")
+    targetDate: date | None = None
+    levelImportance: int | None = None
+    goalCreatedAt: datetime | None = None
+
+    @classmethod
+    def from_json(cls, data: dict) -> "Goal":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")
+

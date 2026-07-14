@@ -1,3 +1,33 @@
+-- Create Notification table
+CREATE TABLE IF NOT EXISTS "Notification" (
+    "notificationId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "appAccountId" UUID NOT NULL,
+    "notificationType" UUID NOT NULL,
+    "notificationTitle" VARCHAR(120) NOT NULL,
+    "notificationMessage" TEXT NOT NULL,
+    "notificationIsRead" BOOLEAN,
+    "notificationCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_notification_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
+);
+
+-- Create Goal table
+CREATE TABLE IF NOT EXISTS "Goal" (
+    "goalId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "appAccountId" UUID NOT NULL,
+    "goalName" VARCHAR(120) NOT NULL,
+    "targetAmount" DECIMAL(12,2) NOT NULL,
+    "currentAmount" DECIMAL(12,2) DEFAULT 0,
+    "targetDate" DATE NOT NULL,
+    "levelImportance" INTEGER,
+    "goalCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_goal_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
+);
+
+-- Create indexes for better query performance
+CREATE INDEX idx_notification_appAccountId ON "Notification"("appAccountId");
+CREATE INDEX idx_notification_isRead ON "Notification"("notificationIsRead");
+CREATE INDEX idx_goal_appAccountId ON "Goal"("appAccountId");
+-- Create a function to update balance when upserting bank account records
 CREATE OR REPLACE FUNCTION upsert_bank_account(
     bankaccountid UUID,
     appaccountid UUID,
@@ -37,7 +67,7 @@ ALTER TABLE "BankAccount"
 RENAME COLUMN "accountName" TO "bankName" VARCHAR(20) NOT NULL
     CHECK ("bankName" IN ('OCBC', 'MANUAL'));
 
-
+-- Group transactions by account and category on a monthly basis
 CREATE OR REPLACE FUNCTION transaction_total_by_account_monthly(
     app_account_id UUID,
     select_year INT,
@@ -60,7 +90,7 @@ WHERE "appAccountId" = app_account_id
 GROUP BY "category";
 $$ LANGUAGE sql STABLE;
 
-
+-- Update balance when a transaction is inserted or updated
 CREATE OR REPLACE FUNCTION update_balance(
     bank_account_id UUID,
     p_change NUMERIC
@@ -74,3 +104,4 @@ BEGIN
     WHERE "bankAccountId" = bank_account_id;
 END;
 $$;
+

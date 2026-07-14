@@ -9,7 +9,31 @@ class NotificationService {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(),
     );
+    await plugin.initialize(
+      settings: settings,
+      onDidReceiveNotificationResponse: (details) {
+        if (details.input != null) {}
+      },
+    );
+  }
 
-    await plugin.initialize(settings:settings);
+  static Future<void> showSimpleNotification() async {
+    var androidPlatformChannelSpecifics = AndroidNotificationDetails(
+      'transaction_alert',
+      'Transaction Alert',
+      channelDescription: 'Notifications about new bank transactions',
+      importance: Importance.max,
+      priority: Priority.high,
+      ticker: 'ticker',
+    );
+    var platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+    );
+    await plugin.show(
+      id: 0,
+      title: 'Title',
+      body: 'Something is happening',
+      notificationDetails: platformChannelSpecifics,
+    );
   }
 }

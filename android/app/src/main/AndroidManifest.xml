@@ -6,7 +6,8 @@
     <application
         android:label="fintrack_flutter"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -35,6 +36,10 @@
             android:name="flutterEmbedding"
             android:value="2" />
         <!-- <meta-data
+            android:name="flutter_local_notifications.default_icon"
+            android:resource="@drawable/ic_notification" /> -->
+
+        <!-- <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notification"/>
         <meta-data
@@ -62,4 +67,5 @@
         </intent>
     </queries>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 </manifest>
