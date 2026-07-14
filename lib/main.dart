@@ -1,17 +1,17 @@
 import 'package:fintrack_flutter/notification_service.dart';
-import 'package:fintrack_flutter/state_object/cash_state.dart';
-import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/screens/entry_screen.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
+
 
 final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  NotificationService.initialize();
+ PermissionStatus status = await Permission.notification.request();
+   await NotificationService.initialize();
   await Supabase.initialize(
     url: "https://olylkdfpddtotrkjduli.supabase.co",
     anonKey: "sb_publishable_XP50_2QcGBjfrljWZKnAbg_HqZIyReK",

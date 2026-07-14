@@ -1,3 +1,4 @@
+import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/screens/home_screen.dart';
 import 'package:fintrack_flutter/screens/signUp_screen.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,6 @@ class LoginScreenState extends State<LoginScreen> {
   final passwordController = TextEditingController();
   bool isLoading = false;
   String? errorMessage;
-
   //make reactive signUp and signIn with actual supabase email auth
   Future<void> signIn() async {
     setState(() {

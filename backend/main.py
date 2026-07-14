@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from datetime import date
 from utils.pdf_parser import parse_transaction
+import utils.gemini_query as gemini_api
 # This is a simple Flask application that defines a User class and a single route that returns a test user in JSON format. The application is set to run on all available IP addresses on port 8000, and it includes error handling to return any exceptions as JSON responses.
 app = FastAPI()
 origins = ["*"]
