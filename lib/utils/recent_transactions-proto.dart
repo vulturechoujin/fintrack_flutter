@@ -34,8 +34,8 @@ class RecentTransactions extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12,),
-            Consumer<TransactionState>(
+          SizedBox(height: 12),
+          Consumer<TransactionState>(
             builder: (context, provider, child) {
               return provider.isLoading
                   ? CircularProgressIndicator()
@@ -44,14 +44,28 @@ class RecentTransactions extends StatelessWidget {
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       physics: const NeverScrollableScrollPhysics(),
-                      separatorBuilder: (BuildContext context, int index) => const SizedBox(height:12,),
+                      separatorBuilder: (BuildContext context, int index) {
+                        bool showDivider = index != provider.transaction.length;
+                        return Column(
+                          children: [
+                            if (showDivider)
+                              const Divider(
+                                height: 1,
+                                indent: 72,
+                                endIndent: 16,
+                                color: AppColors.background,
+                              ),
+                            SizedBox(height: 12),
+                          ],
+                        );
+                      },
                       itemBuilder: (context, index) {
                         final transaction = provider.transaction[index];
                         return TransactionCard(
                           merchantName: transaction.merchantDescription,
                           category: transaction.category,
                           dateTime: transaction.transferDate,
-                          amount:transaction.transferAmount.toStringAsFixed(2),
+                          amount: transaction.transferAmount.toStringAsFixed(2),
                         );
                       },
                     );
@@ -62,4 +76,3 @@ class RecentTransactions extends StatelessWidget {
     );
   }
 }
-

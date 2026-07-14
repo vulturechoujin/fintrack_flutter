@@ -97,7 +97,6 @@ List<double> splitTransferAmountIntoWeeks(Map<String, List<dynamic>> data) {
   final groupByDayData = sumTransferAmountByDay(data);
   final spendingDataMonthly = <double>[];
   var sum = 0.0;
-
   for (final entry in groupByDayData.entries) {
     sum += entry.value;
     if (entry.key.weekday == DateTime.sunday) {
@@ -113,6 +112,7 @@ List<double> splitTransferAmountIntoWeeks(Map<String, List<dynamic>> data) {
   return spendingDataMonthly;
 }
 
+
 class TransactionState extends ChangeNotifier {
   // final socket = socketService;
   double balance = 0;
@@ -121,6 +121,7 @@ class TransactionState extends ChangeNotifier {
   bool isLoading = false;
   List<CategorySummary> transactionGroup = [];
   String displayName = "";
+  Map<String,List<double>> monthChangeCategory={};
   Map<String, List<double>> spendingData = {
   "daily":[0,0,0,0,0,0,0],
   "weekly":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],
@@ -145,7 +146,6 @@ class TransactionState extends ChangeNotifier {
     var response = await getTransferAmountInRange(weekStart, weekEnd).catchError((err) {
       throw err;
     });
-     print(response);
     var groupByDayData = sumTransferAmountByDay(response);
     var amounts = groupByDayData.values.toList();
     while (amounts.length < 7) {
@@ -164,7 +164,6 @@ class TransactionState extends ChangeNotifier {
     });
     isLoading = false;
     var amounts = splitTransferAmountIntoWeeks(response);
-    print(amounts);
     while (amounts.length < 5) {
       amounts.add(0.0);
     }
@@ -201,7 +200,6 @@ class TransactionState extends ChangeNotifier {
   }
   Future<void> addTransaction(Transaction newTransaction) async {
     // Save to backend/database
-    print(newTransaction.toJson());
     BaseClient().post('/transaction/new',newTransaction.toJson());
     refresh();
     notifyListeners();

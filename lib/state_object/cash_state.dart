@@ -35,7 +35,7 @@ Future<dynamic> getCashFlowInRange(startDate, endDate) async {
   return jsonData;
 }
 
-class CashState extends ChangeNotifier {
+  class CashState extends ChangeNotifier {
   // final socket = socketService;
   double balance = 0.00;
   bool isLoading = false;
@@ -72,23 +72,6 @@ class CashState extends ChangeNotifier {
     outgoingTotal = (response['outgoing']).toDouble();
   }
 
-  // Future<dynamic> loadFlowThisMonth() async {
-  //   dynamic data = getMonthRange(DateTime.now());
-  //   DateTime monthStart = data['month_start'];
-  //   DateTime monthEnd = data['month_end'];
-  //   var response = await getCashFlowInRange(monthStart, monthEnd).catchError((
-  //     err,
-  //   ) {
-  //     throw err;
-  //   });
-  //   if (response['income'].length != 0) {
-  //     incomeThisMonth = (response['income']);
-  //   }
-  //   if (response['outgoing'].length != 0) {
-  //     outgoingThisMonth = (response['outgoing']);
-  //   }
-  // }
-
   Future<dynamic> loadBalance() async {
     var response = await getBalance().catchError((err) {
       throw err;
@@ -97,9 +80,7 @@ class CashState extends ChangeNotifier {
   }
   Future<void> refresh() async {
       await loadTotalFlow();
-      // await loadFlowThisMonth();
       await loadBalance();
-      // await loadFlowInTwelveMonth();
     notifyListeners();
   }
 
@@ -108,33 +89,10 @@ class CashState extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
       await loadTotalFlow();
-      // await loadFlowThisMonth();
       await loadBalance();
-      // await loadFlowInTwelveMonth();
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
-
-  // void startSync() {
-  //   isLoading = true;
-  //   socket.startSyncingStream.listen((data) {
-  //     notifyListeners();
-  //   });
-  // }
-
-  // void completeSync() {
-  //   socket.completeSyncingStream.listen((data) async {
-  //     try {
-  //     await loadBalance();
-  //     await loadTotalFlow();
-  //     await loadFlowThisMonth();
-  //     await loadFlowInTwelveMonth();
-  //     } finally {
-  //       isLoading = false;
-  //       notifyListeners();
-  //     }
-  //   });
-  // }
 }

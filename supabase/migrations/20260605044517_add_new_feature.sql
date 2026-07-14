@@ -27,20 +27,3 @@ CREATE INDEX idx_notification_appAccountId ON "Notification"("appAccountId");
 CREATE INDEX idx_notification_isRead ON "Notification"("notificationIsRead");
 CREATE INDEX idx_goal_appAccountId ON "Goal"("appAccountId");
 CREATE INDEX idx_transaction_transactionDate ON "Transaction"("transferDate");
-
--- Create CategorySummary view
-CREATE VIEW "CategorySummary" AS
-SELECT
-    plaidAccountChecking,
-    "transferType",
-    SUM("transferAmount") AS total
-FROM "Transaction"
-GROUP BY "transferType";
-
--- Add createdAt column
-ALTER TABLE "PlaidAccount"
-ADD COLUMN "plaidAccountCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-
-ALTER TABLE "Transaction"
-ADD COLUMN "transactionCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-

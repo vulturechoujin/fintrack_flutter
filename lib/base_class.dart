@@ -23,6 +23,7 @@ class Transaction {
   Map<String, dynamic> toJson() => _$TransactionToJson(this);
   static const jsonSchema = _$TransactionJsonSchema;
 }
+
 @JsonSerializable(createJsonSchema: true)
 class AppAccount {
   final String? appAccountId;
@@ -48,10 +49,13 @@ class CategorySummary {
   final String category;
   final int numTransactions;
   final double total;
+  final double monthOverMonthChange;
   CategorySummary({this.appAccountId,
   required this.category,
   required this.numTransactions,
   required this.total,
+  required this.monthOverMonthChange,
+
 });
   factory CategorySummary.fromJson(Map<String, dynamic> json) => _$CategorySummaryFromJson(json);
   Map<String, dynamic> toJson() => _$CategorySummaryToJson(this);

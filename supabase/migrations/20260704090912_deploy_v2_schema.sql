@@ -1,0 +1,76 @@
+CREATE OR REPLACE FUNCTION upsert_bank_account(
+    bankaccountid UUID,
+    appaccountid UUID,
+    accountnumber VARCHAR,
+    balance DECIMAL(12,2),
+    lastupdatedAt TIMESTAMP
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO "BankAccount" (
+        "bankAccountId",
+        "appAccountId",
+        "accountNumber",
+        "balance",
+        "lastUpdatedAt"
+    )
+    VALUES (
+        bankaccountid,
+        appaccountid,
+        accountnumber,
+        balance,
+        lastUpdatedAt
+    )
+    ON CONFLICT ("appAccountId", "accountNumber")
+    DO UPDATE
+    SET
+        "balance" = EXCLUDED."balance",
+        "lastUpdatedAt" = EXCLUDED."lastUpdatedAt"
+    WHERE
+        EXCLUDED."lastUpdatedAt" > "BankAccount"."lastUpdatedAt";
+END;
+$$;
+
+ALTER TABLE "BankAccount"
+RENAME COLUMN "accountName" TO "bankName" VARCHAR(20) NOT NULL
+    CHECK ("bankName" IN ('OCBC', 'MANUAL'));
+
+
+CREATE OR REPLACE FUNCTION transaction_total_by_account_monthly(
+    app_account_id UUID,
+    select_year INT,
+    select_month INT
+)
+RETURNS TABLE (
+    category TEXT,
+    total DECIMAL(12,2),
+    "numTransactions" BIGINT
+)
+AS $$
+SELECT
+    "category",
+    SUM("transferAmount") AS total,
+    COUNT(*) AS "numTransactions"
+FROM "Transaction"
+WHERE "appAccountId" = app_account_id
+  AND EXTRACT(YEAR FROM "transferDate") = select_year
+  AND EXTRACT(MONTH FROM "transferDate") = select_month
+GROUP BY "category";
+$$ LANGUAGE sql STABLE;
+
+
+CREATE OR REPLACE FUNCTION update_balance(
+    bank_account_id UUID,
+    p_change NUMERIC
+)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE "BankAccount"
+    SET balance = balance + p_change
+    WHERE "bankAccountId" = bank_account_id;
+END;
+$$;

@@ -4,7 +4,6 @@ import 'package:fintrack_flutter/utils/category_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/utils/transaction/base_model.dart';
 
 
 class AddTransactionModal extends StatefulWidget {

@@ -23,80 +23,8 @@ class TransactionRowItem extends StatelessWidget {
     final amountColor = transaction.category=='Income'
         ? const Color(0xFF22C55E)
         : Colors.black87;
- 
- /*
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              // Emoji icon in rounded square
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Text(
-                    transaction.emoji,
-                    style: const TextStyle(fontSize: 22),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
- 
-              // Merchant name + time
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      transaction.merchantName,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      timeStr,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textGrey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
- 
-              // Amount
-              Text(
-                amountStr,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: amountColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (showDivider)
-          const Divider(
-            height: 1,
-            indent: 72,
-            endIndent: 16,
-            color: AppColors.background,
-          ),
-      ],
-    );
-    */
-    return Dismissible(
-      key: Key("223"),
+     return Dismissible(
+      key: Key(transaction.transactionId!),
       direction: DismissDirection.endToStart, // swipe left only
       background: Container(
         alignment: Alignment.centerRight,

@@ -63,6 +63,7 @@ Widget _buildCategoryCard({
   required String categoryType,
   required String totalAmount,
 }) {
+  final currentCategoryColor = categoryColors[categoryType] ?? AppColors.primary;
   return Container(
     width: 170,
     padding: const EdgeInsets.all(16),
@@ -93,19 +94,27 @@ Widget _buildCategoryCard({
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0x1F155DFC),
+                  color: currentCategoryColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(999),
               ),
               alignment: Alignment.center,
               child: Text(categoryEmojis[categoryType]!),
             ),
-            const Icon(Icons.more_horiz, color: Colors.grey, size: 18),
+            const Icon(Icons.trending_up, size: 16, color: AppColors.textGrey),
           ],
         ),
 
         const SizedBox(height: 12),
-
-        Text(categoryType, style: AppTextStyles.subtitle),
+        Text(
+          categoryType,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textGrey,
+            fontWeight: FontWeight.w500,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
 
         const SizedBox(height: 4),
 
