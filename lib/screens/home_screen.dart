@@ -3,6 +3,7 @@ import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/goals_screen.dart';
+import 'package:fintrack_flutter/state_object/goal_state.dart';
 import 'package:fintrack_flutter/utils/goals/base_model.dart';
 import 'package:fintrack_flutter/utils/goals/goals_preview.dart';
 import 'package:fintrack_flutter/screens/transaction_add.dart';
@@ -33,39 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // TODO: Replace with GET /goals (same source GoalsScreen uses) — ideally
   // both screens should read from one shared place once that exists, rather
   // than each fetching/duplicating this list independently.
-  final List<Goal> _goals = [
-    Goal(
-      id: 'g1',
-      userId: 'u1',
-      name: 'Summer Trip',
-      colorHex: '#D4537E',
-      targetAmount: 2000,
-      currentAmount: 540,
-      targetDate: DateTime(2026, 6, 30),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-    Goal(
-      id: 'g2',
-      userId: 'u1',
-      name: 'New Laptop',
-      colorHex: '#639922',
-      targetAmount: 1500,
-      currentAmount: 875,
-      targetDate: DateTime(2026, 12, 20),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-    Goal(
-      id: 'g3',
-      userId: 'u1',
-      name: 'Emergency Fund',
-      colorHex: '#BA7517',
-      targetAmount: 5000,
-      currentAmount: 1000,
-      targetDate: DateTime(2027, 3, 1),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-  ];
-
   @override
   void initState() {
     // socket.connect();
@@ -296,12 +264,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   const SizedBox(height: 24),
-
+                  
                   // Goals preview — top 3 goals nearest their deadline
-                  Padding(
+                        Consumer<GoalState>(
+                          builder: (context, provider, child) {
+                            return provider.isLoading
+                                ? const CircularProgressIndicator()
+                                : Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: GoalsPreview(goals: _goals),
-                  ),
+                    child: GoalsPreview(goals: provider.listOfGoals),
+                  );
+                          },
+                        ),
 
                   const SizedBox(height: 24),
 

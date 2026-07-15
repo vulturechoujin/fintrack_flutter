@@ -44,7 +44,7 @@ class _AddMoneySheetState extends State<AddMoneySheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Add to "${widget.goal.name}"',
+            'Add to "${widget.goal.goalName}"',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),

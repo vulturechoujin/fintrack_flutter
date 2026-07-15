@@ -51,7 +51,7 @@ class GoalCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    goal.name,
+                    goal.goalName,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
