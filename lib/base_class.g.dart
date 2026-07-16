@@ -95,8 +95,8 @@ CategorySummary _$CategorySummaryFromJson(Map<String, dynamic> json) =>
       appAccountId: json['appAccountId'] as String?,
       category: json['category'] as String,
       numTransactions: (json['numTransactions'] as num).toInt(),
-      total: (json['total'] as num).toDouble(),
-      monthOverMonthChange: (json['monthOverMonthChange'] as num).toDouble(),
+      total: json['total'] as String,
+      monthOverMonthChange: json['monthOverMonthChange'] as String,
     );
 
 Map<String, dynamic> _$CategorySummaryToJson(CategorySummary instance) =>
@@ -115,8 +115,8 @@ const _$CategorySummaryJsonSchema = {
     'appAccountId': {'type': 'string'},
     'category': {'type': 'string'},
     'numTransactions': {'type': 'integer'},
-    'total': {'type': 'number'},
-    'monthOverMonthChange': {'type': 'number'},
+    'total': {'type': 'string'},
+    'monthOverMonthChange': {'type': 'string'},
   },
   'required': ['category', 'numTransactions', 'total', 'monthOverMonthChange'],
 };

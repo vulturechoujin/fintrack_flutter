@@ -37,7 +37,7 @@ Future<dynamic> getTransactionInGroup() async {
     throw err;
   });
   if (response == null) throw HttpException("An error has happen");
-  var jsonCategorySummaryData = jsonDecode(response) as List<dynamic>;
+  var jsonCategorySummaryData = json.decode(response) as List<dynamic>;
   var categorySummary= jsonCategorySummaryData
       .map((json) => CategorySummary.fromJson(json))
       .toList();
@@ -204,7 +204,24 @@ class TransactionState extends ChangeNotifier {
     refresh();
     notifyListeners();
   }
-
+  
+  Future<dynamic> deleteTransaction(String transactionId) async {
+    var response = await BaseClient().delete('/transaction/transactionId = $transactionId').catchError((err) {
+      throw err;
+    });
+    if (response == null) throw HttpException("An error has happen");
+    var jsonTransactionData = jsonDecode(response) as List<dynamic>;
+    var newMapValue = jsonTransactionData
+        .map((json) => Transaction.fromJson(json))
+        .toList();
+    return newMapValue;
+  }
+  Future<void> updateTransaction(Transaction newTransaction) async {
+    // Save to backend/database
+    BaseClient().put('/transaction/new',newTransaction.toJson());
+    refresh();
+    notifyListeners();
+  }
   // void startSync() {
   //   isLoading = true;
   //   socket.startSyncingStream.listen((data) {

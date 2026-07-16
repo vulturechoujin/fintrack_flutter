@@ -128,9 +128,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         return       CategoryRowCard(
                               emoji: categoryEmojis[currentCategory.category] ?? '📦',
                               categoryName: currentCategory.category,
-                              transactionCount: currentCategory.numTransactions,
-                              totalSpent: currentCategory.total.toStringAsFixed(2),
-                              monthOverMonthChange: currentCategory.monthOverMonthChange,
+                              transactionCount: (currentCategory.numTransactions),
+                              totalSpent: currentCategory.total,
+                              monthOverMonthChange: double.parse(currentCategory.monthOverMonthChange!),
                               monthlyTrend: analysisProvider.groupTransactionCategoryWeekly[currentCategory.category]!,
                               );
                         },

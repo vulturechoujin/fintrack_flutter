@@ -1,29 +1,35 @@
 import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/screens/transaction_modal.dart';
+import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
+import 'package:provider/provider.dart';
+
 class TransactionRowItem extends StatelessWidget {
   final Transaction transaction;
   final bool showDivider;
   final VoidCallback? onDelete;
+  final VoidCallback? onLongPress;
 
   const TransactionRowItem({
     super.key,
     required this.transaction,
     this.showDivider = true,
     this.onDelete,
+    this.onLongPress,
   });
- 
+
   @override
   Widget build(BuildContext context) {
     final timeStr = transaction.transferDate;
-    final amountStr = transaction.category=='Income'
+    final amountStr = transaction.category == 'Income'
         ? '+\$${transaction.transferAmount}'
         : '\$${transaction.transferAmount}';
-    final amountColor = transaction.category=='Income'
+    final amountColor = transaction.category == 'Income'
         ? const Color(0xFF22C55E)
         : Colors.black87;
-     return Dismissible(
+    return Dismissible(
       key: Key(transaction.transactionId!),
       direction: DismissDirection.endToStart, // swipe left only
       background: Container(
@@ -68,14 +74,20 @@ class TransactionRowItem extends StatelessWidget {
         );
       },
 
-      onDismissed: (_) {
+      onDismissed: (_) async {
+        onDelete?.call();
+        await context.read<TransactionState>().deleteTransaction(
+          transaction.transactionId!,
+        );
+        await context.read<TransactionState>().refresh();
         // TODO: DELETE /transactions/${transaction.id}
         // On success: refresh TransactionsScreen list + HomepageProvider
-        onDelete?.call();
       },
 
-      child: Column(
-        children: [
+      child: GestureDetector(
+        onLongPress: onLongPress,
+        child: Column(
+          children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
@@ -138,6 +150,6 @@ class TransactionRowItem extends StatelessWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 }

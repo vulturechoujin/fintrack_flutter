@@ -11,9 +11,7 @@ class GoalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => GoalState()..init(),
-      child: Consumer2<CashState, GoalState>(
+    return Consumer2<CashState, GoalState>(
         builder: (context, cashState, goalState, child) {
           final goals = goalState.listOfGoals;
           return BaseScreenLayout(
@@ -78,7 +76,6 @@ class GoalsScreen extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
+      );
   }
 }

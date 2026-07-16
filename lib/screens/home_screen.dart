@@ -2,11 +2,10 @@ import 'dart:async';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
-import 'package:fintrack_flutter/screens/goals_screen.dart';
+import 'package:fintrack_flutter/state_object/analysis_state.dart';
 import 'package:fintrack_flutter/state_object/goal_state.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
 import 'package:fintrack_flutter/utils/goals/goals_preview.dart';
-import 'package:fintrack_flutter/screens/transaction_add.dart';
+import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
@@ -38,8 +37,19 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     // socket.connect();
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<CashState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<TransactionState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<GoalState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<AnalysisState>().init();
+    });
   }
-
   @override
   void dispose() {
     // socket.disconnect();
@@ -59,12 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => CashState()..init()),
-        ChangeNotifierProvider(create: (_) => TransactionState()..init()),
-      ],
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: const Color(0xFFF3F4F6),
         body: Stack(
           children: [
@@ -314,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               barrierDismissible: true,
                               barrierLabel: 'Add Transaction',
                               barrierColor: Colors.black.withValues(alpha: 0.3),
-                              pageBuilder: (_, __, ___) => AddTransactionModal(
+                              pageBuilder: (_, __, ___) => TransactionModal(
                                 onTransactionAdded: (transaction) async {
                                   await context
                                       .read<TransactionState>()
@@ -372,7 +377,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
     );
   }
 

@@ -45,7 +45,7 @@ class _TopCategoryState extends State<TopCategory> {
                                 ) {
                                   return _buildCategoryCard(
                                     categoryType: transactionSummary.category,
-                                    totalAmount: transactionSummary.total.toStringAsFixed(2),
+                                    totalAmount: transactionSummary.total,
                                   );
                                 }).toList(),
                               );
@@ -105,16 +105,8 @@ Widget _buildCategoryCard({
         ),
 
         const SizedBox(height: 12),
-        Text(
-          categoryType,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.textGrey,
-            fontWeight: FontWeight.w500,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+
+        Text(categoryType, style: AppTextStyles.subtitle),
 
         const SizedBox(height: 4),
 

@@ -1,5 +1,8 @@
 import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/screens/transaction_modal.dart';
+import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'transaction_row_data.dart';
  
 class TransactionGroupCard extends StatelessWidget {
@@ -55,7 +58,24 @@ class TransactionGroupCard extends StatelessWidget {
                     onDelete: () {
                       // TODO: bubble up to TransactionsScreen to remove from _allTransactions
                       // For now just prints
+                      transactions.removeAt(i);
                       debugPrint('Deleted: ${transactions[i].merchantDescription}');
+                    },
+                    onLongPress: () {
+                      showGeneralDialog(
+                        context: context,
+                        barrierDismissible: true,
+                        barrierLabel: 'Edit Transaction',
+                        barrierColor: Colors.black.withValues(alpha: 0.3),
+                        pageBuilder: (_, __, ___) => TransactionModal(
+                          currentTransaction: transactions[i],
+                          onTransactionAdded: (transaction) async {
+                            await context
+                                .read<TransactionState>()
+                                .updateTransaction(transaction);
+                          },
+                        ),
+                      );
                     },
                   ),
               ],

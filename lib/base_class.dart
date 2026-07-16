@@ -48,8 +48,8 @@ class CategorySummary {
   final String? appAccountId;
   final String category;
   final int numTransactions;
-  final double total;
-  final double monthOverMonthChange;
+  final String total;
+  final String monthOverMonthChange;
   CategorySummary({this.appAccountId,
   required this.category,
   required this.numTransactions,
