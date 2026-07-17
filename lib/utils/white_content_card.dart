@@ -48,7 +48,7 @@ class WhiteContentCard extends StatelessWidget {
                     color: Colors.black87,
                   ),
                 ),
-                if (trailing != null) trailing!,
+                if(trailing != null) trailing!,
               ],
             ),
           ),

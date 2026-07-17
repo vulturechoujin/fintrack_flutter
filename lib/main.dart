@@ -1,8 +1,13 @@
 import 'package:fintrack_flutter/notification_service.dart';
+import 'package:fintrack_flutter/state_object/analysis_state.dart';
+import 'package:fintrack_flutter/state_object/cash_state.dart';
+import 'package:fintrack_flutter/state_object/goal_state.dart';
+import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/screens/entry_screen.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -23,7 +28,14 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CashState()),
+        ChangeNotifierProvider(create: (_) => TransactionState()),
+        ChangeNotifierProvider(create: (_) => GoalState()),
+        ChangeNotifierProvider(create: (_) => AnalysisState()),
+      ],
+      child: MaterialApp(
       title: 'NUSave',
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         overscroll: false,
@@ -34,6 +46,7 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: AppColors.background,
       ),
       home: EntryScreen(),
+      )
     );
   }
 }

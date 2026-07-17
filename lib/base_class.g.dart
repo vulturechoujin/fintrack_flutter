@@ -95,8 +95,8 @@ CategorySummary _$CategorySummaryFromJson(Map<String, dynamic> json) =>
       appAccountId: json['appAccountId'] as String?,
       category: json['category'] as String,
       numTransactions: (json['numTransactions'] as num).toInt(),
-      total: (json['total'] as num).toDouble(),
-      monthOverMonthChange: (json['monthOverMonthChange'] as num).toDouble(),
+      total: json['total'] as String,
+      monthOverMonthChange: json['monthOverMonthChange'] as String,
     );
 
 Map<String, dynamic> _$CategorySummaryToJson(CategorySummary instance) =>
@@ -115,8 +115,8 @@ const _$CategorySummaryJsonSchema = {
     'appAccountId': {'type': 'string'},
     'category': {'type': 'string'},
     'numTransactions': {'type': 'integer'},
-    'total': {'type': 'number'},
-    'monthOverMonthChange': {'type': 'number'},
+    'total': {'type': 'string'},
+    'monthOverMonthChange': {'type': 'string'},
   },
   'required': ['category', 'numTransactions', 'total', 'monthOverMonthChange'],
 };
@@ -164,5 +164,47 @@ const _$StatementJsonSchema = {
     'closingBalance',
     'fileName',
     'uploadedAt',
+  ],
+};
+
+Notice _$NoticeFromJson(Map<String, dynamic> json) => Notice(
+  notificationId: json['notificationId'] as String?,
+  appAccountId: json['appAccountId'] as String?,
+  notificationType: json['notificationType'] as String,
+  notificationMessage: json['notificationMessage'] as String,
+  notificationTitle: json['notificationTitle'] as String,
+  notificationIsRead: json['notificationIsRead'] as bool?,
+  notificationCreatedAt: DateTime.parse(
+    json['notificationCreatedAt'] as String,
+  ),
+);
+
+Map<String, dynamic> _$NoticeToJson(Notice instance) => <String, dynamic>{
+  'notificationId': instance.notificationId,
+  'appAccountId': instance.appAccountId,
+  'notificationType': instance.notificationType,
+  'notificationTitle': instance.notificationTitle,
+  'notificationMessage': instance.notificationMessage,
+  'notificationIsRead': instance.notificationIsRead,
+  'notificationCreatedAt': instance.notificationCreatedAt.toIso8601String(),
+};
+
+const _$NoticeJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'notificationId': {'type': 'string'},
+    'appAccountId': {'type': 'string'},
+    'notificationType': {'type': 'string'},
+    'notificationTitle': {'type': 'string'},
+    'notificationMessage': {'type': 'string'},
+    'notificationIsRead': {'type': 'boolean'},
+    'notificationCreatedAt': {'type': 'string', 'format': 'date-time'},
+  },
+  'required': [
+    'notificationType',
+    'notificationTitle',
+    'notificationMessage',
+    'notificationCreatedAt',
   ],
 };

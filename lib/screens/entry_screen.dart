@@ -15,19 +15,17 @@ class _EntryScreenState extends State<EntryScreen> {
   @override
   void initState() {
     super.initState();
-    /*
-    Future.delayed(const Duration(milliseconds: 2500), () {
-      if (mounted) {
-        final session = Supabase.instance.client.auth.currentSession;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => session != null ? const HomeScreen() : const LoginScreen(),
-          ),
-        );
-      }
-    });
-    */
+    // Future.delayed(const Duration(milliseconds: 2500), () {
+    //   if (mounted) {
+    //     final session = Supabase.instance.client.auth.currentSession;
+    //     Navigator.pushReplacement(
+    //       context,
+    //       MaterialPageRoute(
+    //         builder: (_) => session != null ? const HomeScreen() : const LoginScreen(),
+    //       ),
+    //     );
+    //   }
+    // });
 
     initialize();
   }

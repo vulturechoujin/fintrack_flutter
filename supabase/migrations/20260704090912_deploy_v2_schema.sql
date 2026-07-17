@@ -1,14 +1,14 @@
 -- Create Notification table
-CREATE TABLE IF NOT EXISTS "Notification" (
-    "notificationId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    "appAccountId" UUID NOT NULL,
-    "notificationType" UUID NOT NULL,
-    "notificationTitle" VARCHAR(120) NOT NULL,
-    "notificationMessage" TEXT NOT NULL,
-    "notificationIsRead" BOOLEAN,
-    "notificationCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_notification_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
-);
+    CREATE TABLE IF NOT EXISTS "Notification" (
+        "notificationId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        "appAccountId" UUID NOT NULL,
+        "notificationType" UUID NOT NULL,
+        "notificationTitle" VARCHAR(120) NOT NULL,
+        "notificationMessage" TEXT NOT NULL,
+        "notificationIsRead" BOOLEAN,
+        "notificationCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_notification_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
+    );
 
 -- Create Goal table
 CREATE TABLE IF NOT EXISTS "Goal" (

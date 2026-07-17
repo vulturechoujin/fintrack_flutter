@@ -2,10 +2,10 @@ import 'dart:async';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
-import 'package:fintrack_flutter/screens/goals_screen.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
+import 'package:fintrack_flutter/state_object/analysis_state.dart';
+import 'package:fintrack_flutter/state_object/goal_state.dart';
 import 'package:fintrack_flutter/utils/goals/goals_preview.dart';
-import 'package:fintrack_flutter/screens/transaction_add.dart';
+import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
@@ -29,49 +29,23 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   // final socket = socketService;
   String displayName = 'student';
-
-  // TODO: Replace with GET /goals (same source GoalsScreen uses) — ideally
-  // both screens should read from one shared place once that exists, rather
-  // than each fetching/duplicating this list independently.
-  final List<Goal> _goals = [
-    Goal(
-      id: 'g1',
-      userId: 'u1',
-      name: 'Summer Trip',
-      colorHex: '#D4537E',
-      targetAmount: 2000,
-      currentAmount: 540,
-      targetDate: DateTime(2026, 6, 30),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-    Goal(
-      id: 'g2',
-      userId: 'u1',
-      name: 'New Laptop',
-      colorHex: '#639922',
-      targetAmount: 1500,
-      currentAmount: 875,
-      targetDate: DateTime(2026, 12, 20),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-    Goal(
-      id: 'g3',
-      userId: 'u1',
-      name: 'Emergency Fund',
-      colorHex: '#BA7517',
-      targetAmount: 5000,
-      currentAmount: 1000,
-      targetDate: DateTime(2027, 3, 1),
-      createdAt: DateTime(2026, 1, 1),
-    ),
-  ];
-
   @override
   void initState() {
     // socket.connect();
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<CashState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<TransactionState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<GoalState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<AnalysisState>().init();
+    });
   }
-
   @override
   void dispose() {
     // socket.disconnect();
@@ -91,12 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => CashState()..init()),
-        ChangeNotifierProvider(create: (_) => TransactionState()..init()),
-      ],
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: const Color(0xFFF3F4F6),
         body: Stack(
           children: [
@@ -296,12 +265,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   const SizedBox(height: 24),
-
+                  
                   // Goals preview — top 3 goals nearest their deadline
-                  Padding(
+                        Consumer<GoalState>(
+                          builder: (context, provider, child) {
+                            return provider.isLoading
+                                ? const CircularProgressIndicator()
+                                : Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: GoalsPreview(goals: _goals),
-                  ),
+                    child: GoalsPreview(goals: provider.listOfGoals),
+                  );
+                          },
+                        ),
 
                   const SizedBox(height: 24),
 
@@ -340,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               barrierDismissible: true,
                               barrierLabel: 'Add Transaction',
                               barrierColor: Colors.black.withValues(alpha: 0.3),
-                              pageBuilder: (_, __, ___) => AddTransactionModal(
+                              pageBuilder: (_, __, ___) => TransactionModal(
                                 onTransactionAdded: (transaction) async {
                                   await context
                                       .read<TransactionState>()
@@ -398,7 +373,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
     );
   }
 

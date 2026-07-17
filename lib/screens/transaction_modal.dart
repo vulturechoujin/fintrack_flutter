@@ -6,22 +6,43 @@ import 'package:flutter/services.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 
 
-class AddTransactionModal extends StatefulWidget {
-  final Function(Transaction) onTransactionAdded;
+class TransactionModal extends StatefulWidget {
+  final Function(Transaction)? onTransactionAdded;
+  final Function(Transaction)? onTransactionUpdate;
 
-  const AddTransactionModal({super.key, required this.onTransactionAdded});
+  final Transaction? currentTransaction;
+  const TransactionModal({super.key,  this.onTransactionAdded,this.currentTransaction,this.onTransactionUpdate});
 
   @override
-  State<AddTransactionModal> createState() => _AddTransactionModalState();
+  State<TransactionModal> createState() => _TransactionModalState();
 }
 
-class _AddTransactionModalState extends State<AddTransactionModal> {
+class _TransactionModalState extends State<TransactionModal> {
   bool _isExpense = true;
   final _merchantController = TextEditingController();
   final _amountController = TextEditingController();
   Map<String, String>? _selectedCategory;
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
+    @override
+  void initState(){
+    super.initState();
+    if(widget.currentTransaction!=null){
+      _merchantController.value = TextEditingValue(
+      text:widget.currentTransaction!.merchantDescription,
+    );
+      _isExpense = widget.currentTransaction!.transferAmount<0?true:false;
+      _amountController.value = TextEditingValue(
+      text:(widget.currentTransaction!.transferAmount).abs().toStringAsFixed(2),);
+      _selectedDate = DateTime.parse(widget.currentTransaction!.transferDate);
+      String currentCategory = widget.currentTransaction!.category;
+      for (Map<String,String> category in categories){
+        if(currentCategory == category['name']){
+          _selectedCategory = category;
+        }
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -29,7 +50,6 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
     _amountController.dispose();
     super.dispose();
   }
-
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -87,7 +107,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
       _selectedTime.minute,
     );
     final transaction =Transaction(transferAmount:_isExpense == true? -amount:amount, currency: 'SGD', transferDate: dateTime.toIso8601String(), merchantDescription: merchant, category: _selectedCategory!['name']!);
-    widget.onTransactionAdded(transaction);
+    if(widget.onTransactionAdded!=null) widget.onTransactionAdded!(transaction);
+    if(widget.onTransactionUpdate!=null) widget.onTransactionUpdate!(transaction);
     Navigator.pop(context);
   }
 
@@ -139,8 +160,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                   ),
                 ),
 
-                const Text(
-                  'Add transaction',
+                Text(
+                  widget.currentTransaction == null?'Add transaction':'Edit Transaction',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -193,13 +214,13 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                 _buildFieldLabel('Category'),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<Map<String, String>>(
-                  value: _selectedCategory,
+                  initialValue: _selectedCategory,
                   hint: const Text(
                     'Select a category',
                     style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                   ),
                   decoration: _inputDecoration(null).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
-                  items: categories.map((cat) {
+                  items: categories.map((cat) { 
                     return DropdownMenuItem(
                       value: cat,
                       child: Text(
@@ -208,7 +229,11 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                       ),
                     );
                   }).toList(),
-                  onChanged: (val) => setState(() => _selectedCategory = val),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedCategory = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
 

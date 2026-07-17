@@ -49,7 +49,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
   void initState() {
     super.initState();
     final goal = widget.goal;
-    _nameController = TextEditingController(text: goal?.name ?? '');
+    _nameController = TextEditingController(text: goal?.goalName ?? '');
     _targetAmountController = TextEditingController(
       text: goal != null ? goal.targetAmount.toStringAsFixed(0) : '',
     );
@@ -119,14 +119,14 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
     }
 
     final goal = Goal(
-      id: widget.goal?.id ?? '', // screen assigns a real id for new goals
-      userId: widget.goal?.userId ?? '', // screen assigns the current user id
-      name: name,
+      goalId: widget.goal?.goalId ?? '', // screen assigns a real id for new goals
+      appAccountId: widget.goal?.appAccountId ?? '', // screen assigns the current user id
+      goalName: name,
       colorHex: _selectedColor,
       targetAmount: target,
       currentAmount: _isEditing ? widget.goal!.currentAmount : starting,
       targetDate: _targetDate!,
-      createdAt: widget.goal?.createdAt ?? DateTime.now(),
+      goalCreatedAt: widget.goal?.goalCreatedAt ?? DateTime.now(),
     );
 
     // Persisting this goal (create or update) is handled by the caller via onSave.
@@ -139,7 +139,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Delete "${widget.goal!.name}"?'),
+        title: Text('Delete "${widget.goal!.goalName}"?'),
         content: Text(
           'You\'ve saved \$${widget.goal!.currentAmount.toStringAsFixed(0)} toward this goal. '
           'Deleting it removes the goal and its progress history. This can\'t be undone.\n\n'
@@ -153,7 +153,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
           TextButton(
             onPressed: () {
               // Actual deletion (backend + local state) is handled by the caller via onDelete.
-              widget.onDelete?.call(widget.goal!.id);
+              widget.onDelete?.call(widget.goal!.goalId);
               Navigator.of(context).pop();
             },
             child: const Text('Delete goal', style: TextStyle(color: Colors.red)),

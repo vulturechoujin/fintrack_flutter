@@ -1,17 +1,20 @@
 import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/screens/transaction_modal.dart';
+import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'transaction_row_data.dart';
- 
+
 class TransactionGroupCard extends StatelessWidget {
   final String dateLabel; // e.g. "Today", "Yesterday", "Mon, 12 May"
   final List<Transaction> transactions;
- 
+
   const TransactionGroupCard({
     super.key,
     required this.dateLabel,
     required this.transactions,
   });
- 
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -29,7 +32,7 @@ class TransactionGroupCard extends StatelessWidget {
             ),
           ),
         ),
- 
+
         // White card containing all rows for this date
         Container(
           width: double.infinity,
@@ -52,10 +55,33 @@ class TransactionGroupCard extends StatelessWidget {
                   TransactionRowItem(
                     transaction: transactions[i],
                     showDivider: i < transactions.length - 1,
-                    onDelete: () {
+                    onDelete: () async {
                       // TODO: bubble up to TransactionsScreen to remove from _allTransactions
                       // For now just prints
-                      debugPrint('Deleted: ${transactions[i].merchantDescription}');
+                      transactions.removeAt(i);
+                      await context.read<TransactionState>().deleteTransaction(
+                        transactions[i].transactionId!,
+                      );
+                      await context.read<TransactionState>().refresh();
+                      debugPrint(
+                        'Deleted: ${transactions[i].merchantDescription}',
+                      );
+                    },
+                    onLongPress: () {
+                      showGeneralDialog(
+                        context: context,
+                        barrierDismissible: true,
+                        barrierLabel: 'Edit Transaction',
+                        barrierColor: Colors.black.withValues(alpha: 0.3),
+                        pageBuilder: (_, __, ___) => TransactionModal(
+                          currentTransaction: transactions[i],
+                          onTransactionUpdate: (transaction) async {
+                            await context
+                                .read<TransactionState>()
+                                .updateTransaction(transaction);
+                          },
+                        ),
+                      );
                     },
                   ),
               ],
