@@ -84,14 +84,6 @@ def storeTransactionToDatabase(newTransaction:schema.Transaction):
     ).execute()
     return response.data
 
-# Edit a transaction amount
-def updateTransactionInDatabase(transaction:schema.Transaction):
-    response = (supabase.table("Transaction")
-                .update({"transferAmount": newAmount})
-                .eq("transactionId", transactionId)
-                .execute())
-    print("Updated transaction:", response.data)
-    return response
 
 # Delete a transaction
 def deleteTransaction(transactionId):
