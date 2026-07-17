@@ -7,9 +7,11 @@ import 'package:fintrack_flutter/theme/app_theme.dart';
 
 
 class TransactionModal extends StatefulWidget {
-  final Function(Transaction) onTransactionAdded;
+  final Function(Transaction)? onTransactionAdded;
+  final Function(Transaction)? onTransactionUpdate;
+
   final Transaction? currentTransaction;
-  const TransactionModal({super.key, required this.onTransactionAdded,this.currentTransaction});
+  const TransactionModal({super.key,  this.onTransactionAdded,this.currentTransaction,this.onTransactionUpdate});
 
   @override
   State<TransactionModal> createState() => _TransactionModalState();
@@ -30,10 +32,16 @@ class _TransactionModalState extends State<TransactionModal> {
       text:widget.currentTransaction!.merchantDescription,
     );
       _isExpense = widget.currentTransaction!.transferAmount<0?true:false;
-      _merchantController.value = TextEditingValue(
-      text:widget.currentTransaction!.transferAmount.toStringAsFixed(2),);
+      _amountController.value = TextEditingValue(
+      text:(widget.currentTransaction!.transferAmount).abs().toStringAsFixed(2),);
       _selectedDate = DateTime.parse(widget.currentTransaction!.transferDate);
-    }    
+      String currentCategory = widget.currentTransaction!.category;
+      for (Map<String,String> category in categories){
+        if(currentCategory == category['name']){
+          _selectedCategory = category;
+        }
+      }
+    }
   }
 
   @override
@@ -99,7 +107,8 @@ class _TransactionModalState extends State<TransactionModal> {
       _selectedTime.minute,
     );
     final transaction =Transaction(transferAmount:_isExpense == true? -amount:amount, currency: 'SGD', transferDate: dateTime.toIso8601String(), merchantDescription: merchant, category: _selectedCategory!['name']!);
-    widget.onTransactionAdded(transaction);
+    if(widget.onTransactionAdded!=null) widget.onTransactionAdded!(transaction);
+    if(widget.onTransactionUpdate!=null) widget.onTransactionUpdate!(transaction);
     Navigator.pop(context);
   }
 
@@ -205,13 +214,13 @@ class _TransactionModalState extends State<TransactionModal> {
                 _buildFieldLabel('Category'),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<Map<String, String>>(
-                  value: _selectedCategory,
+                  initialValue: _selectedCategory,
                   hint: const Text(
                     'Select a category',
                     style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                   ),
                   decoration: _inputDecoration(null).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
-                  items: categories.map((cat) {
+                  items: categories.map((cat) { 
                     return DropdownMenuItem(
                       value: cat,
                       child: Text(
@@ -220,9 +229,11 @@ class _TransactionModalState extends State<TransactionModal> {
                       ),
                     );
                   }).toList(),
-                  onChanged: (val) => (){
-                    print(val);
-                    setState(() => _selectedCategory = val);},
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedCategory = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
 

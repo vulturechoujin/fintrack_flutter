@@ -42,14 +42,14 @@ def init_frontend(app):
         newTransaction.appAccountId = app_account_id
         newTransaction.bankAccountId = bankAccountId
         database.storeTransactionToDatabase(newTransaction)
-    @app.delete('/transaction')
-    def deleteTransaction(transactionId,x_user_id:str = Header):
+    @app.delete('/transaction/{transaction_id}')
+    def deleteTransaction(transaction_id:str,x_user_id:str = Header(None)):
         try:
-            database.deleteTransaction(transactionId)
+            database.deleteTransaction(transaction_id)
         except Exception:
             print(Exception)
     @app.put("/transaction")
-    async def update_item(request: Request,x_user_id:str = Header):
+    async def update_item(request: Request,x_user_id:str = Header(None)):
         transactionInJson = request.json()
         transaction = schema.Transaction.from_json(transactionInJson)
         try:
@@ -64,7 +64,6 @@ def init_frontend(app):
             category_summary: list[schema.CategorySummary] = []
             for item in transaction_category or []:
                 category_summary.append(schema.CategorySummary.from_json(item))
-            print(category_summary)
             return category_summary
         else:
             previous_month = month - 1

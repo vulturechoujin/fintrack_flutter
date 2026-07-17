@@ -29,10 +29,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   // final socket = socketService;
   String displayName = 'student';
-
-  // TODO: Replace with GET /goals (same source GoalsScreen uses) — ideally
-  // both screens should read from one shared place once that exists, rather
-  // than each fetching/duplicating this list independently.
   @override
   void initState() {
     // socket.connect();

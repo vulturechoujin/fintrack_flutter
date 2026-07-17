@@ -149,6 +149,8 @@ def getExpenseSummary(appAccountId):
         .eq("appAccountId", appAccountId)
         .execute())
     return response.data
+
+
 def getExpenseSummaryInRange(start_date,end_date,appAccountId):
     response = (supabase.rpc("expense_summary_in_range",
                              {"appaccountid": appAccountId,
@@ -157,6 +159,24 @@ def getExpenseSummaryInRange(start_date,end_date,appAccountId):
                               })
                             .execute())
     return response.data
+
+
+def getTotalTransferAmount(app_account_id):
+    data = getExpenseSummary(app_account_id)
+    if not data:
+        return 0.0
+    total_outflow = data[0].get("totalOutflow") if isinstance(data[0], dict) else None
+    return float(total_outflow or 0.0)
+
+
+def getTotalTransferAmountInRange(app_account_id, start_date, end_date):
+    data = getExpenseSummaryInRange(start_date, end_date, app_account_id)
+    if not data:
+        return 0.0
+    total_outflow = data.get("totalOutflow") if isinstance(data, dict) else None
+    return float(total_outflow or 0.0)
+
+
 def getBankAccountIdFromDatabase(appAccountId):
     response = (supabase.table("BankAccount")
                 .select("bankAccountId")

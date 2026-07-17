@@ -75,13 +75,11 @@ class TransactionRowItem extends StatelessWidget {
       },
 
       onDismissed: (_) async {
-        onDelete?.call();
         await context.read<TransactionState>().deleteTransaction(
           transaction.transactionId!,
         );
-        await context.read<TransactionState>().refresh();
-        // TODO: DELETE /transactions/${transaction.id}
-        // On success: refresh TransactionsScreen list + HomepageProvider
+        if(context.mounted) await context.read<TransactionState>().refresh();
+        onDelete?.call();
       },
 
       child: GestureDetector(
