@@ -8,7 +8,7 @@ import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/recent_transactions-proto.dart';
 import 'package:fintrack_flutter/utils/top_category-proto.dart';
-import 'package:fintrack_flutter/widgets/bottom_nav_bar.dart'; 
+import 'package:fintrack_flutter/widgets/bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -91,10 +91,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     barrierDismissible: true,
                     barrierLabel: 'Add Transaction',
                     barrierColor: Colors.black.withValues(alpha: 0.3),
-                    pageBuilder: (_, __, ___) => TransactionModal(
+                    pageBuilder: (_, _, _) => TransactionModal(
                       onTransactionAdded: (transaction) async {
-                        await context.read<TransactionState>().addTransaction(transaction);
-                        debugPrint('New transaction: ${transaction.merchantDescription}');
+                        await context.read<TransactionState>().addTransaction(
+                          transaction,
+                        );
+                        debugPrint(
+                          'New transaction: ${transaction.merchantDescription}',
+                        );
                       },
                     ),
                   );
@@ -122,8 +126,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       await context.read<CashState>().refresh();
                       await context.read<TransactionState>().refresh();
                     }
-                    // TODO: send file.path to FastAPI POST /parse-pdf endpoint
-                    // On success: refresh HomepageProvider + TransactionsScreen
                   }
                 },
               ),
@@ -147,7 +149,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 24), // was 100, no more pinned action bar to clear
+        padding: const EdgeInsets.only(
+          bottom: 24,
+        ), // was 100, no more pinned action bar to clear
         child: Column(
           children: [
             // blue header card
@@ -257,7 +261,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Expense',
-                                    amount: provider.outgoingTotal.toStringAsFixed(2),
+                                    amount: provider.outgoingTotal
+                                        .toStringAsFixed(2),
                                     isIncome: false,
                                   ),
                                 ),
@@ -265,7 +270,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Income',
-                                    amount: provider.incomeTotal.toStringAsFixed(2),
+                                    amount: provider.incomeTotal
+                                        .toStringAsFixed(2),
                                     isIncome: true,
                                   ),
                                 ),
@@ -308,12 +314,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const OverviewScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const OverviewScreen(),
+                        ),
                       );
                     },
-                    child: AbsorbPointer(
-                      child: const WeeklySpendingChart(),
-                    ),
+                    child: AbsorbPointer(child: const WeeklySpendingChart()),
                   ),
                 ],
               ),
@@ -332,99 +338,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             const SizedBox(height: 24),
-
-                  RecentTransactions(),
-                ],
-              ),
-            ),
-
-            // Action buttons — direct Stack child
-            //Add transaction button and parse PDF button
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                top: false, // only apply bottom safe area
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    border: Border(
-                      top: BorderSide(color: AppColors.inputBorder, width: 0.5),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _buildActionButton(
-                          icon: Icons.add_circle_outline,
-                          label: 'Add Transaction',
-                          sublabel: 'Create, edit or delete',
-                          iconBgColor: AppColors.primaryDark,
-                          iconColor: Colors.white,
-                          onTap: () {
-                            showGeneralDialog(
-                              context: context,
-                              barrierDismissible: true,
-                              barrierLabel: 'Add Transaction',
-                              barrierColor: Colors.black.withValues(alpha: 0.3),
-                              pageBuilder: (_, __, ___) => TransactionModal(
-                                onTransactionAdded: (transaction) async {
-                                  await context
-                                      .read<TransactionState>()
-                                      .addTransaction(transaction);
-                                  if (context.mounted) {
-                                    await context.read<CashState>().refresh();
-                                  }
-                                  // On success: refresh HomepageProvider (balance, income, outgoing)
-                                  // and TransactionsScreen list for the current month
-                                  debugPrint(
-                                    'New transaction: ${transaction.merchantDescription}',
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildActionButton(
-                          icon: Icons.picture_as_pdf_outlined,
-                          label: 'Parse PDF',
-                          sublabel: 'Import bank statement',
-                          iconBgColor: const Color(0xFFEDE9FE),
-                          iconColor: const Color(0xFF7C3AED),
-                          onTap: () async {
-                            final result = await FilePicker.platform.pickFiles(
-                              type: FileType.custom,
-                              allowedExtensions: ['pdf'],
-                            );
-
-                            if (result != null) {
-                              final file = result.files.single;
-                              debugPrint(
-                                'Picked: ${file.name} at ${file.path}',
-                              );
-                              BaseClient().sendPDF(file);
-                              if (context.mounted) {
-                                await context.read<CashState>().refresh();
-                                await context
-                                    .read<TransactionState>()
-                                    .refresh();
-                              }
-                            }
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            RecentTransactions(),
           ],
         ),
+      ),
     );
   }
 
@@ -512,10 +429,7 @@ Widget _buildActionButton({
               ),
               Text(
                 sublabel,
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppColors.textGrey,
-                ),
+                style: const TextStyle(fontSize: 10, color: AppColors.textGrey),
               ),
             ],
           ),
