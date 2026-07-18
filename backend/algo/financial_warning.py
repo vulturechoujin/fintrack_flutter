@@ -22,7 +22,7 @@ def over_spending_pattern(app_account_id: str | None = None) -> dict[str, Any] |
             end_of_this_month = today
             start_of_last_month = (start_of_this_month - timedelta(days=1)).replace(day=1)
             end_of_last_month = start_of_this_month - timedelta(days=1)
-            warning_message = f"You have overspent more than last month on {getattr(item, "category", None)} about {month_over_month_change}"
+            warning_message = f"You have overspent more than last month on {getattr(item, 'category', None)} about {month_over_month_change}"
             last_month_total = database.getTotalTransferAmountInRange(
                 app_account_id,
                 start_of_last_month.isoformat(),
