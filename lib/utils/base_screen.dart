@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
+import 'package:fintrack_flutter/widgets/bottom_nav_bar.dart';
 
 class BaseScreenLayout extends StatelessWidget {
   final String title;
   final Widget? headerSummaryCard; // For that custom glass balance overlay
   final List<Widget> bodyChildren;
   final VoidCallback? onBackPress;
+  final int? currentTabIndex; // NEW: null = no bottom nav bar shown
 
   const BaseScreenLayout({
     super.key,
@@ -13,6 +15,7 @@ class BaseScreenLayout extends StatelessWidget {
     this.headerSummaryCard,
     required this.bodyChildren,
     this.onBackPress,
+    this.currentTabIndex, // NEW
   });
 
   @override
@@ -21,6 +24,9 @@ class BaseScreenLayout extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background, // Maps to your AppColors.background
+      bottomNavigationBar: currentTabIndex != null // NEW
+          ? BottomNavBar(currentIndex: currentTabIndex!)
+          : null,
       body: Column(
         children: [
           // Standardized Blue Header
@@ -79,7 +85,7 @@ class BaseScreenLayout extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // Scrollable Body Content
           Expanded(
             child: SingleChildScrollView(

@@ -17,6 +17,7 @@ class GoalsScreen extends StatelessWidget {
           return BaseScreenLayout(
             title: 'Goals',
             onBackPress: () => Navigator.maybePop(context),
+            currentTabIndex: 4, // NEW: Show bottom nav bar with "Goals" selected
             headerSummaryCard: GoalSummaryCard(goals: goals, balance: cashState.balance),
             bodyChildren: [
               GestureDetector(

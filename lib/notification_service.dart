@@ -18,7 +18,7 @@ class NotificationService {
   }
 
   static Future<void> showSimpleNotification() async {
-    var androidPlatformChannelSpecifics = AndroidNotificationDetails(
+    var androidPlatformChannelSpecifics = const AndroidNotificationDetails(
       'transaction_alert',
       'Transaction Alert',
       channelDescription: 'Notifications about new bank transactions',
