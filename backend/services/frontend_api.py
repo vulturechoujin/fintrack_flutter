@@ -9,11 +9,12 @@ from io import BytesIO
 from utils.pdf_parser import parse_transaction
 from algo.upload_to_database import upload_transaction_and_bank_to_dabase
 from datetime import datetime, date
-import shutil
+import json
+import utils.gemini_query as gemini_query
+import algo.financial_warning as fin_alert
 UPLOAD_DIR = 'C:/Users/duong/Project/FinancialTracking-flutter/fintrack_flutter/backend/utils'
 os.makedirs(UPLOAD_DIR, exist_ok=True)
-#Websocket and RestfulAPI
-# connections = {} #connections = {app_account_id:Websocket}
+connections = {} #connections = {app_account_id:Websocket}
 #initializing frontend
 def init_frontend(app):
     @app.get('/transaction')
@@ -42,6 +43,10 @@ def init_frontend(app):
         newTransaction.appAccountId = app_account_id
         newTransaction.bankAccountId = bankAccountId
         database.storeTransactionToDatabase(newTransaction)
+        list_of_notifications = fin_alert.spending_alert(x_user_id)
+        if(len(list_of_notifications)!= 0):
+            print(list_of_notifications)
+            # await connections[app_account_id].send_json({"type":"notification","data":list_of_notifications})
     @app.delete('/transaction/{transaction_id}')
     def deleteTransaction(transaction_id:str,x_user_id:str = Header(None)):
         try:
@@ -143,3 +148,47 @@ def init_frontend(app):
         data = parse_transaction(pdf)
         upload_transaction_and_bank_to_dabase(data,app_account_id,file.filename)
         return {"filename": file.filename}
+
+    @app.get("/goals")
+    def get_goal(x_user_id:str = Header(None)):
+        app_account_id = x_user_id
+        listOfGoal = database.getGoalFromDatabase(app_account_id)
+        return listOfGoal
+    @app.patch("v1/goals/{goal_id}")
+    async def add_value_to_current_amount(request:Request,goal_id:str, x_user_id:str=Header(None)):
+        app_account_id = x_user_id
+        requestInJson = await request.json()
+        amount_added = requestInJson['amount']
+        try:
+            database.addCurrentAmountToGoal(goal_id,app_account_id,amount_added)
+        except Exception:
+            print(Exception)
+    @app.get("/notifications")
+    def get_notification(x_user_id:str = Header(None)):
+        listOfNotification = database.getNotificationFromDatabase(False,x_user_id)
+        return listOfNotification
+    @app.post("/notifications")
+    async def store_notification(request:Request,x_user_id:str = Header(None)):
+        notificationInJson = await request.json()
+        notification  = schema.Notification.from_json(notificationInJson)
+        database.storeNotificationToDatabase(x_user_id,notification)
+    @app.get("/insight")
+    def getAiInsight(start_date:str,end_date:str,x_user_id:str = Header(None)):
+        listOfNotification = database.getNotificationFromDatabase(True,x_user_id,start_date,end_date)
+        listOfNotificationInString = ' '.join(json.dump(notificationInJson) for notificationInJson in listOfNotification)
+        print(listOfNotificationInString)
+        # gemini_response = gemini_query.query_json_spending_analysis(listOfInsightInString)
+        # new_insight = schema.Insight("",x_user_id,)
+        return listOfNotificationInString
+    @app.websocket('/ws')
+    async def notification(websocket:WebSocket):
+        app_account_id = None
+        try:
+            while True:
+                data = await websocket.receive_json()
+                app_account_id = data["app_account_id"]
+                connections[app_account_id] = websocket
+        except WebSocketDisconnect:
+            if(app_account_id in connections):
+                del connections[app_account_id]
+            print("Client disconnected")

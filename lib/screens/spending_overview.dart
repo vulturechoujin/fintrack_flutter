@@ -226,7 +226,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
               ],
             ),
           ),
-
+          // ── Charts ─────────────────────────────────────────────────────
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -237,10 +237,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   BarChartCard(),
                   const SizedBox(height: 16),
                   // ── Line chart card ──────────────────────────────────────
-                  // ── [BACKEND] Expected endpoint:
-                  // GET /transactions/income-vs-spending
-                  // Response shape:
-                  // { "income": [...], "spending": [...] } — 12 values, Jan–Dec
                   LineChartCard(),
                 ],
               ),

@@ -110,7 +110,7 @@ class CategorySummary(BaseModel):
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
 
-
+#Notification schema
 class Notification(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -128,7 +128,7 @@ class Notification(BaseModel):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
-
+#goal schema
 
 class Goal(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -149,3 +149,18 @@ class Goal(BaseModel):
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
 
+class Insight(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    insightId: UUID | None = None
+    appAccountId: UUID | None = None
+    category: str | None = None
+    insightContent: str|None = None
+    insightCreatedAt: datetime | None = None
+
+    @classmethod
+    def from_json(cls, data: dict) -> "Goal":
+        return cls.model_validate(data)
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")

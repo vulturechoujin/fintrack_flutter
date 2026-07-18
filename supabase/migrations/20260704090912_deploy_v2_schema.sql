@@ -5,7 +5,7 @@
         "notificationType" UUID NOT NULL,
         "notificationTitle" VARCHAR(120) NOT NULL,
         "notificationMessage" TEXT NOT NULL,
-        "notificationIsRead" BOOLEAN,
+        "notificationIsRead" BOOLEAN DEFAULT TRUE,
         "notificationCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         CONSTRAINT fk_notification_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
     );
@@ -23,9 +23,21 @@ CREATE TABLE IF NOT EXISTS "Goal" (
     CONSTRAINT fk_goal_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
 );
 
+CREATE TABLE Insight (
+    "insightId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "appAccountId" UUID NOT NULL REFERENCES AppAccount(appAccountId) ON DELETE CASCADE,
+    "insightContent" TEXT NOT NULL,
+    "insightCreatedAt" TIMESTAMPT DEFAULT CURRENT_TIMESTAMP,
+);
+CREATE INDEX idx_insight_app_account_id
+ON "Insight" ("appAccountId");
+CREATE INDEX idx_insight_created_at
+ON "Insight" ("insightCreatedAt" DESC);
+
 -- Create indexes for better query performance
 CREATE INDEX idx_notification_appAccountId ON "Notification"("appAccountId");
-CREATE INDEX idx_notification_isRead ON "Notification"("notificationIsRead");
+CREATE INDEX idx_notification_created_at
+ON "Notification"("notificationCreatedAt" DESC);
 CREATE INDEX idx_goal_appAccountId ON "Goal"("appAccountId");
 -- Create a function to update balance when upserting bank account records
 CREATE OR REPLACE FUNCTION upsert_bank_account(

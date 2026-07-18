@@ -7,7 +7,8 @@ import 'package:fintrack_flutter/utils/base_screen.dart';
 import 'package:fintrack_flutter/utils/categories/category_row_cards.dart';
 import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 import 'package:provider/provider.dart';
-
+//Categories screen displays the list of categories with their respective transaction counts, total spent, and month-over-month changes. 
+//It also allows users to navigate between months to view category data for different time periods.
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
 
@@ -17,13 +18,13 @@ class CategoriesScreen extends StatefulWidget {
 
 class _CategoriesScreenState extends State<CategoriesScreen> {
   DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
-  
+  //get previous month
   void _previousMonth() {
     setState(() {
       _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month - 1);
     });
   }
-
+  //get next month, but only if it's not the current month
   void _nextMonth() {
     if (!_isCurrentMonth) {
       setState(() {
@@ -31,12 +32,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       });
     }
   }
-
+  //check if the selected month is the current month
   bool get _isCurrentMonth {
     final now = DateTime.now();
     return _selectedMonth.year == now.year && _selectedMonth.month == now.month;
   }
-
+  //get the label for the selected month in the format "Month Year"
   String get _monthLabel {
     const months = [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -89,8 +90,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 color: Colors.black87,
               ),
             ),
+            // Next month button is disabled if it's the current month
             GestureDetector(
-              onTap: _nextMonth,
+              onTap: _isCurrentMonth ? null : _nextMonth,
               child: Container(
                 width: 32,
                 height: 32,
@@ -114,8 +116,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             ),
           ],
         ),
-
         const SizedBox(height: 16),
+        //Category rows — emoji derived from categoryEmojis map
         Consumer2<TransactionState,AnalysisState>(builder:(context,transactionProvider,analysisProvider,child){
           return transactionProvider.isLoading?CircularProgressIndicator():
                   ListView.separated(
@@ -142,6 +144,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       );
     }
   }
+  // Helper function to build a list of CategoryRowCard widgets from the categories data
   List<Widget> _buildCategoryWidgets(dynamic _categories) {
     return [
       for (int i = 0; i < _categories.length; i++) ...[
