@@ -2,13 +2,13 @@ import 'dart:async';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
-import 'package:fintrack_flutter/screens/transaction_add.dart';
+import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/recent_transactions-proto.dart';
 import 'package:fintrack_flutter/utils/top_category-proto.dart';
-import 'package:fintrack_flutter/widgets/bottom_nav_bar.dart'; // NEW
+import 'package:fintrack_flutter/widgets/bottom_nav_bar.dart'; 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     barrierDismissible: true,
                     barrierLabel: 'Add Transaction',
                     barrierColor: Colors.black.withValues(alpha: 0.3),
-                    pageBuilder: (_, __, ___) => AddTransactionModal(
+                    pageBuilder: (_, __, ___) => TransactionModal(
                       onTransactionAdded: (transaction) async {
                         await context.read<TransactionState>().addTransaction(transaction);
                         debugPrint('New transaction: ${transaction.merchantDescription}');
