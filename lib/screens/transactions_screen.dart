@@ -108,6 +108,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       return BaseScreenLayout(
       title: 'Transactions',
       onBackPress: () => Navigator.maybePop(context),
+      currentTabIndex: 1, // NEW: Show bottom nav bar with "Transactions" selected
       headerSummaryCard: TransactionSummaryCard(
         income: getTotalIncome(provider.transactionDisplay),
         expenses: getTotalExpenses(provider.transactionDisplay),

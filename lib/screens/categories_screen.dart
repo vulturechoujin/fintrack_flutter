@@ -50,6 +50,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return BaseScreenLayout(
       title: 'Categories',
       onBackPress: () => Navigator.maybePop(context),
+      currentTabIndex: 2, // NEW: Show bottom nav bar with "Categories" selected
       headerSummaryCard: Consumer2<TransactionState,CashState>(builder: (context,transactionProvider,cashProvider,child){
         return CategoryHeaderCard(
         categories: transactionProvider.transactionGroup,
