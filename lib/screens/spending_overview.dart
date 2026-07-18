@@ -1,6 +1,7 @@
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/utils/categories/bar_chart_card.dart';
 import 'package:fintrack_flutter/utils/categories/line_chart_card.dart';
+import 'package:fintrack_flutter/widgets/bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
@@ -18,6 +19,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: const BottomNavBar(currentIndex: 3), // NEW
       body: Column(
         children: [
           // ── Blue header ──────────────────────────────────────────────────
