@@ -264,8 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: TopCategory(),
                   ),
 
-                  const SizedBox(height: 24),
-                  
+                  const SizedBox(height: 24), 
                   // Goals preview — top 3 goals nearest their deadline
                         Consumer<GoalState>(
                           builder: (context, provider, child) {
@@ -286,6 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             // Action buttons — direct Stack child
+            //Add transaction button and parse PDF button
             Positioned(
               bottom: 0,
               left: 0,
@@ -360,8 +360,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     .read<TransactionState>()
                                     .refresh();
                               }
-                              // TODO: send file.path to FastAPI POST /parse-pdf endpoint
-                              // On success: refresh HomepageProvider + TransactionsScreen
                             }
                           },
                         ),

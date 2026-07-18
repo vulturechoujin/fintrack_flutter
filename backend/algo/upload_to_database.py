@@ -4,6 +4,7 @@ from utils.categorize_dataset import categorize
 from database.database import supabase
 from datetime import date
 import uuid
+#upload transaction and bank account information to the database. It takes a dictionary containing transaction data, merchant descriptions, account number, statement dates, opening and closing balances, along with the app account ID and file name. The function categorizes the merchant descriptions, generates a unique bank account ID, and inserts or updates the relevant records in the 'BankAccount', 'Statement', and 'Transaction' tables in the Supabase database.
 def upload_transaction_and_bank_to_dabase(data:dict[str,list],app_account_id,file_name:str):
     transaction_list:list[schema.Transaction] = data['transaction_list']
     merchant_description_list:list = data['merchant_description_list']

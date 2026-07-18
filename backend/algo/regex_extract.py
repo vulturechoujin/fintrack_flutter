@@ -4,6 +4,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.model_selection import train_test_split
 from datetime import date
 from algo.constant_month_map import MONTH_MAP
+#list of common payment methods
 PAYMENT_METHOD = [
     "fast payment",
     "fund transfer",
@@ -14,7 +15,7 @@ PAYMENT_METHOD = [
     "qr code",
     "paynow"
 ]
-
+#list of unnecessary words to remove from transaction description
 UNNECESSARY_WORD_LIST = [
     "ref",
     "from",
@@ -35,6 +36,7 @@ UNNECESSARY_WORD_LIST = [
     "xx",
     "dbss",
 ]
+#list of common city and university names to remove from transaction description
 CITY_UNI_LIST = [
     "nus",
     "national university",
@@ -44,6 +46,7 @@ CITY_UNI_LIST = [
     "ocbc",
     "frank",
 ]
+#list of words to remove from transaction description
 REMOVE_WORDS = (
     PAYMENT_METHOD +
     UNNECESSARY_WORD_LIST +
@@ -77,6 +80,8 @@ def remove_one_character(df):
     df['merchant_description'] = df['merchant_description'].str.replace(r'\b[A-Za-z]\b','',regex=True)
 def remove_trailing_space(df):
     df['merchant_description'] = df['merchant_description'].str.strip()
+
+#cleaned the transaction description in the dataframe by applying a series of text preprocessing functions to remove punctuation, numbers, unnecessary words, and other unwanted characters, while also converting the text to lowercase and collapsing multiple spaces.
 def cleaned_dataframe(df):
     convert_to_lowercase(df)
     remove_punctuation(df)
@@ -103,7 +108,8 @@ def extract_date_range(date_string):
     if(statementStartDate==None):
         return None,None
     return statementStartDate,statementEndDate
-
+#extract date from PDF date string, given a specific year. It uses regular expressions 
+#to find patterns in the date string that match a day and month format, and then constructs a date object using the provided year. If no valid date is found, it returns None.
 def extract_date(date_string,date_year:int):
     result_date = None
     date_string = date_string.strip()
@@ -115,7 +121,7 @@ def extract_date(date_string,date_year:int):
         return None
     return result_date
 
-
+#extract account number from a string using regular expressions. It searches for sequences of digits in the input string and returns the last matched sequence as the account number. If no digits are found, it returns an empty string.
 def extract_account(account_string):
     account:str = ""
     for m in re.finditer(r"(\d+)",account_string):

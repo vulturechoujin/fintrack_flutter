@@ -134,7 +134,7 @@ def getIncomeOutgoingArray(appAccountId, start_date, end_date):
     print(income)
     print(outgoing)
     # return {"income_array": [float(income["transferAmount"]) for x in income], "outgoing_array": [abs(float(x["transferAmount"])) for x in outgoing]}
-
+#get outflow and inflow summary for a user account
 def getExpenseSummary(appAccountId):
     response = (supabase.table("expense_summary")
         .select("totalInflow,totalOutflow")
@@ -142,7 +142,7 @@ def getExpenseSummary(appAccountId):
         .execute())
     return response.data
 
-
+#get outflow and inflow summary for a user account in a date range
 def getExpenseSummaryInRange(start_date,end_date,appAccountId):
     response = (supabase.rpc("expense_summary_in_range",
                              {"appaccountid": appAccountId,
@@ -152,7 +152,7 @@ def getExpenseSummaryInRange(start_date,end_date,appAccountId):
                             .execute())
     return response.data
 
-
+# Get total transfer amount for a user account
 def getTotalTransferAmount(app_account_id):
     data = getExpenseSummary(app_account_id)
     if not data:
@@ -160,7 +160,7 @@ def getTotalTransferAmount(app_account_id):
     total_outflow = data[0].get("totalOutflow") if isinstance(data[0], dict) else None
     return float(total_outflow or 0.0)
 
-
+#get total transfer amount for a user account in a date range
 def getTotalTransferAmountInRange(app_account_id, start_date, end_date):
     data = getExpenseSummaryInRange(start_date, end_date, app_account_id)
     if not data:
@@ -168,7 +168,7 @@ def getTotalTransferAmountInRange(app_account_id, start_date, end_date):
     total_outflow = data.get("totalOutflow") if isinstance(data, dict) else None
     return float(total_outflow or 0.0)
 
-
+#get bank account id for a user account
 def getBankAccountIdFromDatabase(appAccountId):
     response = (supabase.table("BankAccount")
                 .select("bankAccountId")
@@ -176,3 +176,91 @@ def getBankAccountIdFromDatabase(appAccountId):
                 .eq("bankName", "MANUAL")
                 .execute())
     return response.data[0]["bankAccountId"]
+
+#get goal
+def getGoalFromDatabase(appAccountId):
+    response = (supabase.table("Goal")
+                .select("*")
+                .eq("appAccountId", appAccountId)
+                .execute())
+    return response.data
+#contribute to goal
+def addCurrentAmountToGoal(goalId,appAccountId,amountAdded:float):
+    try:
+        previousAmount = (supabase.table("Goal")
+                        .select("currentAmount")
+                        .eq("appAccountId",appAccountId)
+                        .execute()).data[0]
+        print(previousAmount)
+        (supabase.table("Goal")
+                    .update({"currentAmount":previousAmount+amountAdded})
+                    .eq("appAccountId", appAccountId)
+                    .execute())
+    except Exception:
+        print(Exception)
+# Get Notification from datbase
+def getNotificationFromDatabase(isForInsight:bool,appAccountId,start_date ="",end_date = ""):
+    if(isForInsight==False):
+        if(start_date == "" and end_date == ""):
+            response = (supabase.table("Notification")
+                        .select("*")
+                        .eq("appAccountId", appAccountId)
+                        .execute())
+        else:
+            response = (supabase.table("Notification")
+                        .select("*")
+                        .gte("notificationCreatedAt")
+                        .lte("notificationCreatedAt")
+                        .order('notificationCreatedAt',desc=False)
+                        .eq("appAccountId", appAccountId)
+                        .execute())
+    else:
+        if(start_date == "" and end_date==""):
+            response = (supabase.table("Notification")
+            .select("notificationType","notificationTitle","notificationMessage","notificationCreatedAt")
+            .eq("appAccountId", appAccountId)
+            .execute())
+        
+        else:
+            response = ((supabase.table("Notification")
+            .select("notificationType","notificationTitle","notificationMessage","notificationCreatedAt")
+            .gte("notificationCreatedAt")
+            .lte("notificationCreatedAt")
+            .order('notificationCreatedAt',desc=False)
+            .eq("appAccountId", appAccountId)
+            .execute()))
+    return response.data
+# Store Notification from database
+def storeNotificationToDatabase(appAccountId,notification:schema.Notification):
+    response = (supabase.table("Notification")
+                .upsert({
+                    "appAccountId":notification.appAccountId,
+                    "notificationType":notification.notificationType,
+                    "notificationTitle":notification.notificationTitle,
+                    "notificationMessage":notification.notificationMessage,
+                })
+                .eq("appAccountId", appAccountId)
+                .execute())
+    return response.data
+def storeInsightToDatabase(current_insight):
+    try:
+        (supabase.table("Insight")
+            .upsert({
+                "insightId":current_insight.insightId,
+                "appAccountId":current_insight.appAccountId,
+                "category":current_insight.category,
+                "insightContent":current_insight.insightContent
+            })
+            .execute())
+    except Exception:
+        print(Exception)
+
+def getInsightFromDatabase(app_account_id):
+    response =(supabase.table("Insight")
+               .select("category","insightContent","insightCreatedAt")
+               .eq("appAccountId",app_account_id)
+                .gte("insightCreatedAt")
+                .lte("insightCreadtAt")
+                .order('insightCreadtAt',desc=False)
+               .execute())
+    return response.data

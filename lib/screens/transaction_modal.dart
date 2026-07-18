@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 
-
 class TransactionModal extends StatefulWidget {
   final Function(Transaction)? onTransactionAdded;
   final Function(Transaction)? onTransactionUpdate;
@@ -50,6 +49,7 @@ class _TransactionModalState extends State<TransactionModal> {
     _amountController.dispose();
     super.dispose();
   }
+  //Pick date and time for the transaction using showDatePicker and showTimePicker dialogs
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -79,7 +79,7 @@ class _TransactionModalState extends State<TransactionModal> {
     );
     if (picked != null) setState(() => _selectedTime = picked);
   }
-
+  //submit the transaction data to the backend or call the onTransactionAdded or onTransactionUpdate callback
   void _submit() {
     final merchant = _merchantController.text.trim();
     final amountText = _amountController.text.trim();
@@ -159,7 +159,7 @@ class _TransactionModalState extends State<TransactionModal> {
                     ),
                   ),
                 ),
-
+                //Differentiate between adding a new transaction and editing an existing one based on the presence of currentTransaction
                 Text(
                   widget.currentTransaction == null?'Add transaction':'Edit Transaction',
                   style: TextStyle(
@@ -304,7 +304,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
-
+  //Toggle option for selecting between Expense and Income transaction types
   Widget _buildToggleOption(String label, bool isExpense) {
     final selected = _isExpense == isExpense;
     return Expanded(
@@ -330,7 +330,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
-
+  //build text label for form fields
   Widget _buildFieldLabel(String text) {
     return Text(
       text,
@@ -341,7 +341,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
-
+  //Decoration for input fields with consistent styling
   InputDecoration _inputDecoration(String? hint) {
     return InputDecoration(
       hintText: hint,
@@ -363,7 +363,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
-
+  //build a readonly field with an icon and value (for date and time selection)
   Widget _buildReadonlyField(IconData icon, String value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

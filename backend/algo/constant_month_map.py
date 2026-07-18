@@ -1,3 +1,4 @@
+# Month map for converting month names to numbers
 MONTH_MAP = {
     "JAN": 1, "jan":1,
     "FEB": 2,
