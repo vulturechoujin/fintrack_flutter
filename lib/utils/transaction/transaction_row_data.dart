@@ -1,5 +1,4 @@
 import 'package:fintrack_flutter/base_class.dart';
-import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 import 'package:flutter/material.dart';

@@ -87,7 +87,7 @@ class Statement {
 }
 
 @JsonSerializable(createJsonSchema: true)
-class Notice{
+class AppNotification{
   final String? notificationId;
   final String? appAccountId;
   final String notificationType;
@@ -95,7 +95,7 @@ class Notice{
   final String notificationMessage;
   final bool? notificationIsRead;
   final DateTime notificationCreatedAt;
-  Notice({this.notificationId,
+  AppNotification({this.notificationId,
   this.appAccountId,
   required this.notificationType,
   required this.notificationMessage,
@@ -103,9 +103,9 @@ class Notice{
   this.notificationIsRead,
   required this.notificationCreatedAt,
 });
-  factory Notice.fromJson(Map<String, dynamic> json) => _$NoticeFromJson(json);
-  Map<String, dynamic> toJson() => _$NoticeToJson(this);
-  static const jsonSchema = _$NoticeJsonSchema;
+  factory AppNotification.fromJson(Map<String, dynamic> json) => _$AppNotificationFromJson(json);
+  Map<String, dynamic> toJson() => _$AppNotificationToJson(this);
+  static const jsonSchema = _$AppNotificationJsonSchema;
 }
 
 

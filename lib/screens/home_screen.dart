@@ -4,7 +4,9 @@ import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:fintrack_flutter/state_object/analysis_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
+import 'package:fintrack_flutter/state_object/goal_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/recent_transactions-proto.dart';
 import 'package:fintrack_flutter/utils/top_category-proto.dart';
@@ -32,6 +34,18 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     // socket.connect();
     super.initState();
+      WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<CashState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<TransactionState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<GoalState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<AnalysisState>().init();
+    });
   }
 
   @override
@@ -124,6 +138,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     BaseClient().sendPDF(file);
                     if (context.mounted) {
                       await context.read<CashState>().refresh();
+                    }
+                    if(context.mounted){
                       await context.read<TransactionState>().refresh();
                     }
                   }

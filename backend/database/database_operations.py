@@ -198,6 +198,28 @@ def addCurrentAmountToGoal(goalId,appAccountId,amountAdded:float):
                     .execute())
     except Exception:
         print(Exception)
+#add a new goal
+def addNewGoal(appAccountId,newGoal:schema.Goal):
+    try:
+        supabase.table("Goal").upsert({
+          "goalId":newGoal.goalId,
+          "appAccountId":appAccountId,
+          "goalName":newGoal.goalName,
+          "targetAmount":newGoal.targetAmount,
+          "currentAmount":newGoal.currentAmount,
+        }).execute()
+    except Exception:
+        print(Exception)
+# Delete current goal
+def deleteGoalFromDatabase(goal_id):
+    try:
+        (supabase.table("Goal")
+         .delete()
+         .eq("goalId",goal_id)
+         .execute())
+    except Exception:
+        print(Exception)
+
 # Get Notification from datbase
 def getNotificationFromDatabase(isForInsight:bool,appAccountId,start_date ="",end_date = ""):
     if(isForInsight==False):
@@ -242,6 +264,19 @@ def storeNotificationToDatabase(appAccountId,notification:schema.Notification):
                 .eq("appAccountId", appAccountId)
                 .execute())
     return response.data
+
+
+def markAllNotifications(appAccountId):
+    try:
+        response = (supabase.table("Notification")
+                    .update({"notificationIsRead": True})
+                    .eq("appAccountId", appAccountId)
+                    .execute())
+        return response.data
+    except Exception as exc:
+        print(exc)
+        return []
+
 def storeInsightToDatabase(current_insight):
     try:
         (supabase.table("Insight")

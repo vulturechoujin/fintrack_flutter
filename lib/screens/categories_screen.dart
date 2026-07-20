@@ -54,7 +54,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       currentTabIndex: 2, // NEW: Show bottom nav bar with "Categories" selected
       headerSummaryCard: Consumer2<TransactionState,CashState>(builder: (context,transactionProvider,cashProvider,child){
         return CategoryHeaderCard(
-        categories: transactionProvider.transactionGroup,
+        categories: transactionProvider.transactionGroup[_selectedMonth]??[],
         totalBudget: cashProvider.balance,
       );
       }),
@@ -118,23 +118,36 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ),
         const SizedBox(height: 16),
         //Category rows — emoji derived from categoryEmojis map
-        Consumer2<TransactionState,AnalysisState>(builder:(context,transactionProvider,analysisProvider,child){
-          return transactionProvider.isLoading?CircularProgressIndicator():
+        Consumer<TransactionState>(builder:(context,provider,child){
+          if(provider.transactionGroup[_selectedMonth] == null){
+            provider.loadTransactionInGroup(_selectedMonth);
+          }
+          if(provider.groupTransactionCategoryWeekly[_selectedMonth] == null){
+            provider.loadTransactionMonthly(_selectedMonth);
+          }
+          return provider.transactionGroup[_selectedMonth] == null?CircularProgressIndicator():
+                  (provider.transactionGroup[_selectedMonth]!.isEmpty)?Text(
+                                    'No transactions yet - Parse your pdf or create one.',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey,
+                                    )
+                  ):
                   ListView.separated(
-                      itemCount: transactionProvider.transaction.length,
+                      itemCount: provider.transactionGroup[_selectedMonth]!.length,
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       physics: const NeverScrollableScrollPhysics(),
                       separatorBuilder: (BuildContext context, int index) => const SizedBox(height:12,),
                       itemBuilder: (context, index) {
-                        final currentCategory = transactionProvider.transactionGroup[index];
+                        final currentCategory = provider.transactionGroup[_selectedMonth]![index];
                         return       CategoryRowCard(
                               emoji: categoryEmojis[currentCategory.category] ?? '📦',
                               categoryName: currentCategory.category,
                               transactionCount: (currentCategory.numTransactions),
                               totalSpent: currentCategory.total,
-                              monthOverMonthChange: double.parse(currentCategory.monthOverMonthChange!),
-                              monthlyTrend: analysisProvider.groupTransactionCategoryWeekly[currentCategory.category]!,
+                              monthOverMonthChange: double.parse(currentCategory.monthOverMonthChange),
+                              monthlyTrend:provider.groupTransactionCategoryWeekly[_selectedMonth]![currentCategory.category]??[0.0,0.0,0.0,0.0],
                               );
                         },
                       );

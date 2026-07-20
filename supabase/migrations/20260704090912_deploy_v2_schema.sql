@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "Goal" (
     "targetAmount" DECIMAL(12,2) NOT NULL,
     "currentAmount" DECIMAL(12,2) DEFAULT 0,
     "targetDate" DATE NOT NULL,
-    "levelImportance" INTEGER,
+    "levelImportance" INTEGER DEFAULT 1,
     "goalCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_goal_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
 );

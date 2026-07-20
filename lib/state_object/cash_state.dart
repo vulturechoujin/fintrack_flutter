@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
-import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 
 Future<dynamic> getBalance() async {
@@ -35,7 +34,7 @@ Future<dynamic> getCashFlowInRange(startDate, endDate) async {
   return jsonData;
 }
 
-  class CashState extends ChangeNotifier {
+class CashState extends ChangeNotifier {
   // final socket = socketService;
   double balance = 0.00;
   bool isLoading = false;
@@ -60,27 +59,31 @@ Future<dynamic> getCashFlowInRange(startDate, endDate) async {
     isLoading = false;
     incomeData = response['income_array'];
     lineSpendingData = response['outgoing_array'];
-
   }
 
   Future<dynamic> loadTotalFlow() async {
-    var response = await getTotalFlow().catchError((err) {
-      throw err;
-    });
-
-    incomeTotal = (response['income']).toDouble();
-    outgoingTotal = (response['outgoing']).toDouble();
+    try {
+      var response = await getTotalFlow();
+      incomeTotal = (response['income']).toDouble();
+      outgoingTotal = (response['outgoing']).toDouble();
+    } catch (err) {
+      print(err);
+    }
   }
 
   Future<dynamic> loadBalance() async {
-    var response = await getBalance().catchError((err) {
-      throw err;
-    });
+    try{
+    var response = await getBalance();
     balance = double.parse(response);
+    }
+    catch(err){
+      print(err);
+    }
   }
+
   Future<void> refresh() async {
-      await loadTotalFlow();
-      await loadBalance();
+    await loadTotalFlow();
+    await loadBalance();
     notifyListeners();
   }
 

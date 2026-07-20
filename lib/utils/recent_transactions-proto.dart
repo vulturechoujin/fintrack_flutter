@@ -39,6 +39,16 @@ class RecentTransactions extends StatelessWidget {
             builder: (context, provider, child) {
               return provider.isLoading
                   ? CircularProgressIndicator()
+                  : provider.transaction.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.only(top: 40),
+                      child: Center(
+                        child: Text(
+                          'No transactions yet - Parse your pdf or create one.',
+                          style: TextStyle(fontSize: 14, color: Colors.grey),
+                        ),
+                      ),
+                    )
                   : ListView.separated(
                       itemCount: provider.transaction.length,
                       shrinkWrap: true,

@@ -167,29 +167,31 @@ const _$StatementJsonSchema = {
   ],
 };
 
-Notice _$NoticeFromJson(Map<String, dynamic> json) => Notice(
-  notificationId: json['notificationId'] as String?,
-  appAccountId: json['appAccountId'] as String?,
-  notificationType: json['notificationType'] as String,
-  notificationMessage: json['notificationMessage'] as String,
-  notificationTitle: json['notificationTitle'] as String,
-  notificationIsRead: json['notificationIsRead'] as bool?,
-  notificationCreatedAt: DateTime.parse(
-    json['notificationCreatedAt'] as String,
-  ),
-);
+AppNotification _$AppNotificationFromJson(Map<String, dynamic> json) =>
+    AppNotification(
+      notificationId: json['notificationId'] as String?,
+      appAccountId: json['appAccountId'] as String?,
+      notificationType: json['notificationType'] as String,
+      notificationMessage: json['notificationMessage'] as String,
+      notificationTitle: json['notificationTitle'] as String,
+      notificationIsRead: json['notificationIsRead'] as bool?,
+      notificationCreatedAt: DateTime.parse(
+        json['notificationCreatedAt'] as String,
+      ),
+    );
 
-Map<String, dynamic> _$NoticeToJson(Notice instance) => <String, dynamic>{
-  'notificationId': instance.notificationId,
-  'appAccountId': instance.appAccountId,
-  'notificationType': instance.notificationType,
-  'notificationTitle': instance.notificationTitle,
-  'notificationMessage': instance.notificationMessage,
-  'notificationIsRead': instance.notificationIsRead,
-  'notificationCreatedAt': instance.notificationCreatedAt.toIso8601String(),
-};
+Map<String, dynamic> _$AppNotificationToJson(AppNotification instance) =>
+    <String, dynamic>{
+      'notificationId': instance.notificationId,
+      'appAccountId': instance.appAccountId,
+      'notificationType': instance.notificationType,
+      'notificationTitle': instance.notificationTitle,
+      'notificationMessage': instance.notificationMessage,
+      'notificationIsRead': instance.notificationIsRead,
+      'notificationCreatedAt': instance.notificationCreatedAt.toIso8601String(),
+    };
 
-const _$NoticeJsonSchema = {
+const _$AppNotificationJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
   'type': 'object',
   'properties': {

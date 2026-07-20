@@ -21,7 +21,7 @@ def init_frontend(app):
     async def getTransaction(start_date="",end_date="",
                             limit:int = 0,offset:int = 0,
                             x_user_id:str = Header(None)):
-        listOfTransaction = []
+        listOfTransaction = None
         appAccountId = x_user_id
         print(appAccountId)
         if(start_date == "" and end_date == ""):
@@ -31,6 +31,9 @@ def init_frontend(app):
                 listOfTransaction = database.getTransactionInRange(appAccountId,start_date,end_date,limit,offset)
         else:
             listOfTransaction = database.getTransactionInRange(appAccountId,start_date,end_date)
+        #Check null value
+        if(listOfTransaction == None):
+            listOfTransaction = []
         return listOfTransaction
     @app.post('/transaction/new') #for testing
     async def createTransaction(request:Request,x_user_id:str = Header(None)):
@@ -62,7 +65,7 @@ def init_frontend(app):
         except Exception:
             print(Exception)
 
-    @app.get('/transaction/categories')
+    @app.get('/v2/transaction/categories')
     def getTransactionInGroup(month=0, year=0, x_user_id: str = Header(None)):
         if month == 0:
             transaction_category = database.getTransactionWithCategorization(x_user_id)
@@ -123,18 +126,33 @@ def init_frontend(app):
     @app.get('/cash-flow')
     def getIncome(start_date="",end_date="",x_user_id:str = Header(None)):
         app_account_id = x_user_id
+        income = None
+        outgoing = None
         if(start_date=="" and end_date == ""):
             data = database.getExpenseSummary(app_account_id)
             if(len(data)==0):
-                return {"outgoing":Decimal(0.00),"income":Decimal(0.00)}
+                income = Decimal(0.00)
+                outgoing = Decimal(0.00)
             else:
                 income =data[0]['totalInflow']
                 outgoing = data[0]['totalOutflow']
-                return {"outgoing":Decimal(outgoing),"income":Decimal(income)}
+            return {"income":income,"outgoing":outgoing}
         else:
             data  = database.getExpenseSummaryInRange(start_date,end_date,app_account_id)
             array_data = database.getIncomeOutgoingArray(app_account_id,start_date,end_date)
-            return {"outgoing":data['totalInflow'],"income":data['totalOutflow'],"outgoing_array":array_data["income_array"],"income_array":array_data["outgoing_array"]}
+            income = data['totalInflow']
+            outgoing = data['totalOutflow']
+            outgoing_array = array_data['income_array']
+            income_array = array_data['outgoing_array']
+            if(income == None):
+                income = Decimal(0.00)
+            if(outgoing == None):
+                outgoing = Decimal(0.00)
+            if(outgoing_array == None):
+                outgoing_array = []
+            if(income_array == None):
+                income_array = []
+            return {"outgoing":outgoing,"income":income,"outgoing_array":outgoing_array,"income_array":income_array}
         
     @app.post("/upload")
     async def upload_pdf(x_user_id: str = Header(None),file: UploadFile = File(...)):
@@ -163,10 +181,35 @@ def init_frontend(app):
             database.addCurrentAmountToGoal(goal_id,app_account_id,amount_added)
         except Exception:
             print(Exception)
+    @app.post("v1/goals")
+    async def create_new_goal(request:Request,x_user_id:str = Header(None)):
+        try:
+            newGoalInJson = await request.json()
+            newGoal = schema.Goal.from_json(newGoalInJson)
+            database.addNewGoal(x_user_id,newGoal)
+        except Exception:
+            print(Exception)
+    @app.delete("v1/goals")
+    async def delete_goal(goal_id:str,x_user_id:str = Header(None)):
+        try:
+            database.deleteGoalFromDatabase(goal_id)
+        except Exception:
+            print(Exception)
     @app.get("/notifications")
     def get_notification(x_user_id:str = Header(None)):
         listOfNotification = database.getNotificationFromDatabase(False,x_user_id)
         return listOfNotification
+
+    @app.patch("/notifications/mark-read")
+    def mark_all_notifications(app_account_id: str, x_user_id: str = Header(None)):
+        target_account_id = app_account_id or x_user_id
+        try:
+            database.markAllNotifications(target_account_id)
+            return {"message": "success"}
+        except Exception as exc:
+            print(exc)
+            return {"message": "failed"}
+
     @app.post("/notifications")
     async def store_notification(request:Request,x_user_id:str = Header(None)):
         notificationInJson = await request.json()

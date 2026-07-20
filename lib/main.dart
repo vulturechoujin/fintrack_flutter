@@ -2,6 +2,7 @@ import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/state_object/analysis_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/goal_state.dart';
+import 'package:fintrack_flutter/state_object/notification_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/screens/entry_screen.dart';
@@ -34,6 +35,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TransactionState()),
         ChangeNotifierProvider(create: (_) => GoalState()),
         ChangeNotifierProvider(create: (_) => AnalysisState()),
+        ChangeNotifierProvider(create: (_) => AppNotificationState()),
       ],
       child: MaterialApp(
       title: 'NUSave',

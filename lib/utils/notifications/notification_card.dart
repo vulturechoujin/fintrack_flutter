@@ -1,6 +1,6 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/utils/notifications/base_model.dart';
 
 class NotificationCard extends StatelessWidget {
   final AppNotification notification;
@@ -67,7 +67,7 @@ class NotificationCard extends StatelessWidget {
               ],
             ),
           ),
-          if (!notification.notificationIsRead) ...[
+          if (!notification.notificationIsRead!) ...[
             const SizedBox(width: 8),
             Container(
               width: 8,

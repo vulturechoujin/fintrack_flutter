@@ -65,11 +65,11 @@ class GoalState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: PATCH /goals/{goalId}/contribute, body {amount}
+      BaseClient().patch('goals/$goalId', {'amount':amount});
     } catch (e) {
       listOfGoals = previousGoals;
       notifyListeners();
-      // TODO: show error, contribution wasn't saved
+      print(e);
     }
   }
 
@@ -81,11 +81,11 @@ class GoalState extends ChangeNotifier {
       listOfGoals = listOfGoals.map((g) => g.goalId == draft.goalId ? draft : g).toList();
       notifyListeners();
       try {
+
         // TODO: PATCH /goals/{goalId}, body = updated fields (excl. current_amount)
       } catch (e) {
         listOfGoals = previousGoals;
         notifyListeners();
-        // TODO: show error, edit wasn't saved
       }
     } else {
       final tempGoal = Goal(
@@ -102,11 +102,10 @@ class GoalState extends ChangeNotifier {
       notifyListeners();
 
       try {
-        // TODO: POST /goals, then replace tempGoal with the server's created goal (real id)
+        BaseClient().post('/goals',tempGoal);
       } catch (e) {
         listOfGoals = listOfGoals.where((g) => g.goalId != tempGoal.goalId).toList();
         notifyListeners();
-        // TODO: show error, goal wasn't created
       }
     }
   }
@@ -117,11 +116,11 @@ class GoalState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: DELETE /goals/{goalId} — should not touch balance/transactions
+      BaseClient().delete('goals/$goalId');
     } catch (e) {
       listOfGoals = previousGoals;
       notifyListeners();
-      // TODO: show error, delete wasn't saved
+      print(e);
     }
   }
 

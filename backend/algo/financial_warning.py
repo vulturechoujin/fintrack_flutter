@@ -33,7 +33,7 @@ def over_spending_pattern(app_account_id: str | None = None) -> dict[str, Any] |
                 start_of_this_month.isoformat(),
                 end_of_this_month.isoformat(),
             )
-            new_notification = Notification("","","overspending","Overspending expense",getattr(item, "category", None),warning_message)
+            new_notification = Notification("","","Spending","Overspending expense",getattr(item, "category", None),warning_message)
     return new_notification
 
 
@@ -56,7 +56,7 @@ def weekend_spike(app_account_id: str | None = None, current_date: date | None =
     ratio = weekend_total / weekday_total
     if ratio > 0.65:
         warning_message = f"You spent at {ratio*100} percent in weekend compared to the weekday figure."
-        new_notification = Notification("","","weekend_spike","Weekend Spending",warning_message)
+        new_notification = Notification("","","Spending","Weekend Spike",warning_message)
     return new_notification
 def impulse_spending(app_account_id:str) -> dict[str, Any] | None:
     today = date.today()
@@ -76,10 +76,10 @@ def impulse_spending(app_account_id:str) -> dict[str, Any] | None:
             small_spending_count += 1
     if small_spending_count > 8:
         warning_message = f"You have spent {small_spending_count} transactions under 15$. Beware"
-        new_notification = Notification("","","high_impulse_spending",warning_message)
+        new_notification = Notification("","","Spending",warning_message)
     if small_spending_count > 5:
         warning_message = f"You have spent {small_spending_count} transactions under 15$. Beware"
-        new_notification = Notification("","","low_impulse_spending",warning_message)
+        new_notification = Notification("","","Spending",warning_message)
     return new_notification
 def spending_alert(app_account_id):
     list_of_notifications = []

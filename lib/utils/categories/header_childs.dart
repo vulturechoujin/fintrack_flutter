@@ -163,8 +163,8 @@ class CategoryHeaderCard extends StatelessWidget {
   }
 
   Widget _legendItem(CategorySummary c) {
-    final color = categoryColors[c.category ?? AppColors.textGrey];
-    final label = categoryAbbreviations[c.category ?? c.category];
+    final color = categoryColors[c.category];
+    final label = categoryAbbreviations[c.category];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -1,4 +1,3 @@
-import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/screens/home_screen.dart';
 import 'package:fintrack_flutter/screens/signUp_screen.dart';
 import 'package:flutter/material.dart';
