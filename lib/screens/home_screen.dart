@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:fintrack_flutter/state_object/analysis_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/goal_state.dart';
@@ -27,12 +30,21 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // final socket = socketService;
+  final socket = socketService;
   String displayName = 'student';
-
   @override
   void initState() {
-    // socket.connect();
+    socket.connect();
+    socket.notificationStream.listen((data) {
+      try{
+        AppNotification newNotification = AppNotification.fromJson(data);
+        NotificationService.showSimpleNotification(newNotification);
+      }catch(err){
+        print(err);
+      }
+    });
+    //TODO: Remove this in production
+    NotificationService.showSimpleNotificationTest();
     super.initState();
       WidgetsBinding.instance.addPostFrameCallback((_) async{
       await context.read<CashState>().init();
@@ -50,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    // socket.disconnect();
+    socket.disconnect();
     super.dispose();
   }
 

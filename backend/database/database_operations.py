@@ -46,7 +46,21 @@ def getTransactionInRange(appAccountId, start_date: str, end_date: str,limit:int
             .order('transferDate',desc=True)
             .execute())
     return response.data
-
+#Update transaction from database
+def updateTransactionInDatabase(new_transaction):
+    try:
+        (supabase.table("Transaction")
+            .update({
+            "transferAmount":new_transaction['transferAmount'],
+            "category":new_transaction['category'],
+            "merchantDescription":new_transaction['merchantDescription'],
+            # "transferDate":date.fromisoformat(new_transaction['transferDate'])
+            })
+            .eq("transactionId",new_transaction['transactionId'])
+            .execute()
+        )
+    except Exception:
+        print(Exception)
 # Get transaction totals grouped by type
 def getTransactionInGroupFromDatabase(appAccountId):
     # Query the transaction_totals_by_type view and filter by appAccountId
@@ -66,7 +80,7 @@ def getTransferAmount(appAccountId):
 # Store a new transaction in the database
 def storeTransactionToDatabase(newTransaction:schema.Transaction):
     response = (supabase.table("Transaction")
-                .insert({
+                .upsert({
                     "bankAccountId": newTransaction.bankAccountId,
                     "appAccountId":newTransaction.appAccountId,
                     "transferAmount": newTransaction.transferAmount,
@@ -175,6 +189,11 @@ def getBankAccountIdFromDatabase(appAccountId):
                 .eq("appAccountId", appAccountId)
                 .eq("bankName", "MANUAL")
                 .execute())
+    if(len(response.data) == 0):
+        return (supabase.table("BankAccount")
+                .select("bankAccountId")
+                .eq("appAccountId", appAccountId)
+                .execute()).data[0]["bankAccountId"]
     return response.data[0]["bankAccountId"]
 
 #get goal

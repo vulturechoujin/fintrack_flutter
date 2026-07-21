@@ -32,16 +32,13 @@ class _TopCategoryState extends State<TopCategory> {
           const SizedBox(height: 12),
           Consumer<TransactionState>(
             builder: (context, provider, child) {
-              if(provider.transactionGroup[selectedMonth] == null){
-                provider.loadTransactionInGroup(selectedMonth);
-              }
               return provider.isLoading
                   ? const CircularProgressIndicator()
                   : Consumer<TransactionState>(
                       builder: (context, provider, child) {
                         return provider.isLoading
                             ? const CircularProgressIndicator()
-                            : provider.transactionGroup[selectedMonth]!.isEmpty
+                            : provider.transactionGroup.isEmpty
                             ? const Padding(
                                 padding: EdgeInsets.only(top: 40),
                                 child: Center(
@@ -57,7 +54,7 @@ class _TopCategoryState extends State<TopCategory> {
                             : Wrap(
                                 spacing: 12,
                                 runSpacing: 12,
-                                children: provider.transactionGroup[selectedMonth]!.map((
+                                children: provider.transactionGroup.map((
                                   transactionSummary,
                                 ) {
                                   return _buildCategoryCard(

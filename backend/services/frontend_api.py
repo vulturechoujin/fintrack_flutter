@@ -39,6 +39,7 @@ def init_frontend(app):
     async def createTransaction(request:Request,x_user_id:str = Header(None)):
         app_account_id = x_user_id
         newTransactionPayload = await request.json()
+        print(newTransactionPayload)
         dt = datetime.fromisoformat(newTransactionPayload['transferDate'].replace("Z", "+00:00"))
         newTransactionPayload['transferDate'] = dt.date().isoformat()
         newTransaction =  schema.Transaction.from_json(newTransactionPayload)
@@ -46,9 +47,9 @@ def init_frontend(app):
         newTransaction.appAccountId = app_account_id
         newTransaction.bankAccountId = bankAccountId
         database.storeTransactionToDatabase(newTransaction)
-        list_of_notifications = fin_alert.spending_alert(x_user_id)
-        if(len(list_of_notifications)!= 0):
-            print(list_of_notifications)
+        # list_of_notifications = fin_alert.spending_alert(x_user_id)
+        # if(len(list_of_notifications)!= 0):
+        #     print(list_of_notifications)
             # await connections[app_account_id].send_json({"type":"notification","data":list_of_notifications})
     @app.delete('/transaction/{transaction_id}')
     def deleteTransaction(transaction_id:str,x_user_id:str = Header(None)):
@@ -56,73 +57,60 @@ def init_frontend(app):
             database.deleteTransaction(transaction_id)
         except Exception:
             print(Exception)
-    @app.put("/transaction")
-    async def update_item(request: Request,x_user_id:str = Header(None)):
-        transactionInJson = request.json()
-        transaction = schema.Transaction.from_json(transactionInJson)
+    @app.patch("/transaction")
+    async def update_transaction(request: Request,x_user_id:str = Header(None)):
         try:
-            database.updateTransactionInDatabase(transaction)
+            payload = await request.json()
+            print(payload)
+            database.updateTransactionInDatabase(payload)
+        except Exception:
+            print(dir(Exception))
+
+    @app.get('/transaction/categories')
+    def getTransactionInGroup(month:int=0, year:int=0, x_user_id: str = Header(None)):
+        try:
+            if month == 0:
+                transaction_category = database.getTransactionWithCategorization(x_user_id)
+                category_summary: list[schema.CategorySummary] = []
+                for item in transaction_category or []:
+                    category_summary.append(schema.CategorySummary.from_json(item))
+                return category_summary
+            else:
+                previous_month = month - 1
+                previous_year = year
+                if previous_month == 0:
+                    previous_month = 12
+                    previous_year = year - 1
+
+                transaction_category_last_month = database.getTransactionWithCategorizationMonthly(x_user_id, previous_month, previous_year)
+                transaction_category_this_month = database.getTransactionWithCategorizationMonthly(x_user_id, month, year)
+
+                category_summary_this_month: list[schema.CategorySummary] = []
+                category_summary_last_month: list[schema.CategorySummary] = []
+                previous_category_expense: dict[str, float] = {}
+
+                for item in transaction_category_last_month or []:
+                    summary = schema.CategorySummary.from_json(item)
+                    category_summary_last_month.append(summary)
+                    previous_category_expense[summary.category] = float(summary.total)
+
+                for item in transaction_category_this_month or []:
+                    summary = schema.CategorySummary.from_json(item)
+                    previous_total = previous_category_expense.get(summary.category)
+                    if previous_total is not None and previous_total != 0:
+                        summary.monthOverMonthChange = Decimal (float(summary.total) - previous_total / previous_total)
+                    else:
+                        summary.monthOverMonthChange = Decimal("0.00")
+                    category_summary_this_month.append(summary)
+                print(category_summary_this_month)
+                return category_summary_this_month
         except Exception:
             print(Exception)
-
-    @app.get('/v2/transaction/categories')
-    def getTransactionInGroup(month=0, year=0, x_user_id: str = Header(None)):
-        if month == 0:
-            transaction_category = database.getTransactionWithCategorization(x_user_id)
-            category_summary: list[schema.CategorySummary] = []
-            for item in transaction_category or []:
-                category_summary.append(schema.CategorySummary.from_json(item))
-            return category_summary
-        else:
-            previous_month = month - 1
-            previous_year = year
-            if previous_month == 0:
-                previous_month = 12
-                previous_year = year - 1
-
-            transaction_category_last_month = database.getTransactionWithCategorizationMonthly(x_user_id, previous_month, previous_year)
-            transaction_category_this_month = database.getTransactionWithCategorizationMonthly(x_user_id, month, year)
-
-            category_summary_this_month: list[schema.CategorySummary] = []
-            category_summary_last_month: list[schema.CategorySummary] = []
-            previous_category_expense: dict[str, float] = {}
-
-            for item in transaction_category_last_month or []:
-                summary = schema.CategorySummary.from_json(item)
-                category_summary_last_month.append(summary)
-                previous_category_expense[summary.category] = float(summary.total)
-
-            for item in transaction_category_this_month or []:
-                summary = schema.CategorySummary.from_json(item)
-                previous_total = previous_category_expense.get(summary.category)
-                if previous_total is not None and previous_total != 0:
-                    summary.monthOverMonthChange = (float(summary.total) - previous_total) / previous_total
-                else:
-                    summary.monthOverMonthChange = 0.0
-                category_summary_this_month.append(summary)
-            return category_summary_this_month
-        
     @app.get('/balance')
     def getBalance(x_user_id:str = Header(None)):
         app_account_id = x_user_id
         balance = database.getAccountBalanceFromDatabase(app_account_id)
         return balance
-
-    @app.get('/v1/large-payload')
-    def getLargePayload(x_user_id: str = Header(None)):
-        app_account_id = x_user_id
-        today = date.today()
-        start_date = today.replace(day=1).isoformat()
-        end_date = today.isoformat()
-
-        list_of_transaction = database.getTransactionInRange(app_account_id, start_date, end_date)
-        month_change_category: dict[str, list[dict]] = {}
-
-        for transaction in list_of_transaction or []:
-            category = transaction.get("category")
-            month_change_category.setdefault(category, []).append(transaction)
-
-        return {'monthly-transaction':month_change_category}
     @app.get('/cash-flow')
     def getIncome(start_date="",end_date="",x_user_id:str = Header(None)):
         app_account_id = x_user_id
@@ -166,7 +154,6 @@ def init_frontend(app):
         data = parse_transaction(pdf)
         upload_transaction_and_bank_to_dabase(data,app_account_id,file.filename)
         return {"filename": file.filename}
-
     @app.get("/goals")
     def get_goal(x_user_id:str = Header(None)):
         app_account_id = x_user_id
@@ -181,7 +168,7 @@ def init_frontend(app):
             database.addCurrentAmountToGoal(goal_id,app_account_id,amount_added)
         except Exception:
             print(Exception)
-    @app.post("v1/goals")
+    @app.post("/v1/goals")
     async def create_new_goal(request:Request,x_user_id:str = Header(None)):
         try:
             newGoalInJson = await request.json()

@@ -32,7 +32,7 @@ class BaseClient {
     if (response.statusCode == 200) {
       return response.body;
     } else {
-      throw const HttpException('Invalid response');
+      throw const HttpException('Get Error occurs');
     }
   }
 
@@ -54,6 +54,9 @@ class BaseClient {
       //differentitate between creating a new one and changing
       return response.body;
     }
+    else{
+      throw const HttpException('Something wrong with update');
+    }
   }
   Future<dynamic> patch(String api,dynamic object) async{
     var url = Uri.parse(baseUrl + api);
@@ -64,7 +67,7 @@ class BaseClient {
       return response.body;
     }
     else{
-      throw(HttpException('Invalid response'));
+      throw(HttpException('Patch error'));
     }
   }
 
@@ -75,7 +78,7 @@ class BaseClient {
       return response.body;
     }
     else{
-      throw(HttpException('Invalid response'));
+      throw(HttpException('Delete error'));
     }
   }
 

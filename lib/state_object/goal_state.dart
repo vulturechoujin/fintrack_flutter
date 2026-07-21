@@ -65,7 +65,7 @@ class GoalState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      BaseClient().patch('goals/$goalId', {'amount':amount});
+      BaseClient().patch('/v1/goals/$goalId', {'amount':amount});
     } catch (e) {
       listOfGoals = previousGoals;
       notifyListeners();
@@ -102,7 +102,7 @@ class GoalState extends ChangeNotifier {
       notifyListeners();
 
       try {
-        BaseClient().post('/goals',tempGoal);
+        BaseClient().post('/v1/goals',tempGoal);
       } catch (e) {
         listOfGoals = listOfGoals.where((g) => g.goalId != tempGoal.goalId).toList();
         notifyListeners();

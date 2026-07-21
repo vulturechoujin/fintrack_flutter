@@ -98,10 +98,10 @@ class Statement(BaseModel):
 class CategorySummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    appAccountId:str
-    category: str
-    total: Decimal
-    numTransactions: int
+    appAccountId:str | None = None
+    category: str | None = None
+    total: Decimal | None = Decimal("0.00")
+    numTransactions: int | None = Decimal("0.00")
     monthOverMonthChange:Decimal | None = Decimal("0.00")
     @classmethod
     def from_json(cls, data: dict) -> "CategorySummary":

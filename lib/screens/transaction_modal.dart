@@ -1,6 +1,5 @@
 import 'dart:ui';
 import 'package:fintrack_flutter/base_class.dart';
-import 'package:fintrack_flutter/utils/category_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
@@ -10,33 +9,54 @@ class TransactionModal extends StatefulWidget {
   final Function(Transaction)? onTransactionUpdate;
 
   final Transaction? currentTransaction;
-  const TransactionModal({super.key,  this.onTransactionAdded,this.currentTransaction,this.onTransactionUpdate});
+  const TransactionModal({
+    super.key,
+    this.onTransactionAdded,
+    this.currentTransaction,
+    this.onTransactionUpdate,
+  });
 
   @override
   State<TransactionModal> createState() => _TransactionModalState();
 }
 
 class _TransactionModalState extends State<TransactionModal> {
+  final List<Map<String, String>> categories = [
+    {'name': 'Food & Dining', 'emoji': '🍜'},
+    {'name': 'Transportation', 'emoji': '🚗'},
+    {'name': 'Shopping & Retail', 'emoji': '🛍️'},
+    {'name': 'Utilities & Services', 'emoji': '🎬'},
+    {'name': 'Healthcare & Medical', 'emoji': '💊'},
+    {'name': 'Entertainment & Recreation', 'emoji': '🛒'},
+    {'name': 'Income', 'emoji': '💼'},
+    {'name':'Charity & Donations','emoji':'🎁'}
+  ];
+
   bool _isExpense = true;
   final _merchantController = TextEditingController();
   final _amountController = TextEditingController();
   Map<String, String>? _selectedCategory;
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
-    @override
-  void initState(){
+  String? transactionId;
+  @override
+  void initState() {
     super.initState();
-    if(widget.currentTransaction!=null){
+    if (widget.currentTransaction != null) {
+      transactionId = widget.currentTransaction!.transactionId!;
       _merchantController.value = TextEditingValue(
-      text:widget.currentTransaction!.merchantDescription,
-    );
-      _isExpense = widget.currentTransaction!.transferAmount<0?true:false;
+        text: widget.currentTransaction!.merchantDescription,
+      );
+      _isExpense = widget.currentTransaction!.transferAmount < 0 ? true : false;
       _amountController.value = TextEditingValue(
-      text:(widget.currentTransaction!.transferAmount).abs().toStringAsFixed(2),);
+        text: (widget.currentTransaction!.transferAmount).abs().toStringAsFixed(
+          2,
+        ),
+      );
       _selectedDate = DateTime.parse(widget.currentTransaction!.transferDate);
       String currentCategory = widget.currentTransaction!.category;
-      for (Map<String,String> category in categories){
-        if(currentCategory == category['name']){
+      for (Map<String, String> category in categories) {
+        if (currentCategory == category['name']) {
           _selectedCategory = category;
         }
       }
@@ -49,6 +69,7 @@ class _TransactionModalState extends State<TransactionModal> {
     _amountController.dispose();
     super.dispose();
   }
+
   //Pick date and time for the transaction using showDatePicker and showTimePicker dialogs
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -79,18 +100,19 @@ class _TransactionModalState extends State<TransactionModal> {
     );
     if (picked != null) setState(() => _selectedTime = picked);
   }
+
   //submit the transaction data to the backend or call the onTransactionAdded or onTransactionUpdate callback
   void _submit() {
     final merchant = _merchantController.text.trim();
     final amountText = _amountController.text.trim();
-
+    //TODO: Fix this frontend issues
     if (merchant.isEmpty || amountText.isEmpty || _selectedCategory == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill in all fields')),
       );
       return;
     }
-
+    //TODO: Fix this frontend issues
     final amount = double.tryParse(amountText);
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -106,15 +128,39 @@ class _TransactionModalState extends State<TransactionModal> {
       _selectedTime.hour,
       _selectedTime.minute,
     );
-    final transaction =Transaction(transferAmount:_isExpense == true? -amount:amount, currency: 'SGD', transferDate: dateTime.toIso8601String(), merchantDescription: merchant, category: _selectedCategory!['name']!);
-    if(widget.onTransactionAdded!=null) widget.onTransactionAdded!(transaction);
-    if(widget.onTransactionUpdate!=null) widget.onTransactionUpdate!(transaction);
+    final transaction = Transaction(
+      transactionId: transactionId,
+      transferAmount: _isExpense == true ? -amount : amount,
+      currency: 'SGD',
+      transferDate: dateTime.toIso8601String(),
+      merchantDescription: merchant,
+      category: _selectedCategory!['name']!,
+    );
+    if (widget.onTransactionAdded != null) {
+      widget.onTransactionAdded!(transaction);
+    }
+    if (widget.onTransactionUpdate != null){
+      widget.onTransactionUpdate!(transaction);
+    }
     Navigator.pop(context);
   }
 
   String get _formattedDate {
     final d = _selectedDate;
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
@@ -161,7 +207,9 @@ class _TransactionModalState extends State<TransactionModal> {
                 ),
                 //Differentiate between adding a new transaction and editing an existing one based on the presence of currentTransaction
                 Text(
-                  widget.currentTransaction == null?'Add transaction':'Edit Transaction',
+                  widget.currentTransaction == null
+                      ? 'Add transaction'
+                      : 'Edit Transaction',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -191,7 +239,10 @@ class _TransactionModalState extends State<TransactionModal> {
                 const SizedBox(height: 6),
                 TextField(
                   controller: _merchantController,
-                  style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textDark,
+                  ),
                   decoration: _inputDecoration('e.g. UTown Starbucks'),
                 ),
                 const SizedBox(height: 12),
@@ -201,11 +252,18 @@ class _TransactionModalState extends State<TransactionModal> {
                 const SizedBox(height: 6),
                 TextField(
                   controller: _amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d+\.?\d{0,2}'),
+                    ),
                   ],
-                  style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textDark,
+                  ),
                   decoration: _inputDecoration('0.00'),
                 ),
                 const SizedBox(height: 12),
@@ -219,13 +277,21 @@ class _TransactionModalState extends State<TransactionModal> {
                     'Select a category',
                     style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                   ),
-                  decoration: _inputDecoration(null).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
-                  items: categories.map((cat) { 
+                  decoration: _inputDecoration(null).copyWith(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                  ),
+                  items: categories.map((cat) {
                     return DropdownMenuItem(
                       value: cat,
                       child: Text(
                         '${cat['emoji']} ${cat['name']}',
-                        style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textDark,
+                        ),
                       ),
                     );
                   }).toList(),
@@ -287,13 +353,18 @@ class _TransactionModalState extends State<TransactionModal> {
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusButton),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusButton,
+                        ),
                       ),
                       elevation: 0,
                     ),
                     child: const Text(
                       'Save transaction',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -304,6 +375,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
+
   //Toggle option for selecting between Expense and Income transaction types
   Widget _buildToggleOption(String label, bool isExpense) {
     final selected = _isExpense == isExpense;
@@ -330,6 +402,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
+
   //build text label for form fields
   Widget _buildFieldLabel(String text) {
     return Text(
@@ -341,6 +414,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
+
   //Decoration for input fields with consistent styling
   InputDecoration _inputDecoration(String? hint) {
     return InputDecoration(
@@ -363,6 +437,7 @@ class _TransactionModalState extends State<TransactionModal> {
       ),
     );
   }
+
   //build a readonly field with an icon and value (for date and time selection)
   Widget _buildReadonlyField(IconData icon, String value) {
     return Container(

@@ -9,22 +9,22 @@ class TransactionRowItem extends StatelessWidget {
   final Transaction transaction;
   final bool showDivider;
   final VoidCallback? onDelete;
-  final VoidCallback? onLongPress;
+  final VoidCallback? onTap;
 
   const TransactionRowItem({
     super.key,
     required this.transaction,
     this.showDivider = true,
     this.onDelete,
-    this.onLongPress,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final timeStr = transaction.transferDate;
     final amountStr = transaction.category == 'Income'
-        ? '+\$${transaction.transferAmount}'
-        : '\$${transaction.transferAmount}';
+        ? '+\$${transaction.transferAmount.toStringAsFixed(2)}'
+        : '\$${transaction.transferAmount.toStringAsFixed(2)}';
     final amountColor = transaction.category == 'Income'
         ? const Color(0xFF22C55E)
         : Colors.black87;
@@ -82,7 +82,7 @@ class TransactionRowItem extends StatelessWidget {
       },
 
       child: GestureDetector(
-        onLongPress: onLongPress,
+        onTap : onTap,
         child: Column(
           children: [
           Padding(

@@ -17,6 +17,7 @@ Map<String, DateTime> getWeekRange(DateTime today, int numberOfWeeks) {
   weekStart = weekStart.subtract(
     Duration(days: (numberOfWeeks-1)*7),
   );
+
   var weekEnd = today;
   // weekStart = weekStart.add(Duration(hours: 8));
   // weekEnd = weekEnd.add(Duration(hours: 8));
@@ -36,7 +37,8 @@ Map<String, DateTime> getWeekRange(DateTime today, int numberOfWeeks) {
 
 Map<String, DateTime> getMonthRange(DateTime today) {
   DateTime monthStart = DateTime(today.year,today.month,1);
-  DateTime monthEnd  = today;
+  DateTime monthEnd  = DateTime(today.year,today.month+1,1);
+  monthEnd = monthEnd.subtract(const Duration(days: 1));
   return{
     'month_start':DateTime(
       monthStart.year,
@@ -50,21 +52,21 @@ Map<String, DateTime> getMonthRange(DateTime today) {
   };
 }
 
-Map<String, DateTime> getYearRange(DateTime today) {
-  DateTime yearStart = DateTime(today.year,1,1);
-  DateTime yearEnd = DateTime(today.year,today.month+1,today.day);
-  return{
-    'year_start':DateTime(
-      yearStart.year,
-      yearStart.month,
-      yearStart.day,
-    ),
-    'year_end':DateTime(
-      yearEnd.year,
-      yearEnd.month,
-      yearEnd.day)
-  };
-}
+// Map<String, DateTime> getYearRange(DateTime today) {
+//   DateTime yearStart = DateTime(today.year,1,1);
+//   DateTime yearEnd = DateTime(month+1,today.day);
+//   return{today.year,today.
+//     'year_start':DateTime(
+//       yearStart.year,
+//       yearStart.month,
+//       yearStart.day,
+//     ),
+//     'year_end':DateTime(
+//       yearEnd.year,
+//       yearEnd.month,
+//       yearEnd.day)
+//   };
+// }
 
 Map<String, DateTime> getTwelveMonth(DateTime today) {
   DateTime yearEnd = DateTime(today.year,today.month,today.day);

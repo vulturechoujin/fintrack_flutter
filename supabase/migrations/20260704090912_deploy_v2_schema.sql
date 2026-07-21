@@ -23,12 +23,13 @@ CREATE TABLE IF NOT EXISTS "Goal" (
     CONSTRAINT fk_goal_account FOREIGN KEY ("appAccountId") REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE
 );
 
-CREATE TABLE Insight (
+CREATE TABLE IF NOT EXISTS "Insight" (
     "insightId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    "appAccountId" UUID NOT NULL REFERENCES AppAccount(appAccountId) ON DELETE CASCADE,
+    "appAccountId" UUID NOT NULL REFERENCES "AppAccount"("appAccountId") ON DELETE CASCADE,
     "insightContent" TEXT NOT NULL,
-    "insightCreatedAt" TIMESTAMPT DEFAULT CURRENT_TIMESTAMP,
+    "insightCreatedAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 CREATE INDEX idx_insight_app_account_id
 ON "Insight" ("appAccountId");
 CREATE INDEX idx_insight_created_at
@@ -76,8 +77,12 @@ END;
 $$;
 
 ALTER TABLE "BankAccount"
-RENAME COLUMN "accountName" TO "bankName" VARCHAR(20) NOT NULL
-    CHECK ("bankName" IN ('OCBC', 'MANUAL'));
+RENAME COLUMN "accountName" TO "bankName";
+
+ALTER TABLE "BankAccount"
+ADD CONSTRAINT bank_name_check
+CHECK ("bankName" IN ('OCBC', 'MANUAL'));
+
 
 -- Group transactions by account and category on a monthly basis
 CREATE OR REPLACE FUNCTION transaction_total_by_account_monthly(

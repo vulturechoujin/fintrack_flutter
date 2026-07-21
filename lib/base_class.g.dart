@@ -123,7 +123,7 @@ const _$CategorySummaryJsonSchema = {
 
 Statement _$StatementFromJson(Map<String, dynamic> json) => Statement(
   statementId: json['statementId'] as String?,
-  bankAccountId: json['bankAccountId'] as String,
+  bankAccountId: json['bankAccountId'] as String?,
   statementStartDate: DateTime.parse(json['statementStartDate'] as String),
   statementEndDate: DateTime.parse(json['statementEndDate'] as String),
   openingBalance: json['openingBalance'] as String,

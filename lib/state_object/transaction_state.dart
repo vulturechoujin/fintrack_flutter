@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 Future<dynamic> getTransaction() async {
@@ -19,7 +20,7 @@ Future<dynamic> getTransaction() async {
   return newMapValue;
 }
 
-Future<dynamic> getTransactionDisplay() async {
+Future<List<Transaction>> getTransactionDisplay() async {
   var response = await BaseClient().get('/transaction').catchError((err) {
     throw err;
   });
@@ -30,8 +31,21 @@ Future<dynamic> getTransactionDisplay() async {
       .toList();
   return newMapValue;
 }
+Future<dynamic> getTransactionInGroup() async {
+  var response = await BaseClient().get('/transaction/categories').catchError((
+    err,
+  ) {
+    throw err;
+  });
+  if (response == null) return [];
+  var jsonCategorySummaryData = json.decode(response) as List<dynamic>;
+  var categorySummary = jsonCategorySummaryData
+      .map((json) => CategorySummary.fromJson(json))
+      .toList();
+  return categorySummary;
+}
 
-Future<dynamic> getTransactionInGroup(int currentMonth,int currentYear) async {
+Future<dynamic> getTransactionInGroupInMonth(int currentMonth,int currentYear) async {
   var response = await BaseClient().get('/transaction/categories?month=$currentMonth&year=$currentYear').catchError((
     err,
   ) {
@@ -63,11 +77,13 @@ Future<List<Transaction>> getTransactionInRange(
 }
 
 //filter transaction in category
-Map<String, List<dynamic>> filterTransactionInCategory(List<dynamic> data) {
-  Map<String, List<dynamic>> groupByCategory = <String, List<Transaction>>{};
-  for (var transactionInJson in data) {
-    Transaction transaction = Transaction.fromJson(transactionInJson);
-    groupByCategory[transaction.category]!.add(transactionInJson);
+Map<String, List<Transaction>> filterTransactionInCategory(List<Transaction> data) {
+  Map<String, List<Transaction>> groupByCategory = <String, List<Transaction>>{};
+  for (var transaction in data) {
+    if(groupByCategory[transaction.category] == null){
+      groupByCategory[transaction.category] = [];
+    }
+    groupByCategory[transaction.category]!.add(transaction);
   }
   return groupByCategory;
 }
@@ -128,22 +144,29 @@ List<double> splitTransferAmountIntoWeeks(Map<String, List<dynamic>> data) {
   return spendingDataMonthly;
 }
 
-Map<String, List<double>> splitAmountMonthInCategory(List<dynamic> data) {
+Map<String, List<double>> splitAmountMonthInCategory(List<Transaction> data) {
   Map<String, List<double>> groupAmountWeeklyInCategory =
       <String, List<double>>{};
-  Map<String, List<dynamic>> groupByCategory = filterTransactionInCategory(
+  Map<String, List<Transaction>> groupByCategory = filterTransactionInCategory(
     data,
   );
   for (var entry in groupByCategory.entries) {
     var listTransactionInJson = entry.value;
     var category = entry.key;
     Map<String, List<dynamic>> data = <String, List<dynamic>>{};
-    for (var transactionInJson in listTransactionInJson) {
-      data['time']!.add(transactionInJson['transferDate']);
-      data['transferDate']!.add(transactionInJson['transferAmount']);
+    for (var transaction in listTransactionInJson) {
+      if(data['time'] == null){
+        data['time'] = [];
+      }
+      data['time']!.add(transaction.transferDate);
+      if(data['transferDate'] == null){
+        data['transferDate'] = [];
+      }
+      data['transferDate']!.add(transaction.transferAmount);
     }
     List<double> groupAmountIntoWeeks = splitTransferAmountIntoWeeks(data);
     groupAmountWeeklyInCategory[category] = groupAmountIntoWeeks;
+    print(groupAmountWeeklyInCategory);
   }
   final categoryKey = [
     'Food & Dining',
@@ -156,6 +179,7 @@ Map<String, List<double>> splitAmountMonthInCategory(List<dynamic> data) {
     'Income',
     'Charity & Donations',
   ];
+  
   for (var category in categoryKey) {
     if (groupAmountWeeklyInCategory[category] == null) {
       groupAmountWeeklyInCategory[category] = [];
@@ -173,7 +197,8 @@ class TransactionState extends ChangeNotifier {
   List<Transaction> transaction = [];
   List<Transaction> transactionDisplay = [];
   bool isLoading = false;
-  Map<DateTime, List<CategorySummary>> transactionGroup = {};
+  Map<DateTime, List<CategorySummary>> transactionGroupMonthly = {};
+  List<CategorySummary> transactionGroup = [];
   String displayName = "";
   Map<String, List<double>> spendingData = {
     "daily": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -181,16 +206,31 @@ class TransactionState extends ChangeNotifier {
     "monthly": [0.0, 0.0, 0.0, 0.0],
   };
   Map<DateTime, Map<String, List<double>>> groupTransactionCategoryWeekly = {};
-  //load Transaction in group
-  Future<dynamic> loadTransactionInGroup(DateTime today) async {
-    if(transactionGroup[today]==null){
-      transactionGroup[today] = [];
-    }
+
+    //load Transaction in group 
+  Future<dynamic> loadTransactionInGroup() async {
     try {
-      var response = await getTransactionInGroup(today.month,today.year).catchError(
+      var response = await getTransactionInGroup().catchError(
         (err) => throw (err),
       );
-      transactionGroup[today] = response;
+      transactionGroup= response;
+    } catch (err) {
+      print(err);
+    }
+  }
+
+
+  //load Transaction in group monthly
+  Future<dynamic> loadTransactionInGroupMonthly(DateTime today) async {
+    if(transactionGroupMonthly[today]==null){
+      transactionGroupMonthly[today] = [];
+    }
+    try {
+      var response = await getTransactionInGroupInMonth(today.month,today.year).catchError(
+        (err) => throw (err),
+      );
+      transactionGroupMonthly[today] = response;
+      print(transactionGroupMonthly[today]);
     } catch (err) {
       print(err);
     }
@@ -201,6 +241,7 @@ class TransactionState extends ChangeNotifier {
     try {
       var response = await getTransaction();
       transaction = response;
+      
     } catch (err) {
       print(err);
     }
@@ -261,6 +302,7 @@ class TransactionState extends ChangeNotifier {
       groupTransactionCategoryWeekly[today] = splitAmountMonthInCategory(
         listOfTransactions,
       );
+      print(groupTransactionCategoryWeekly[today]);
     } catch (err) {
       print(err);
     }
@@ -270,7 +312,7 @@ class TransactionState extends ChangeNotifier {
   Future<dynamic> loadTransactionDisplay() async {
     try{
     var response = await getTransactionDisplay();
-    transactionDisplay.addAll(response);
+    transactionDisplay = response;
     isLoading = false;
     }catch(err){
       print(err);
@@ -300,9 +342,14 @@ class TransactionState extends ChangeNotifier {
 
   Future<void> updateTransaction(Transaction newTransaction) async {
     // Save to backend/database
-    BaseClient().put('/transaction', newTransaction.toJson());
-    refresh();
-    notifyListeners();
+    try{
+      BaseClient().patch('/transaction', newTransaction.toJson());
+      refresh();
+      notifyListeners();
+    }
+    catch(err){
+      print(err);
+    }
   }
 
   Future<void> init() async {
@@ -310,11 +357,12 @@ class TransactionState extends ChangeNotifier {
     try {
       isLoading = true;
       notifyListeners();
-      await loadTransactionInGroup(today);
+      await loadTransactionInGroupMonthly(today);
       await loadTransaction();
       await loadTransactionMonthly(today);
       await loadTransactionWeekly();
       await loadTransactionDisplay();
+      await loadTransactionInGroup();
     } finally {
       isLoading = false;
       notifyListeners();
@@ -323,11 +371,12 @@ class TransactionState extends ChangeNotifier {
 
   Future<void> refresh() async {
     var today = DateTime(DateTime.now().year, DateTime.now().month);
-    await loadTransactionInGroup(today);
+    await loadTransactionInGroupMonthly(today);
     await loadTransaction();
     await loadTransactionWeekly();
     await loadTransactionMonthly(DateTime.now());
     await loadTransactionDisplay();
+    await loadTransactionInGroup();
     notifyListeners();
   }
 }

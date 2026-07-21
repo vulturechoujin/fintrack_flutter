@@ -65,7 +65,7 @@ class CategorySummary {
 @JsonSerializable(createJsonSchema: true)
 class Statement {
   final String? statementId;
-  final String bankAccountId;
+  final String? bankAccountId;
   final DateTime statementStartDate;
   final DateTime statementEndDate;
   final String openingBalance;
