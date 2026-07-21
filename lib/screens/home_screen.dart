@@ -3,6 +3,7 @@ import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/transaction_modal.dart';
+import 'package:fintrack_flutter/screens/ai_insights_screen.dart'; 
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
@@ -51,7 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // NEW: bottom sheet replacing the old pinned action bar
   void _showActionSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -85,20 +85,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 iconBgColor: AppColors.primaryDark,
                 iconColor: Colors.white,
                 onTap: () {
-                  Navigator.pop(sheetContext); // close sheet first
+                  Navigator.pop(sheetContext);
                   showGeneralDialog(
                     context: context,
                     barrierDismissible: true,
                     barrierLabel: 'Add Transaction',
                     barrierColor: Colors.black.withValues(alpha: 0.3),
-                    pageBuilder: (_, _, _) => TransactionModal(
+                    pageBuilder: (_, __, ___) => TransactionModal(
                       onTransactionAdded: (transaction) async {
-                        await context.read<TransactionState>().addTransaction(
-                          transaction,
-                        );
-                        debugPrint(
-                          'New transaction: ${transaction.merchantDescription}',
-                        );
+                        await context.read<TransactionState>().addTransaction(transaction);
+                        debugPrint('New transaction: ${transaction.merchantDescription}');
                       },
                     ),
                   );
@@ -112,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 iconBgColor: const Color(0xFFEDE9FE),
                 iconColor: const Color(0xFF7C3AED),
                 onTap: () async {
-                  Navigator.pop(sheetContext); // close sheet first
+                  Navigator.pop(sheetContext);
                   final result = await FilePicker.platform.pickFiles(
                     type: FileType.custom,
                     allowedExtensions: ['pdf'],
@@ -126,6 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       await context.read<CashState>().refresh();
                       await context.read<TransactionState>().refresh();
                     }
+                    // TODO: send file.path to FastAPI POST /parse-pdf endpoint
+                    // On success: refresh HomepageProvider + TransactionsScreen
                   }
                 },
               ),
@@ -140,18 +138,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4F6),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 0), // NEW
-      floatingActionButton: FloatingActionButton(
-        // NEW: replaces the old pinned action bar
-        backgroundColor: AppColors.primary,
-        onPressed: () => _showActionSheet(context),
-        child: const Icon(Icons.add, color: Colors.white),
+      bottomNavigationBar: const BottomNavBar(currentIndex: 0),
+      floatingActionButton: Row(
+        // NEW: two FABs side by side
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FloatingActionButton(
+            heroTag: 'ai_fab', // NEW: required, multiple FABs need unique heroTags
+            backgroundColor: Colors.white,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AiInsightsScreen()),
+              );
+            },
+            child: const Icon(Icons.auto_awesome, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          FloatingActionButton(
+            heroTag: 'add_fab', // NEW
+            backgroundColor: AppColors.primary,
+            onPressed: () => _showActionSheet(context),
+            child: const Icon(Icons.add, color: Colors.white),
+          ),
+        ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(
-          bottom: 24,
-        ), // was 100, no more pinned action bar to clear
+        padding: const EdgeInsets.only(bottom: 24),
         child: Column(
           children: [
             // blue header card
@@ -261,8 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Expense',
-                                    amount: provider.outgoingTotal
-                                        .toStringAsFixed(2),
+                                    amount: provider.outgoingTotal.toStringAsFixed(2),
                                     isIncome: false,
                                   ),
                                 ),
@@ -270,8 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Expanded(
                                   child: _buildStatChip(
                                     label: 'Income',
-                                    amount: provider.incomeTotal
-                                        .toStringAsFixed(2),
+                                    amount: provider.incomeTotal.toStringAsFixed(2),
                                     isIncome: true,
                                   ),
                                 ),
@@ -314,12 +326,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (_) => const OverviewScreen(),
-                        ),
+                        MaterialPageRoute(builder: (_) => const OverviewScreen()),
                       );
                     },
-                    child: AbsorbPointer(child: const WeeklySpendingChart()),
+                    child: AbsorbPointer(
+                      child: const WeeklySpendingChart(),
+                    ),
                   ),
                 ],
               ),
@@ -338,6 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             const SizedBox(height: 24),
+
             RecentTransactions(),
           ],
         ),
@@ -429,7 +442,10 @@ Widget _buildActionButton({
               ),
               Text(
                 sublabel,
-                style: const TextStyle(fontSize: 10, color: AppColors.textGrey),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textGrey,
+                ),
               ),
             ],
           ),
