@@ -9,7 +9,7 @@ import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/screens/ai_insights_screen.dart'; 
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/service/socket_io.dart';
-import 'package:fintrack_flutter/state_object/analysis_state.dart';
+import 'package:fintrack_flutter/state_object/insight_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/goal_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await context.read<GoalState>().init();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async{
-      await context.read<AnalysisState>().init();
+      await context.read<InsightState>().init();
     });
   }
 

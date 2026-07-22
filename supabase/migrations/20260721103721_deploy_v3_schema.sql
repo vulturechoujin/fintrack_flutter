@@ -1,6 +1,6 @@
 CREATE OR REPLACE FUNCTION upsert_bank_account(
     appaccountid UUID,
-    bankname,
+    bankname VARCHAR,
     accountnumber VARCHAR,
     balance DECIMAL(12,2),
     lastupdatedAt TIMESTAMP
@@ -35,3 +35,6 @@ $$;
 
 ALTER TABLE "Goal"
 ADD COLUMN "colorHex" VARCHAR(10);
+
+ALTER TABLE "Notification"
+ALTER COLUMN "notificationType" TYPE VARCHAR(50);

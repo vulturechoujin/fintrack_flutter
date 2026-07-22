@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/utils/base_screen.dart';
@@ -18,7 +22,7 @@ class AiInsightsScreen extends StatefulWidget {
 class _AiInsightsScreenState extends State<AiInsightsScreen> {
   bool _isLoading = false;
   DateTime? _lastRunAt;
-  List<AiInsightSection>? _insights;
+  List<Insight> _insights=[];
 
   // TODO: Replace with POST /ai/insights — send user's transactions + goals,
   // expect back a structured response (list of {label, content} sections)
@@ -26,25 +30,18 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
   Future<void> _generateInsights() async {
     setState(() => _isLoading = true);
 
-    await Future.delayed(const Duration(seconds: 2)); // TODO: real Gemini call
-
+    await Future.delayed(const Duration(seconds: 2));
+    try{ // TODO: real Gemini call
+    var response = await BaseClient().get('/ai/insight');
+    var insightInJson = jsonDecode(response) as Map<String,dynamic>;
+    var insight = Insight.fromJson(insightInJson);
+    _insights.add(insight);
+    }catch(err){
+      print(err);
+    }
     setState(() {
       _isLoading = false;
       _lastRunAt = DateTime.now();
-      _insights = const [
-        AiInsightSection(
-          label: 'Spending pattern',
-          content: 'Food and dining made up 34% of spending this month, up from 22% last month, mostly driven by weekday lunches near campus.',
-        ),
-        AiInsightSection(
-          label: 'Goal progress',
-          content: 'Emergency fund growth has slowed over the past three weeks. At the current pace it will miss its target date by about two months.',
-        ),
-        AiInsightSection(
-          label: 'Suggestion',
-          content: 'Shifting 10% of the dining budget toward the emergency fund would bring it back on track without a big lifestyle change.',
-        ),
-      ];
     });
   }
 
@@ -129,11 +126,11 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
               children: [
                 for (final section in _insights!) ...[
                   Text(
-                    section.label.toUpperCase(),
+                    section.category.toUpperCase(),
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textGrey, letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 8),
-                  Text(section.content, style: const TextStyle(fontSize: 13, color: Color(0xFF374151), height: 1.6)),
+                  Text(section.insightContent, style: const TextStyle(fontSize: 13, color: Color(0xFF374151), height: 1.6)),
                   const SizedBox(height: 16),
                 ],
                 Center(

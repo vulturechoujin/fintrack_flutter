@@ -103,7 +103,7 @@ def init_frontend(app):
     #                 summary = schema.CategorySummary.from_json(item)
     #                 previous_total = previous_category_expense.get(summary.category)
     #                 if previous_total is not None and previous_total != 0:
-    #                     summary.monthOverMonthChange = Decimal (float(summary.total) - previous_total / previous_total)
+    #                     summary.monthOverMonthChange = Decimal (summary.total/previous.total)
     #                 else:
     #                     summary.monthOverMonthChange = Decimal("0.00")
     #                 category_summary_this_month.append(summary)
@@ -209,14 +209,18 @@ def init_frontend(app):
         except Exception as exc:
             print(exc)
             return {"message": "failed"}
-    @app.get("/insight")
-    def getAiInsight(start_date:str,end_date:str,x_user_id:str = Header(None)):
-        listOfNotification = database.getNotificationFromDatabase(True,x_user_id,start_date,end_date)
-        listOfNotificationInString = ' '.join(json.dump(notificationInJson) for notificationInJson in listOfNotification)
-        print(listOfNotificationInString)
-        # gemini_response = gemini_query.query_json_spending_analysis(listOfInsightInString)
-        # new_insight = schema.Insight("",x_user_id,)
-        return listOfNotificationInString
+    @app.get("/ai/insight")
+    def getAiInsight(x_user_id:str = Header(None)):
+        try:
+            listOfNotifications = fin_alert.spending_alert(x_user_id)
+            listOfNotificationInString = "\n".join(
+        f"The user has received a warning in {notification.notificationTitle}. Details: {notification.notificationMessage} times from 1$"
+        for notification in listOfNotifications)
+            gemini_response = gemini_query.query_json_spending_analysis(listOfNotificationInString)
+            new_insight = schema.Insight(appAccountId=x_user_id,category='Suggestion',insightContent=gemini_response)
+            return new_insight
+        except Exception:
+            traceback.print_exc()
     @app.websocket('/ws')
     async def accept_connection(websocket:WebSocket):
         try:

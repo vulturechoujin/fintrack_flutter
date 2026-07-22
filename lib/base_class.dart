@@ -107,6 +107,8 @@ class AppNotification{
   Map<String, dynamic> toJson() => _$AppNotificationToJson(this);
   static const jsonSchema = _$AppNotificationJsonSchema;
 }
+
+
 @JsonSerializable(createJsonSchema: true)
 class Goal {
   final String? goalId;
@@ -169,4 +171,22 @@ class Goal {
       goalCreatedAt: goalCreatedAt
     );
   }
+}
+
+@JsonSerializable(createJsonSchema: true)
+class Insight{
+  final String? insightId;
+  final String? appAccountId;
+  final String category;
+  final String insightContent;
+  final DateTime insightCreatedAt;
+  Insight({this.insightId,
+  this.appAccountId,
+  required this.category,
+  required this.insightContent,
+  required this.insightCreatedAt,
+});
+  factory Insight.fromJson(Map<String, dynamic> json) => _$InsightFromJson(json);
+  Map<String, dynamic> toJson() => _$InsightToJson(this);
+  static const jsonSchema = _$InsightJsonSchema;
 }

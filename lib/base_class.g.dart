@@ -254,3 +254,32 @@ const _$GoalJsonSchema = {
     'goalCreatedAt',
   ],
 };
+
+Insight _$InsightFromJson(Map<String, dynamic> json) => Insight(
+  insightId: json['insightId'] as String?,
+  appAccountId: json['appAccountId'] as String?,
+  category: json['category'] as String,
+  insightContent: json['insightContent'] as String,
+  insightCreatedAt: DateTime.parse(json['insightCreatedAt'] as String),
+);
+
+Map<String, dynamic> _$InsightToJson(Insight instance) => <String, dynamic>{
+  'insightId': instance.insightId,
+  'appAccountId': instance.appAccountId,
+  'category': instance.category,
+  'insightContent': instance.insightContent,
+  'insightCreatedAt': instance.insightCreatedAt.toIso8601String(),
+};
+
+const _$InsightJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'insightId': {'type': 'string'},
+    'appAccountId': {'type': 'string'},
+    'category': {'type': 'string'},
+    'insightContent': {'type': 'string'},
+    'insightCreatedAt': {'type': 'string', 'format': 'date-time'},
+  },
+  'required': ['category', 'insightContent', 'insightCreatedAt'],
+};

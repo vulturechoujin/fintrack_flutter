@@ -16,13 +16,11 @@ def upload_transaction_and_bank_to_dabase(data:dict[str,list],app_account_id,fil
     closing_balance = data['closing_balance']
     merchant_df = categorize(merchant_df)
     bank_account_id = str(uuid.uuid4())
-    supabase.table('BankAccount').upsert({
-        "bankAccountId": bank_account_id,
-        "appAccountId": app_account_id,
-        "accountNumber": account_number,
-        "balance": closing_balance,
-        "lastUpdatedAt":statement_end_date,
-    }).execute()
+    (supabase.rpc("upsert_bank_account",{"appaccountid":app_account_id,
+                                         "bankname":'OCBC',
+                                         'accountnumber':account_number,
+                                         "balance":closing_balance,
+                                         "lastupdatedat":statement_start_date}))
     supabase.table('Statement').upsert({
         "bankAccountId": bank_account_id,
         "statementStartDate": statement_start_date.isoformat(),

@@ -251,15 +251,15 @@ def getNotificationFromDatabase(isForInsight:bool,appAccountId,start_date ="",en
         else:
             response = (supabase.table("Notification")
                         .select("*")
-                        .gte("notificationCreatedAt")
-                        .lte("notificationCreatedAt")
+                        .gte("notificationCreatedAt",start_date)
+                        .lte("notificationCreatedAt",end_date)
                         .order('notificationCreatedAt',desc=False)
                         .eq("appAccountId", appAccountId)
                         .execute())
     else:
         if(start_date == "" and end_date==""):
             response = (supabase.table("Notification")
-            .select("notificationType","notificationTitle","notificationMessage","notificationCreatedAt")
+            .select('*')
             .eq("appAccountId", appAccountId)
             .execute())
         
@@ -282,7 +282,6 @@ def storeNotificationToDatabase(appAccountId,notification:schema.Notification):
                         "notificationTitle":notification.notificationTitle,
                         "notificationMessage":notification.notificationMessage,
                     })
-                    .eq("appAccountId", appAccountId)
                     .execute())
         return response.data
     except Exception:

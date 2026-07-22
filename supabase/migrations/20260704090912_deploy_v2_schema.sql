@@ -2,7 +2,7 @@
     CREATE TABLE IF NOT EXISTS "Notification" (
         "notificationId" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         "appAccountId" UUID NOT NULL,
-        "notificationType" UUID NOT NULL,
+        "notificationType" VARCHAR(50) NOT NULL,
         "notificationTitle" VARCHAR(120) NOT NULL,
         "notificationMessage" TEXT NOT NULL,
         "notificationIsRead" BOOLEAN DEFAULT TRUE,
