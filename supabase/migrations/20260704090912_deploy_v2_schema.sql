@@ -42,7 +42,6 @@ ON "Notification"("notificationCreatedAt" DESC);
 CREATE INDEX idx_goal_appAccountId ON "Goal"("appAccountId");
 -- Create a function to update balance when upserting bank account records
 CREATE OR REPLACE FUNCTION upsert_bank_account(
-    bankaccountid UUID,
     appaccountid UUID,
     accountnumber VARCHAR,
     balance DECIMAL(12,2),

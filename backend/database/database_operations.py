@@ -3,6 +3,7 @@ from database.database import supabase
 from datetime import date
 import schema.class_schema as schema
 from datetime import datetime
+import traceback
 # Get account balance from BankAccount table
 def getAccountBalanceFromDatabase(appAccountId):
     response = (supabase.table("BankAccount")
@@ -41,8 +42,8 @@ def getTransactionInRange(appAccountId, start_date: str, end_date: str,limit:int
         response = (supabase.table("Transaction")
             .select("*")
             .eq("appAccountId", appAccountId)
-            .gte("transferDate",datetime.fromisoformat(start_date))
-            .lte("transferDate", datetime.fromisoformat(end_date))
+            .gte("transferDate",start_date)
+            .lte("transferDate", end_date)
             .order('transferDate',desc=True)
             .execute())
     return response.data
@@ -128,20 +129,20 @@ def getTransactionWithCategorizationMonthly(appAccountId, month, year):
     return response.data
 
 # Get income and outgoing arrays for a date range
-def getIncomeOutgoingArray(appAccountId, start_date, end_date):
+def getIncomeOutgoingArray(appAccountId, start_date:date, end_date:date):
     income = (supabase.table("Transaction")
               .select("transferAmount")
               .eq("appAccountId", appAccountId)
-              .gte("transferDate", start_date)
-              .lt("transferDate", end_date)
+              .gte("transferDate", start_date.isoformat())
+              .lt("transferDate", end_date.isoformat())
               .gt("transferAmount", 0)
               .order("transferDate", desc=True)
               .execute()).data
     outgoing = (supabase.table("Transaction")
                 .select("transferAmount")
                 .eq("appAccountId", appAccountId)
-                .gte("transferDate", start_date)
-                .lt("transferDate", end_date)
+                .gte("transferDate", start_date.isoformat())
+                .lt("transferDate", end_date.isoformat())
                 .lt("transferAmount", 0)
                 .order("transferDate", desc=True)
                 .execute()).data
@@ -221,14 +222,14 @@ def addCurrentAmountToGoal(goalId,appAccountId,amountAdded:float):
 def addNewGoal(appAccountId,newGoal:schema.Goal):
     try:
         supabase.table("Goal").upsert({
-          "goalId":newGoal.goalId,
           "appAccountId":appAccountId,
           "goalName":newGoal.goalName,
           "targetAmount":newGoal.targetAmount,
           "currentAmount":newGoal.currentAmount,
+          "targetDate":newGoal.targetDate.isoformat()
         }).execute()
     except Exception:
-        print(Exception)
+        traceback.print_exc()
 # Delete current goal
 def deleteGoalFromDatabase(goal_id):
     try:
@@ -237,7 +238,7 @@ def deleteGoalFromDatabase(goal_id):
          .eq("goalId",goal_id)
          .execute())
     except Exception:
-        print(Exception)
+        traceback.print_exc()
 
 # Get Notification from datbase
 def getNotificationFromDatabase(isForInsight:bool,appAccountId,start_date ="",end_date = ""):
@@ -273,17 +274,19 @@ def getNotificationFromDatabase(isForInsight:bool,appAccountId,start_date ="",en
     return response.data
 # Store Notification from database
 def storeNotificationToDatabase(appAccountId,notification:schema.Notification):
-    response = (supabase.table("Notification")
-                .upsert({
-                    "appAccountId":notification.appAccountId,
-                    "notificationType":notification.notificationType,
-                    "notificationTitle":notification.notificationTitle,
-                    "notificationMessage":notification.notificationMessage,
-                })
-                .eq("appAccountId", appAccountId)
-                .execute())
-    return response.data
-
+    try:
+        response = (supabase.table("Notification")
+                    .upsert({
+                        "appAccountId":appAccountId,
+                        "notificationType":notification.notificationType,
+                        "notificationTitle":notification.notificationTitle,
+                        "notificationMessage":notification.notificationMessage,
+                    })
+                    .eq("appAccountId", appAccountId)
+                    .execute())
+        return response.data
+    except Exception:
+        traceback.print_exc()
 
 def markAllNotifications(appAccountId):
     try:

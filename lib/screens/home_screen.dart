@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:fintrack_flutter/base_class.dart';
 import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
@@ -35,16 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     socket.connect();
-    socket.notificationStream.listen((data) {
-      try{
-        AppNotification newNotification = AppNotification.fromJson(data);
-        NotificationService.showSimpleNotification(newNotification);
-      }catch(err){
-        print(err);
-      }
-    });
-    //TODO: Remove this in production
-    NotificationService.showSimpleNotificationTest();
     super.initState();
       WidgetsBinding.instance.addPostFrameCallback((_) async{
       await context.read<CashState>().init();

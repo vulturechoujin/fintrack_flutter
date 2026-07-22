@@ -1,6 +1,6 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
 import 'package:fintrack_flutter/utils/goals/add_money.dart';
 
 class GoalCard extends StatelessWidget {
@@ -25,7 +25,7 @@ class GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _parseColor(goal.colorHex);
+    final color = _parseColor(goal.colorHex??'#155DFC');
     final percent = (goal.progress * 100).toStringAsFixed(0);
 
     return GestureDetector(

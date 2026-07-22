@@ -1,6 +1,6 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
 import 'package:fintrack_flutter/utils/goals/goal_row_card.dart';
 import 'package:fintrack_flutter/screens/goals_screen.dart';
 

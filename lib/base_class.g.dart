@@ -210,3 +210,47 @@ const _$AppNotificationJsonSchema = {
     'notificationCreatedAt',
   ],
 };
+
+Goal _$GoalFromJson(Map<String, dynamic> json) => Goal(
+  goalId: json['goalId'] as String?,
+  appAccountId: json['appAccountId'] as String?,
+  goalName: json['goalName'] as String,
+  colorHex: json['colorHex'] as String?,
+  targetAmount: (json['targetAmount'] as num).toDouble(),
+  currentAmount: (json['currentAmount'] as num).toDouble(),
+  targetDate: DateTime.parse(json['targetDate'] as String),
+  goalCreatedAt: DateTime.parse(json['goalCreatedAt'] as String),
+);
+
+Map<String, dynamic> _$GoalToJson(Goal instance) => <String, dynamic>{
+  'goalId': instance.goalId,
+  'appAccountId': instance.appAccountId,
+  'goalName': instance.goalName,
+  'colorHex': instance.colorHex,
+  'targetAmount': instance.targetAmount,
+  'currentAmount': instance.currentAmount,
+  'targetDate': instance.targetDate.toIso8601String(),
+  'goalCreatedAt': instance.goalCreatedAt.toIso8601String(),
+};
+
+const _$GoalJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'goalId': {'type': 'string'},
+    'appAccountId': {'type': 'string'},
+    'goalName': {'type': 'string'},
+    'colorHex': {'type': 'string'},
+    'targetAmount': {'type': 'number'},
+    'currentAmount': {'type': 'number'},
+    'targetDate': {'type': 'string', 'format': 'date-time'},
+    'goalCreatedAt': {'type': 'string', 'format': 'date-time'},
+  },
+  'required': [
+    'goalName',
+    'targetAmount',
+    'currentAmount',
+    'targetDate',
+    'goalCreatedAt',
+  ],
+};

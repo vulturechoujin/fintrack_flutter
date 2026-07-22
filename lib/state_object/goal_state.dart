@@ -1,26 +1,23 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
 import 'package:fintrack_flutter/utils/goals/create_goal_modal.dart';
 import 'package:provider/provider.dart';
 
-Future<List<Goal>> getGoal() async {
-  try {
-    final listOfGoalInJson = await BaseClient().get('/goal');
-    if (listOfGoalInJson == null) {
+Future<dynamic> getGoal() async {
+    var  response = await BaseClient().get('/goals').catchError((err){
+      throw err;
+    });
+    if (response == null) {
       throw HttpException('No response received');
     }
-
-    return listOfGoalInJson
-        .map((item) => Goal.fromJson(item as Map<String, dynamic>))
-        .toList();
-  } catch (e) {
-    debugPrint('Failed to load goals: $e');
-    return [];
-  }
+    var listOfGoalInJson = jsonDecode(response) as List<dynamic>;
+    var listOfGoals = listOfGoalInJson.map((json)=>Goal.fromJson(json)).toList();
+    return listOfGoals;
 }
 
 class GoalState extends ChangeNotifier {
@@ -30,9 +27,9 @@ class GoalState extends ChangeNotifier {
   Future<void> loadGoal() async {
     isLoading = true;
     notifyListeners();
-
     try {
-      listOfGoals = await getGoal();
+      var response = await getGoal();
+      listOfGoals = response;
     } catch (e) {
       listOfGoals = [];
       debugPrint('Error loading goals: $e');
@@ -63,9 +60,8 @@ class GoalState extends ChangeNotifier {
       return g.copyWith(currentAmount: g.currentAmount + amount);
     }).toList();
     notifyListeners();
-
     try {
-      BaseClient().patch('/v1/goals/$goalId', {'amount':amount});
+      BaseClient().patch('/goals/$goalId', {'amount':amount});
     } catch (e) {
       listOfGoals = previousGoals;
       notifyListeners();
@@ -89,10 +85,8 @@ class GoalState extends ChangeNotifier {
       }
     } else {
       final tempGoal = Goal(
-        goalId: DateTime.now().millisecondsSinceEpoch.toString(),
-        appAccountId: 'u1',
         goalName: draft.goalName,
-        colorHex: draft.colorHex,
+        colorHex: '#155DFC',
         targetAmount: draft.targetAmount,
         currentAmount: draft.currentAmount,
         targetDate: draft.targetDate,
@@ -100,9 +94,10 @@ class GoalState extends ChangeNotifier {
       );
       listOfGoals = [...listOfGoals, tempGoal];
       notifyListeners();
-
       try {
-        BaseClient().post('/v1/goals',tempGoal);
+        BaseClient().post('/goals',tempGoal);
+        await refresh();
+        notifyListeners();
       } catch (e) {
         listOfGoals = listOfGoals.where((g) => g.goalId != tempGoal.goalId).toList();
         notifyListeners();
@@ -113,10 +108,10 @@ class GoalState extends ChangeNotifier {
   Future<void> handleDeleteGoal(String goalId) async {
     final previousGoals = List<Goal>.from(listOfGoals);
     listOfGoals = listOfGoals.where((g) => g.goalId != goalId).toList();
-    notifyListeners();
-
     try {
-      BaseClient().delete('goals/$goalId');
+      await BaseClient().delete('/goals/$goalId');
+      await refresh();
+      notifyListeners();
     } catch (e) {
       listOfGoals = previousGoals;
       notifyListeners();
@@ -132,10 +127,11 @@ class GoalState extends ChangeNotifier {
       barrierColor: Colors.transparent,
       pageBuilder: (_, __, ___) => CreateGoalModal(
         goal: goal,
-        usedColors: listOfGoals.map((g) => g.colorHex).toList(),
+        usedColors: listOfGoals.map((g) => g.colorHex??'#155DFC').toList(),
         onSave: handleSaveGoal,
         onDelete: handleDeleteGoal,
       ),
+
     );
   }
 }

@@ -166,7 +166,6 @@ Map<String, List<double>> splitAmountMonthInCategory(List<Transaction> data) {
     }
     List<double> groupAmountIntoWeeks = splitTransferAmountIntoWeeks(data);
     groupAmountWeeklyInCategory[category] = groupAmountIntoWeeks;
-    print(groupAmountWeeklyInCategory);
   }
   final categoryKey = [
     'Food & Dining',
@@ -230,7 +229,6 @@ class TransactionState extends ChangeNotifier {
         (err) => throw (err),
       );
       transactionGroupMonthly[today] = response;
-      print(transactionGroupMonthly[today]);
     } catch (err) {
       print(err);
     }
@@ -241,7 +239,6 @@ class TransactionState extends ChangeNotifier {
     try {
       var response = await getTransaction();
       transaction = response;
-      
     } catch (err) {
       print(err);
     }
@@ -321,7 +318,7 @@ class TransactionState extends ChangeNotifier {
 
   Future<void> addTransaction(Transaction newTransaction) async {
     // Save to backend/database
-    BaseClient().post('/transaction/new', newTransaction.toJson());
+    BaseClient().post('/transaction', newTransaction.toJson());
     refresh();
     notifyListeners();
   }

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/base_class.dart';
 
@@ -11,16 +13,17 @@ Future<List<AppNotification>> getNotification() async {
   if (response == null) throw HttpException('An error has happen');
 
   final jsonNotificationData = jsonDecode(response) as List<dynamic>;
-  return List<AppNotification>.from(
-    jsonNotificationData.map((json) => AppNotification.fromJson(json)),
-  );
+  final notificationList = jsonNotificationData
+      .map((json) => AppNotification.fromJson(json))
+      .toList();
+  return notificationList;
 }
 
 class AppNotificationState extends ChangeNotifier {
   bool isLoading = false;
   List<AppNotification> listOfNotification = [];
   String selectedFilter = 'All';
-
+  final socket = socketService;
   static const List<String> filters = ['All', 'Spending', 'Goals', 'Alerts'];
 
   int countFor(String filter) {
@@ -30,17 +33,22 @@ class AppNotificationState extends ChangeNotifier {
 
   List<AppNotification> get filtered {
     if (selectedFilter == 'All') return listOfNotification;
-    return listOfNotification.where((n) => n.notificationType == selectedFilter).toList();
+    return listOfNotification
+        .where((n) => n.notificationType == selectedFilter)
+        .toList();
   }
 
   Map<String, List<AppNotification>> get grouped {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-
     final groups = <String, List<AppNotification>>{};
     for (final n in filtered) {
-      final date = DateTime(n.notificationCreatedAt.year, n.notificationCreatedAt.month, n.notificationCreatedAt.day);
+      final date = DateTime(
+        n.notificationCreatedAt.year,
+        n.notificationCreatedAt.month,
+        n.notificationCreatedAt.day,
+      );
       final String label;
       if (date == today) {
         label = 'Today';
@@ -53,6 +61,8 @@ class AppNotificationState extends ChangeNotifier {
     }
     return groups;
   }
+
+  Future<void> refresh() async => loadNotification();
 
   void setSelectedFilter(String filter) {
     selectedFilter = filter;
@@ -93,6 +103,26 @@ class AppNotificationState extends ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  void startSync() {
+    isLoading = true;
+
+    socket.notificationStream.listen((data) {
+      try {
+        var notificationsInJson = data as List<dynamic>;
+        List<AppNotification> notificationList = notificationsInJson
+            .map((json) => AppNotification.fromJson(json))
+            .toList();
+        for (AppNotification newNotification in notificationList) {
+          NotificationService.showSimpleNotification(newNotification);
+        }
+        refresh();
+        notifyListeners();
+      } catch (err) {
+        print(err);
+      }
+    });
   }
 
   void clearAll() {

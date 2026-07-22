@@ -16,6 +16,7 @@ class BottomNavBar extends StatelessWidget {
     _NavItem(icon: Icons.home_rounded, label: 'Home'),
     _NavItem(icon: Icons.receipt_long_rounded, label: 'Transactions'),
     _NavItem(icon: Icons.category_rounded, label: 'Categories'),
+    _NavItem(icon: Icons.pie_chart_rounded, label: 'Overview'),
     _NavItem(icon: Icons.flag_rounded, label: 'Goals'),
     _NavItem(icon: Icons.notifications_rounded, label: 'Alerts'), 
   ];

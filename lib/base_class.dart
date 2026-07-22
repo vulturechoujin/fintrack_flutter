@@ -107,5 +107,66 @@ class AppNotification{
   Map<String, dynamic> toJson() => _$AppNotificationToJson(this);
   static const jsonSchema = _$AppNotificationJsonSchema;
 }
+@JsonSerializable(createJsonSchema: true)
+class Goal {
+  final String? goalId;
+  final String? appAccountId;
+  final String goalName;
+  final String? colorHex; // e.g. '#155DFC' — stored as string for JSON/Supabase persistence
+  final double targetAmount;
+  final double currentAmount;
+  final DateTime targetDate;
+  final DateTime goalCreatedAt;
 
+  const Goal({
+    this.goalId,
+    this.appAccountId,
+    required this.goalName,
+    this.colorHex,
+    required this.targetAmount,
+    required this.currentAmount,
+    required this.targetDate,
+    required this.goalCreatedAt,
+  });
+  factory Goal.fromJson(Map<String, dynamic> json) => _$GoalFromJson(json);
+  Map<String, dynamic> toJson() => _$GoalToJson(this);
+  static const jsonSchema = _$GoalJsonSchema;
 
+  double get progress =>
+      targetAmount <= 0 ? 0 : (currentAmount / targetAmount).clamp(0, 1);
+
+  double get remainingAmount => (targetAmount - currentAmount).clamp(0, double.infinity);
+
+  int get daysRemaining => targetDate.difference(DateTime.now()).inDays;
+
+  /// Suggested monthly contribution to hit targetAmount by targetDate.
+  /// Returns null if the target date has already passed.
+  double? get suggestedMonthlyContribution {
+    final monthsLeft = _monthsBetween(DateTime.now(), targetDate);
+    if (monthsLeft <= 0) return null;
+    return remainingAmount / monthsLeft;
+  }
+
+  int _monthsBetween(DateTime from, DateTime to) {
+    return (to.year - from.year) * 12 + (to.month - from.month);
+  }
+
+  Goal copyWith({
+    String? name,
+    String? colorHex,
+    double? targetAmount,
+    double? currentAmount,
+    DateTime? targetDate,
+  }) {
+    return Goal(
+      goalId: goalId,
+      appAccountId: appAccountId,
+      goalName: name ?? goalName,
+      colorHex: colorHex ?? this.colorHex,
+      targetAmount: targetAmount ?? this.targetAmount,
+      currentAmount: currentAmount ?? this.currentAmount,
+      targetDate: targetDate ?? this.targetDate,
+      goalCreatedAt: goalCreatedAt
+    );
+  }
+}

@@ -1,5 +1,5 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
 import 'package:fintrack_flutter/utils/blue_header_child_cards.dart';
 
 /// Aggregate "Total Saved" card for the Goals screen header.

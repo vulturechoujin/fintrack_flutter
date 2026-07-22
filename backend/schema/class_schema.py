@@ -116,11 +116,11 @@ class Notification(BaseModel):
 
     notificationId: UUID | None = None
     appAccountId: UUID | None = None
-    notificationType: UUID | None = None
+    notificationType: str | None = None
     notificationTitle: str | None = None
     notificationMessage: str | None = None
-    notificationIsRead: bool | None = None
-    notificationCreatedAt: datetime | None = None
+    notificationIsRead: bool | None = False
+    notificationCreatedAt: date | None = None
 
     @classmethod
     def from_json(cls, data: dict) -> "Notification":
@@ -136,8 +136,8 @@ class Goal(BaseModel):
     goalId: UUID | None = None
     appAccountId: UUID | None = None
     goalName: str | None = None
-    targetAmount: Decimal = Decimal("0.00")
-    currentAmount: Decimal = Decimal("0.00")
+    targetAmount: float|None = 0.0
+    currentAmount: float | None = 0.0
     targetDate: date | None = None
     levelImportance: int | None = None
     goalCreatedAt: datetime | None = None

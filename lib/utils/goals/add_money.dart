@@ -1,6 +1,6 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
 
 /// Quick "add money" bottom sheet, triggered from the + icon on a GoalCard.
 /// Call via showModalBottomSheet — see goal_card.dart usage.
