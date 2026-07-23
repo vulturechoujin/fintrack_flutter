@@ -8,7 +8,6 @@ import 'package:fintrack_flutter/utils/goals/goal_row_card.dart';
 
 class GoalsScreen extends StatelessWidget {
   const GoalsScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Consumer2<CashState, GoalState>(
@@ -31,7 +30,7 @@ class GoalsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withValues(alpha:0.05),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -70,7 +69,7 @@ class GoalsScreen extends StatelessWidget {
                   GoalCard(
                     goal: goal,
                     onTap: () => goalState.openCreateGoalModal(context, goal: goal),
-                    onAddMoney: (amount) => goalState.handleAddMoney(context, goal.goalId, amount),
+                    onAddMoney: (amount) => goalState.handleAddMoney(context, goal.goalId!, amount),
                   ),
                   const SizedBox(height: 12),
                 ],

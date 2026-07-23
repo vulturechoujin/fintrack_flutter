@@ -1,4 +1,3 @@
-import 'package:fintrack_flutter/state_object/analysis_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +53,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       currentTabIndex: 2, // NEW: Show bottom nav bar with "Categories" selected
       headerSummaryCard: Consumer2<TransactionState,CashState>(builder: (context,transactionProvider,cashProvider,child){
         return CategoryHeaderCard(
-        categories: transactionProvider.transactionGroup,
+        categories: transactionProvider.transactionGroupMonthly[_selectedMonth]??[],
         totalBudget: cashProvider.balance,
       );
       }),
@@ -73,7 +72,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha:0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -101,7 +100,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha:0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -118,23 +117,37 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ),
         const SizedBox(height: 16),
         //Category rows — emoji derived from categoryEmojis map
-        Consumer2<TransactionState,AnalysisState>(builder:(context,transactionProvider,analysisProvider,child){
-          return transactionProvider.isLoading?CircularProgressIndicator():
+        Consumer<TransactionState>(builder:(context,provider,child){
+          if(provider.transactionGroupMonthly[_selectedMonth] == null){
+            provider.loadTransactionInGroupMonthly(_selectedMonth);
+          }
+          if(provider.groupTransactionCategoryWeekly[_selectedMonth] == null){
+            provider.loadTransactionMonthly(_selectedMonth);
+          }
+          //TODO: Change the text to either indicates transaction loading or clearly no transaction
+          return provider.transactionGroupMonthly[_selectedMonth] == null?CircularProgressIndicator():
+                  (provider.transactionGroupMonthly[_selectedMonth]!.isEmpty)?Text(
+                                    'No transactions yet - Parse your pdf or create one.',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey,
+                                    )
+                  ):
                   ListView.separated(
-                      itemCount: transactionProvider.transaction.length,
+                      itemCount: provider.transactionGroupMonthly[_selectedMonth]!.length,
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       physics: const NeverScrollableScrollPhysics(),
                       separatorBuilder: (BuildContext context, int index) => const SizedBox(height:12,),
                       itemBuilder: (context, index) {
-                        final currentCategory = transactionProvider.transactionGroup[index];
+                        final currentCategory = provider.transactionGroupMonthly[_selectedMonth]![index];
                         return       CategoryRowCard(
                               emoji: categoryEmojis[currentCategory.category] ?? '📦',
                               categoryName: currentCategory.category,
                               transactionCount: (currentCategory.numTransactions),
                               totalSpent: currentCategory.total,
-                              monthOverMonthChange: double.parse(currentCategory.monthOverMonthChange!),
-                              monthlyTrend: analysisProvider.groupTransactionCategoryWeekly[currentCategory.category]!,
+                              monthOverMonthChange: double.parse(currentCategory.monthOverMonthChange),
+                              monthlyTrend:provider.groupTransactionCategoryWeekly[_selectedMonth]![currentCategory.category]??[0.0,0.0,0.0,0.0],
                               );
                         },
                       );

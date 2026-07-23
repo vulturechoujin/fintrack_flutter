@@ -2,40 +2,42 @@ from datetime import date, timedelta
 from typing import Any
 import database.database_operations as database
 import json
-from schema.class_schema import Notification
+from schema.class_schema import Notification,CategorySummary
+from decimal import Decimal
+import traceback
 def over_spending_pattern(app_account_id: str | None = None) -> dict[str, Any] | None:
-    new_notification = None
-    today = date.today()
-    list_of_transaction_summary = database.getTransactionWithCategorizationMonthly(app_account_id,today.month,today.year)
-    for item in list_of_transaction_summary or []:
-        month_over_month_change = getattr(item, "monthOverMonthChange", None)
+    try:
+        new_notification = None
+        today = date.today()
         start_of_this_month = today.replace(day=1)
-        end_of_this_month = today
-        start_of_last_month = (start_of_this_month - timedelta(days=1)).replace(day=1)
         end_of_last_month = start_of_this_month - timedelta(days=1)
-
-        if month_over_month_change is None:
-            continue
-        if float(month_over_month_change) > 0.3:
-            today = date.today()
-            start_of_this_month = today.replace(day=1)
-            end_of_this_month = today
-            start_of_last_month = (start_of_this_month - timedelta(days=1)).replace(day=1)
-            end_of_last_month = start_of_this_month - timedelta(days=1)
-            warning_message = f"You have overspent more than last month on {getattr(item, 'category', None)} about {month_over_month_change}"
-            last_month_total = database.getTotalTransferAmountInRange(
-                app_account_id,
-                start_of_last_month.isoformat(),
-                end_of_last_month.isoformat(),
-            )
-            this_month_total = database.getTotalTransferAmountInRange(
-                app_account_id,
-                start_of_this_month.isoformat(),
-                end_of_this_month.isoformat(),
-            )
-            new_notification = Notification("","","overspending","Overspending expense",getattr(item, "category", None),warning_message)
-    return new_notification
-
+        list_of_transaction_summary_this_month = database.getTransactionWithCategorizationMonthly(app_account_id,today.month,today.year)
+        list_of_transaction_summary_last_month = database.getTransactionWithCategorizationMonthly(app_account_id,end_of_last_month.month,end_of_last_month.year)            
+        spending_category_last_month = {}
+        spending_category_this_month = {}
+        for transaction_summary in list_of_transaction_summary_last_month:
+            spending_category_last_month[transaction_summary.get('category')] = transaction_summary.get('total')
+        
+        
+        for transaction_summary in list_of_transaction_summary_last_month:
+            spending_category_this_month[transaction_summary.get('category')] = transaction_summary.get('total')
+        
+        
+        for transaction_summary in list_of_transaction_summary_this_month or []:
+            current_total = transaction_summary.get('total')
+            current_category = transaction_summary.get('category')
+            last_total = spending_category_last_month.get(current_category,None)
+            if(last_total == None):
+                continue
+            month_over_month_change = Decimal (current_total/last_total)
+            if float(month_over_month_change) > 0.3:
+                today = date.today()
+                warning_message = f"You have overspent more than last month on {current_category} about {month_over_month_change} times"
+                new_notification = Notification(notificationType = "Spending",notificationTitle = "Overspending expense",notificationMessage = warning_message,notificationCreatedAt=today)
+            
+        return new_notification
+    except Exception:
+        traceback.print_exc()
 
 def weekend_spike(app_account_id: str | None = None, current_date: date | None = None) -> dict[str, Any] | None:
     new_notification = None
@@ -56,12 +58,12 @@ def weekend_spike(app_account_id: str | None = None, current_date: date | None =
     ratio = weekend_total / weekday_total
     if ratio > 0.65:
         warning_message = f"You spent at {ratio*100} percent in weekend compared to the weekday figure."
-        new_notification = Notification("","","weekend_spike","Weekend Spending",warning_message)
+        new_notification = Notification(notificationType = "Spending",notificationTitle= "Weekend Spike",notificationMessage=warning_message,notificationCreatedAt=today)
     return new_notification
 def impulse_spending(app_account_id:str) -> dict[str, Any] | None:
     today = date.today()
     start_of_this_month = today.replace(day=1)
-    list_of_transactions = database.getTransactionInRange(app_account_id,start_of_this_month,today)
+    list_of_transactions = database.getTransactionInRange(app_account_id,start_of_this_month.isoformat(),today.isoformat())
     small_spending_count = 0
     new_notification = None
     for item in list_of_transactions or []:
@@ -76,13 +78,13 @@ def impulse_spending(app_account_id:str) -> dict[str, Any] | None:
             small_spending_count += 1
     if small_spending_count > 8:
         warning_message = f"You have spent {small_spending_count} transactions under 15$. Beware"
-        new_notification = Notification("","","high_impulse_spending",warning_message)
+        new_notification = Notification(notificationType = "Spending",notificationTitle = "Impulse Spending",notificationMessage = warning_message,notificationCreatedAt=today)
     if small_spending_count > 5:
         warning_message = f"You have spent {small_spending_count} transactions under 15$. Beware"
-        new_notification = Notification("","","low_impulse_spending",warning_message)
+        new_notification = Notification(notificationType="Spending", notificationTitle="Impulse Spending",notificationMessage=warning_message,notificationCreatedAt=today)
     return new_notification
-def spending_alert(app_account_id):
-    list_of_notifications = []
+def spending_alert(app_account_id)->list[Notification]:
+    list_of_notifications:list[Notification] = []
     notification_1 = over_spending_pattern(app_account_id)
     notification_2 = weekend_spike(app_account_id)
     notification_3 = impulse_spending(app_account_id)
@@ -92,4 +94,7 @@ def spending_alert(app_account_id):
         list_of_notifications.append(notification_2)
     if(notification_3 is not None):
         list_of_notifications.append(notification_3)
-    return spending_alert
+    if(len(list_of_notifications)!=0):
+        for new_notification in list_of_notifications:
+            database.storeNotificationToDatabase(app_account_id,new_notification)
+    return list_of_notifications

@@ -3,8 +3,6 @@ import 'package:fintrack_flutter/theme/app_theme.dart';
 import 'package:fintrack_flutter/screens/transactions_screen.dart';
 import 'package:fintrack_flutter/utils/categories/header_childs.dart';
 
-// TODO: replace mock with GET /transactions/recent?limit=5
-// Expected response: [{"merchantName": "...", "category": "...", "amount": 8.50, "isIncome": false}, ...]
 const List<Map<String, dynamic>> _mockRecentTransactions = [
   {'merchantName': 'UTown Starbucks', 'category': 'Food & Dining',    'amount': 8.50,   'isIncome': false},
   {'merchantName': 'Part-time Salary','category': 'Income',           'amount': 450.00, 'isIncome': true},

@@ -123,7 +123,7 @@ const _$CategorySummaryJsonSchema = {
 
 Statement _$StatementFromJson(Map<String, dynamic> json) => Statement(
   statementId: json['statementId'] as String?,
-  bankAccountId: json['bankAccountId'] as String,
+  bankAccountId: json['bankAccountId'] as String?,
   statementStartDate: DateTime.parse(json['statementStartDate'] as String),
   statementEndDate: DateTime.parse(json['statementEndDate'] as String),
   openingBalance: json['openingBalance'] as String,
@@ -167,29 +167,31 @@ const _$StatementJsonSchema = {
   ],
 };
 
-Notice _$NoticeFromJson(Map<String, dynamic> json) => Notice(
-  notificationId: json['notificationId'] as String?,
-  appAccountId: json['appAccountId'] as String?,
-  notificationType: json['notificationType'] as String,
-  notificationMessage: json['notificationMessage'] as String,
-  notificationTitle: json['notificationTitle'] as String,
-  notificationIsRead: json['notificationIsRead'] as bool?,
-  notificationCreatedAt: DateTime.parse(
-    json['notificationCreatedAt'] as String,
-  ),
-);
+AppNotification _$AppNotificationFromJson(Map<String, dynamic> json) =>
+    AppNotification(
+      notificationId: json['notificationId'] as String?,
+      appAccountId: json['appAccountId'] as String?,
+      notificationType: json['notificationType'] as String,
+      notificationMessage: json['notificationMessage'] as String,
+      notificationTitle: json['notificationTitle'] as String,
+      notificationIsRead: json['notificationIsRead'] as bool?,
+      notificationCreatedAt: DateTime.parse(
+        json['notificationCreatedAt'] as String,
+      ),
+    );
 
-Map<String, dynamic> _$NoticeToJson(Notice instance) => <String, dynamic>{
-  'notificationId': instance.notificationId,
-  'appAccountId': instance.appAccountId,
-  'notificationType': instance.notificationType,
-  'notificationTitle': instance.notificationTitle,
-  'notificationMessage': instance.notificationMessage,
-  'notificationIsRead': instance.notificationIsRead,
-  'notificationCreatedAt': instance.notificationCreatedAt.toIso8601String(),
-};
+Map<String, dynamic> _$AppNotificationToJson(AppNotification instance) =>
+    <String, dynamic>{
+      'notificationId': instance.notificationId,
+      'appAccountId': instance.appAccountId,
+      'notificationType': instance.notificationType,
+      'notificationTitle': instance.notificationTitle,
+      'notificationMessage': instance.notificationMessage,
+      'notificationIsRead': instance.notificationIsRead,
+      'notificationCreatedAt': instance.notificationCreatedAt.toIso8601String(),
+    };
 
-const _$NoticeJsonSchema = {
+const _$AppNotificationJsonSchema = {
   r'$schema': 'https://json-schema.org/draft/2020-12/schema',
   'type': 'object',
   'properties': {
@@ -207,4 +209,77 @@ const _$NoticeJsonSchema = {
     'notificationMessage',
     'notificationCreatedAt',
   ],
+};
+
+Goal _$GoalFromJson(Map<String, dynamic> json) => Goal(
+  goalId: json['goalId'] as String?,
+  appAccountId: json['appAccountId'] as String?,
+  goalName: json['goalName'] as String,
+  colorHex: json['colorHex'] as String?,
+  targetAmount: (json['targetAmount'] as num).toDouble(),
+  currentAmount: (json['currentAmount'] as num).toDouble(),
+  targetDate: DateTime.parse(json['targetDate'] as String),
+  goalCreatedAt: DateTime.parse(json['goalCreatedAt'] as String),
+);
+
+Map<String, dynamic> _$GoalToJson(Goal instance) => <String, dynamic>{
+  'goalId': instance.goalId,
+  'appAccountId': instance.appAccountId,
+  'goalName': instance.goalName,
+  'colorHex': instance.colorHex,
+  'targetAmount': instance.targetAmount,
+  'currentAmount': instance.currentAmount,
+  'targetDate': instance.targetDate.toIso8601String(),
+  'goalCreatedAt': instance.goalCreatedAt.toIso8601String(),
+};
+
+const _$GoalJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'goalId': {'type': 'string'},
+    'appAccountId': {'type': 'string'},
+    'goalName': {'type': 'string'},
+    'colorHex': {'type': 'string'},
+    'targetAmount': {'type': 'number'},
+    'currentAmount': {'type': 'number'},
+    'targetDate': {'type': 'string', 'format': 'date-time'},
+    'goalCreatedAt': {'type': 'string', 'format': 'date-time'},
+  },
+  'required': [
+    'goalName',
+    'targetAmount',
+    'currentAmount',
+    'targetDate',
+    'goalCreatedAt',
+  ],
+};
+
+Insight _$InsightFromJson(Map<String, dynamic> json) => Insight(
+  insightId: json['insightId'] as String?,
+  appAccountId: json['appAccountId'] as String?,
+  category: json['category'] as String,
+  insightContent: json['insightContent'] as String,
+  insightCreatedAt: DateTime.parse(json['insightCreatedAt'] as String),
+);
+
+Map<String, dynamic> _$InsightToJson(Insight instance) => <String, dynamic>{
+  'insightId': instance.insightId,
+  'appAccountId': instance.appAccountId,
+  'category': instance.category,
+  'insightContent': instance.insightContent,
+  'insightCreatedAt': instance.insightCreatedAt.toIso8601String(),
+};
+
+const _$InsightJsonSchema = {
+  r'$schema': 'https://json-schema.org/draft/2020-12/schema',
+  'type': 'object',
+  'properties': {
+    'insightId': {'type': 'string'},
+    'appAccountId': {'type': 'string'},
+    'category': {'type': 'string'},
+    'insightContent': {'type': 'string'},
+    'insightCreatedAt': {'type': 'string', 'format': 'date-time'},
+  },
+  'required': ['category', 'insightContent', 'insightCreatedAt'],
 };

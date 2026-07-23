@@ -1,3 +1,4 @@
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class NotificationService {
@@ -16,12 +17,11 @@ class NotificationService {
       },
     );
   }
-
-  static Future<void> showSimpleNotification() async {
+    static Future<void> showSimpleNotificationTest() async {
     var androidPlatformChannelSpecifics = const AndroidNotificationDetails(
-      'transaction_alert',
-      'Transaction Alert',
-      channelDescription: 'Notifications about new bank transactions',
+      'spending_alert',
+      'Spending Alert',
+      channelDescription: 'Abnormal spending',
       importance: Importance.max,
       priority: Priority.high,
       ticker: 'ticker',
@@ -31,8 +31,28 @@ class NotificationService {
     );
     await plugin.show(
       id: 0,
-      title: 'Title',
-      body: 'Something is happening',
+      title: 'Something',
+      body: 'Something',
+      notificationDetails: platformChannelSpecifics,
+    );
+  }
+
+  static Future<void> showSimpleNotification(AppNotification notification) async {
+    var androidPlatformChannelSpecifics = const AndroidNotificationDetails(
+      'spending_alert',
+      'Spending Alert',
+      channelDescription: 'Abnormal spending',
+      importance: Importance.max,
+      priority: Priority.high,
+      ticker: 'ticker',
+    );
+    var platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+    );
+    await plugin.show(
+      id: 0,
+      title: notification.notificationTitle,
+      body: notification.notificationMessage,
       notificationDetails: platformChannelSpecifics,
     );
   }

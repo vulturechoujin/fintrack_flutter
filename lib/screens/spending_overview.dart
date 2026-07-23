@@ -47,7 +47,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha:0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -73,7 +73,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
+                        color: Colors.white.withValues(alpha:0.15),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -92,10 +92,10 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     vertical: 24,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
+                    color: Colors.white.withValues(alpha:0.10),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.16),
+                      color: Colors.white.withValues(alpha:0.16),
                       width: 1,
                     ),
                   ),
@@ -138,7 +138,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                                 vertical: 16,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.32),
+                                color: AppColors.primary.withValues(alpha:0.32),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Column(
@@ -182,7 +182,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                                 vertical: 16,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.32),
+                                color: AppColors.primary.withValues(alpha:0.32),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Column(

@@ -12,10 +12,11 @@ class TopCategory extends StatefulWidget {
 }
 
 class _TopCategoryState extends State<TopCategory> {
+  final selectedMonth = DateTime(DateTime.now().year,DateTime.now().month);
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),      
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -37,6 +38,19 @@ class _TopCategoryState extends State<TopCategory> {
                       builder: (context, provider, child) {
                         return provider.isLoading
                             ? const CircularProgressIndicator()
+                            : provider.transactionGroup.isEmpty
+                            ? const Padding(
+                                padding: EdgeInsets.only(top: 40),
+                                child: Center(
+                                  child: Text(
+                                    'No transactions yet - Parse your pdf or create one.',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ),
+                              )
                             : Wrap(
                                 spacing: 12,
                                 runSpacing: 12,
@@ -63,7 +77,8 @@ Widget _buildCategoryCard({
   required String categoryType,
   required String totalAmount,
 }) {
-  final currentCategoryColor = categoryColors[categoryType] ?? AppColors.primary;
+  final currentCategoryColor =
+      categoryColors[categoryType] ?? AppColors.primary;
   return Container(
     width: 170,
     padding: const EdgeInsets.all(16),
@@ -94,7 +109,7 @@ Widget _buildCategoryCard({
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                  color: currentCategoryColor.withValues(alpha: 0.12),
+                color: currentCategoryColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(999),
               ),
               alignment: Alignment.center,

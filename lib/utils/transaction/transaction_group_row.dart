@@ -41,7 +41,7 @@ class TransactionGroupCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha:0.05),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
@@ -56,8 +56,6 @@ class TransactionGroupCard extends StatelessWidget {
                     transaction: transactions[i],
                     showDivider: i < transactions.length - 1,
                     onDelete: () async {
-                      // TODO: bubble up to TransactionsScreen to remove from _allTransactions
-                      // For now just prints
                       transactions.removeAt(i);
                       await context.read<TransactionState>().deleteTransaction(
                         transactions[i].transactionId!,
@@ -67,7 +65,7 @@ class TransactionGroupCard extends StatelessWidget {
                         'Deleted: ${transactions[i].merchantDescription}',
                       );
                     },
-                    onLongPress: () {
+                    onTap : () {
                       showGeneralDialog(
                         context: context,
                         barrierDismissible: true,

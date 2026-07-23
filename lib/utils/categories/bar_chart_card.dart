@@ -92,7 +92,7 @@ class _BarChartCardState extends State<BarChartCard> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -117,7 +117,7 @@ class _BarChartCardState extends State<BarChartCard> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.08),
+                      color: AppColors.primary.withValues(alpha:0.08),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(

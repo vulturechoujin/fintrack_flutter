@@ -1,11 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:fintrack_flutter/base_class.dart';
+import 'package:fintrack_flutter/notification_service.dart';
 import 'package:fintrack_flutter/screens/login_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/transaction_modal.dart';
 import 'package:fintrack_flutter/screens/ai_insights_screen.dart'; 
 import 'package:fintrack_flutter/service/base_client.dart';
+import 'package:fintrack_flutter/service/socket_io.dart';
+import 'package:fintrack_flutter/state_object/insight_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
+import 'package:fintrack_flutter/state_object/goal_state.dart';
+import 'package:fintrack_flutter/state_object/notification_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/recent_transactions-proto.dart';
 import 'package:fintrack_flutter/utils/top_category-proto.dart';
@@ -26,19 +33,30 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // final socket = socketService;
+  final socket = socketService;
   String displayName = 'student';
-
   @override
   void initState() {
-    // socket.connect();
+    //TODO: Try to fix this cuz it reloads every time come back to home screen from nav bar.
+    socket.connect();
     super.initState();
-  }
+      WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<CashState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<TransactionState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<GoalState>().init();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<InsightState>().init();
+    });
+      WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<AppNotificationState>().init();
+    });
 
-  @override
-  void dispose() {
-    // socket.disconnect();
-    super.dispose();
+    NotificationService.showSimpleNotificationTest();
   }
 
   Future<void> signOut() async {
@@ -120,9 +138,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     BaseClient().sendPDF(file);
                     if (context.mounted) {
                       await context.read<CashState>().refresh();
+                    }
+                    if(context.mounted){
                       await context.read<TransactionState>().refresh();
                     }
-                    // TODO: send file.path to FastAPI POST /parse-pdf endpoint
                     // On success: refresh HomepageProvider + TransactionsScreen
                   }
                 },

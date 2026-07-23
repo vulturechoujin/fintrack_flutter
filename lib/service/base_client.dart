@@ -32,14 +32,14 @@ class BaseClient {
     if (response.statusCode == 200) {
       return response.body;
     } else {
-      throw const HttpException('Invalid response');
+      throw const HttpException('Get Error occurs');
     }
   }
 
-  Future<dynamic> post(String api, Map<String, dynamic> payload) async {
-    print(payload);
+  Future<dynamic> post(String api, dynamic object) async {
     var url = Uri.parse(baseUrl + api);
-    var response = await client.post(url, body: jsonEncode(payload), headers: getHeaders());
+    var payload = json.encode(object);
+    var response = await client.post(url, body: (payload), headers: getHeaders());
     if (response.statusCode == 201) {
       return response.body;
     }
@@ -54,6 +54,21 @@ class BaseClient {
       //differentitate between creating a new one and changing
       return response.body;
     }
+    else{
+      throw const HttpException('Something wrong with update');
+    }
+  }
+  Future<dynamic> patch(String api,dynamic object) async{
+    var url = Uri.parse(baseUrl + api);
+    var payload = json.encode(object);
+    var response = await client.patch(url, body: payload, headers: getHeaders());
+    if (response.statusCode == 200) {
+      //differentitate between creating a new one and changing
+      return response.body;
+    }
+    else{
+      throw(HttpException('Patch error'));
+    }
   }
 
   Future<dynamic> delete(String api) async {
@@ -61,6 +76,9 @@ class BaseClient {
     var response = await client.delete(url, headers: getHeaders());
     if (response.statusCode == 200) {
       return response.body;
+    }
+    else{
+      throw(HttpException('Delete error'));
     }
   }
 

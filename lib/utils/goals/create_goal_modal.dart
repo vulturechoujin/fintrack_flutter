@@ -1,8 +1,7 @@
 import 'dart:ui';
+import 'package:fintrack_flutter/base_class.dart';
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/utils/goals/base_model.dart';
-
 // Fixed swatch palette — keep in sync with any color picker used elsewhere for goals.
 const List<String> goalColorPalette = [
   '#155DFC', // primary blue
@@ -22,7 +21,7 @@ class CreateGoalModal extends StatefulWidget {
   final Goal? goal;
   final List<String> usedColors;
   final void Function(Goal goal) onSave;
-  final void Function(String goalId)? onDelete;
+  final Future<void> Function(String goalId)? onDelete;
 
   const CreateGoalModal({
     super.key,
@@ -59,7 +58,14 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
     _targetDate = goal?.targetDate;
     _selectedColor = goal?.colorHex ?? _nextAutoColor();
   }
+  // @override
+  // void dispose(){
+  //   super.dispose();
+  //   _nameController.dispose();
+  //   _startingAmountController.dispose();
+  //   _targetAmountController.dispose();    
 
+  // }
   String _nextAutoColor() {
     for (final color in goalColorPalette) {
       if (!widget.usedColors.contains(color)) return color;
@@ -135,7 +141,6 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
   }
 
   void _handleDelete() {
-    Navigator.of(context).pop(); // close the edit modal first
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -151,10 +156,10 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () {
-              // Actual deletion (backend + local state) is handled by the caller via onDelete.
-              widget.onDelete?.call(widget.goal!.goalId);
-              Navigator.of(context).pop();
+            onPressed: ()async{
+              //TODO: Fix this as we cant close the modal.
+              widget.onDelete?.call(widget.goal!.goalId!);
+              Navigator.of(context).pop();// close the edit modal first
             },
             child: const Text('Delete goal', style: TextStyle(color: Colors.red)),
           ),
@@ -171,7 +176,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
       children: [
         BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-          child: Container(color: Colors.black.withOpacity(0.3)),
+          child: Container(color: Colors.black.withValues(alpha:0.3)),
         ),
         Center(
           child: Padding(
@@ -308,7 +313,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.08),
+                            color: AppColors.primary.withValues(alpha:0.08),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(

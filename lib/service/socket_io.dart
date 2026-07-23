@@ -12,18 +12,24 @@ class SocketService {
     final session = Supabase.instance.client.auth.currentSession;
     final token = session?.accessToken ?? '';
     final userId = session?.user.id ?? '';
-    channel = WebSocketChannel.connect(
-      Uri.parse(AppConfig.webSocketBaseUrl),
-    );
-    channel.sink.add(jsonEncode({"app_account_id":userId}));
-    channel.stream.listen((message){
-      final data = jsonDecode(message);
-      switch(data["type"]){
-        case "notification":
-          notificationController.add(data["data"]);
-        break;
-      }
-    });
+    try{
+      channel = WebSocketChannel.connect(
+        Uri.parse(AppConfig.webSocketBaseUrl),
+      );
+      channel.sink.add(jsonEncode({"app_account_id":userId}));
+      channel.stream.listen((message){
+          Map<String,dynamic> data = jsonDecode(message);
+          switch(data["type"]){
+          case "notification":
+            notificationController.add(data["data"]);
+          case "test":
+          break;
+        }
+      });
+    }
+    catch(err){
+      print(err);
+    }
   }
   void disconnect() {
     channel.sink.close();
