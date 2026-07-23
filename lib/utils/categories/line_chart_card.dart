@@ -35,7 +35,7 @@ class _LineChartCardState extends State<LineChartCard> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 20,
             offset: Offset(0, 8),
           ),
@@ -84,7 +84,7 @@ class _LineChartCardState extends State<LineChartCard> {
                     drawVerticalLine: false,
                     horizontalInterval: 500,
                     getDrawingHorizontalLine: (_) => FlLine(
-                      color: Colors.grey.withOpacity(0.1),
+                      color: Colors.grey.withValues(alpha: 0.1),
                       strokeWidth: 1,
                     ),
                   ),

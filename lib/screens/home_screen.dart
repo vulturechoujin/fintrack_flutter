@@ -12,6 +12,7 @@ import 'package:fintrack_flutter/service/socket_io.dart';
 import 'package:fintrack_flutter/state_object/insight_state.dart';
 import 'package:fintrack_flutter/state_object/cash_state.dart';
 import 'package:fintrack_flutter/state_object/goal_state.dart';
+import 'package:fintrack_flutter/state_object/notification_state.dart';
 import 'package:fintrack_flutter/state_object/transaction_state.dart';
 import 'package:fintrack_flutter/utils/recent_transactions-proto.dart';
 import 'package:fintrack_flutter/utils/top_category-proto.dart';
@@ -36,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String displayName = 'student';
   @override
   void initState() {
+    //TODO: Try to fix this cuz it reloads every time come back to home screen from nav bar.
     socket.connect();
     super.initState();
       WidgetsBinding.instance.addPostFrameCallback((_) async{
@@ -50,12 +52,11 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async{
       await context.read<InsightState>().init();
     });
-  }
+      WidgetsBinding.instance.addPostFrameCallback((_) async{
+      await context.read<AppNotificationState>().init();
+    });
 
-  @override
-  void dispose() {
-    socket.disconnect();
-    super.dispose();
+    NotificationService.showSimpleNotificationTest();
   }
 
   Future<void> signOut() async {
@@ -141,7 +142,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     if(context.mounted){
                       await context.read<TransactionState>().refresh();
                     }
-                    // TODO: send file.path to FastAPI POST /parse-pdf endpoint
                     // On success: refresh HomepageProvider + TransactionsScreen
                   }
                 },

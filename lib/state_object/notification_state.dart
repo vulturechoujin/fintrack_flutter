@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:fintrack_flutter/notification_service.dart';
@@ -20,6 +21,7 @@ Future<List<AppNotification>> getNotification() async {
 }
 
 class AppNotificationState extends ChangeNotifier {
+  StreamSubscription? _subscription;
   bool isLoading = false;
   List<AppNotification> listOfNotification = [];
   String selectedFilter = 'All';
@@ -79,6 +81,9 @@ class AppNotificationState extends ChangeNotifier {
   }
 
   Future<void> init() async {
+    _subscription = socket.notificationStream.listen(
+      onNotification,
+    );
     try {
       isLoading = true;
       notifyListeners();
@@ -105,11 +110,10 @@ class AppNotificationState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void startSync() {
+  void onNotification(dynamic data){
     isLoading = true;
-
-    socket.notificationStream.listen((data) {
       try {
+        NotificationService.showSimpleNotificationTest();
         var notificationsInJson = data as List<dynamic>;
         List<AppNotification> notificationList = notificationsInJson
             .map((json) => AppNotification.fromJson(json))
@@ -122,7 +126,14 @@ class AppNotificationState extends ChangeNotifier {
       } catch (err) {
         print(err);
       }
-    });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    socket.disconnect();
+    _subscription?.cancel();
+    _subscription = null;
   }
 
   void clearAll() {

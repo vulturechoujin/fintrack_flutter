@@ -41,7 +41,7 @@ class CategoryRowCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -141,7 +141,7 @@ class CategoryRowCard extends StatelessWidget {
                         // Last bar (current month) is full color, others are faded
                         color: i == monthlyTrend.length - 1
                             ? barColor
-                            : barColor.withOpacity(0.3),
+                            : barColor.withValues(alpha:0.3),
                         width: 6,
                         borderRadius: BorderRadius.circular(3),
                       ),

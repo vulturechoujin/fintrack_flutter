@@ -5,8 +5,8 @@ from datetime import date
 SKIP_LIST = ['NETS QR PURCHASE']
 from algo.constant_month_map import MONTH_MAP
 import camelot
+import traceback
 from io import BytesIO 
-from pypdf import PdfReader
 from algo.regex_extract import extract_date_range,extract_account,extract_date
 def is_number(value):
     """Helper function to check if a value is a number"""
@@ -22,9 +22,13 @@ def convert_double(value):
 def parse_transaction(pdf:BytesIO = None):
     transaction_list  = []
     merchant_description_list = []
-    tables  = camelot.read_pdf(pdf,
-                               pages="all",
-                               flavor="network",)
+    tables = None
+    if(pdf != None):
+        tables  = camelot.read_pdf(pdf,
+                                pages="all",
+                                flavor="network",)
+    else:
+        tables = camelot.read_pdf('utils/OCBC+FRANK+ACCOUNT-8001-Apr-26.pdf',pages="all",flavor = "network")
     openingBalance = None
     closingBalance = None
     current_data_frame  = tables[0].df
@@ -46,6 +50,8 @@ def parse_transaction(pdf:BytesIO = None):
         merchant_description_string = ""
         amount = None
         balance_parsing = False
+        if(current_data_frame.shape[1]<7):
+            break
         for index in range(len(current_data_frame[0])):
             col_0 = current_data_frame[0][index]
             col_6 = current_data_frame[6][index]

@@ -50,18 +50,43 @@ def getTransactionInRange(appAccountId, start_date: str, end_date: str,limit:int
 #Update transaction from database
 def updateTransactionInDatabase(new_transaction):
     try:
-        (supabase.table("Transaction")
+        transaction_id = new_transaction['transactionId']
+        old_response = (supabase.table("Transaction")
+                        .select("transferAmount")
+                        .eq("transactionId", transaction_id)
+                        .execute())
+        old_data = old_response.data or []
+        if not old_data:
+            return None
+
+        old_amount = float(old_data[0].get('transferAmount') or 0)
+        bank_account_id = getBankAccountIdFromDatabase(new_transaction['appAccountId'])
+
+        response = (supabase.table("Transaction")
             .update({
-            "transferAmount":new_transaction['transferAmount'],
-            "category":new_transaction['category'],
-            "merchantDescription":new_transaction['merchantDescription'],
-            # "transferDate":date.fromisoformat(new_transaction['transferDate'])
+                "transferAmount": new_transaction['transferAmount'],
+                "category": new_transaction['category'],
+                "merchantDescription": new_transaction['merchantDescription'],
             })
-            .eq("transactionId",new_transaction['transactionId'])
+            .eq("transactionId", transaction_id)
             .execute()
         )
-    except Exception:
-        print(Exception)
+
+        new_amount = float(new_transaction['transferAmount'] or 0)
+        balance_change = new_amount - old_amount
+        if balance_change != 0:
+            supabase.rpc(
+                "update_balance",
+                {
+                    "bank_account_id": bank_account_id,
+                    "p_change": balance_change,
+                }
+            ).execute()
+
+        return response.data
+    except Exception as exc:
+        traceback.print_exc()
+        return None
 # Get transaction totals grouped by type
 def getTransactionInGroupFromDatabase(appAccountId):
     # Query the transaction_totals_by_type view and filter by appAccountId
@@ -207,17 +232,51 @@ def getGoalFromDatabase(appAccountId):
 #contribute to goal
 def addCurrentAmountToGoal(goalId,appAccountId,amountAdded:float):
     try:
-        previousAmount = (supabase.table("Goal")
-                        .select("currentAmount")
-                        .eq("appAccountId",appAccountId)
-                        .execute()).data[0]
-        print(previousAmount)
+        response = (supabase.table("Goal")
+                    .select("currentAmount")
+                    .eq("goalId", goalId)
+                    .eq("appAccountId", appAccountId)
+                    .execute())
+        goal_data = response.data or []
+        if not goal_data:
+            return None
+
+        previous_amount = float(goal_data[0].get('currentAmount') or 0)
         (supabase.table("Goal")
-                    .update({"currentAmount":previousAmount+amountAdded})
+                    .update({"currentAmount": previous_amount + amountAdded})
+                    .eq("goalId", goalId)
                     .eq("appAccountId", appAccountId)
                     .execute())
     except Exception:
-        print(Exception)
+        traceback.print_exc()
+
+def updateGoalToDatabase(goalId, appAccountId, goal_data: dict):
+    try:
+        update_payload = {}
+        if 'goalName' in goal_data:
+            update_payload['goalName'] = goal_data['goalName']
+        if 'targetAmount' in goal_data:
+            update_payload['targetAmount'] = goal_data['targetAmount']
+        if 'targetDate' in goal_data:
+            target_date = goal_data['targetDate']
+            if isinstance(target_date, str):
+                try:
+                    dt = datetime.fromisoformat(target_date.replace('Z', '+00:00'))
+                    update_payload['targetDate'] = dt.date().isoformat()
+                except Exception:
+                    update_payload['targetDate'] = target_date
+            else:
+                update_payload['targetDate'] = target_date
+
+        if update_payload:
+            (supabase.table("Goal")
+                .update(update_payload)
+                .eq("goalId", goalId)
+                .eq("appAccountId", appAccountId)
+                .execute())
+    except Exception:
+        traceback.print_exc()
+
 #add a new goal
 def addNewGoal(appAccountId,newGoal:schema.Goal):
     try:

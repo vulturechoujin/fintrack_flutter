@@ -32,7 +32,7 @@ class GoalSummaryCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(Icons.track_changes, color: Colors.white, size: 22),
@@ -71,7 +71,7 @@ class GoalSummaryCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: _progress,
                     minHeight: 8,
-                    backgroundColor: Colors.white.withOpacity(0.2),
+                    backgroundColor: Colors.white.withValues(alpha:0.2),
                     valueColor: const AlwaysStoppedAnimation(Colors.white),
                   ),
                 ),

@@ -157,7 +157,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
           ),
           TextButton(
             onPressed: ()async{
-              // Actual deletion (backend + local state) is handled by the caller via onDelete.
+              //TODO: Fix this as we cant close the modal.
               widget.onDelete?.call(widget.goal!.goalId!);
               Navigator.of(context).pop();// close the edit modal first
             },
@@ -176,7 +176,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
       children: [
         BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-          child: Container(color: Colors.black.withOpacity(0.3)),
+          child: Container(color: Colors.black.withValues(alpha:0.3)),
         ),
         Center(
           child: Padding(
@@ -313,7 +313,7 @@ class _CreateGoalModalState extends State<CreateGoalModal> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.08),
+                            color: AppColors.primary.withValues(alpha:0.08),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(

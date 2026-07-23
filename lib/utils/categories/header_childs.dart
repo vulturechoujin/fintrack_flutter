@@ -100,7 +100,7 @@ class CategoryHeaderCard extends StatelessWidget {
                       'Total Spent',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withOpacity(0.75),
+                        color: Colors.white.withValues(alpha:0.75),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -122,7 +122,7 @@ class CategoryHeaderCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: progress,
                               minHeight: 6,
-                              backgroundColor: Colors.white.withOpacity(0.20),
+                              backgroundColor: Colors.white.withValues(alpha:0.20),
                               valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           ),
@@ -132,7 +132,7 @@ class CategoryHeaderCard extends StatelessWidget {
                           '${(progress * 100).toStringAsFixed(0)}%',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withOpacity(0.75),
+                            color: Colors.white.withValues(alpha:0.75),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -143,7 +143,7 @@ class CategoryHeaderCard extends StatelessWidget {
                       '\$${remaining.toStringAsFixed(0)} remaining of \$${totalBudget.toStringAsFixed(0)}',
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.white.withOpacity(0.65),
+                        color: Colors.white.withValues(alpha:0.65),
                       ),
                     ),
                   ],
@@ -178,7 +178,7 @@ class CategoryHeaderCard extends StatelessWidget {
           label!,
           style: TextStyle(
             fontSize: 11,
-            color: Colors.white.withOpacity(0.85),
+            color: Colors.white.withValues(alpha:0.85),
           ),
         ),
       ],

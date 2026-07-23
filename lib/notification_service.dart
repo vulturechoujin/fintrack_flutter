@@ -38,7 +38,6 @@ class NotificationService {
   }
 
   static Future<void> showSimpleNotification(AppNotification notification) async {
-    print(notification);
     var androidPlatformChannelSpecifics = const AndroidNotificationDetails(
       'spending_alert',
       'Spending Alert',

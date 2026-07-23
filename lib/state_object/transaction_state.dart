@@ -209,9 +209,7 @@ class TransactionState extends ChangeNotifier {
     //load Transaction in group 
   Future<dynamic> loadTransactionInGroup() async {
     try {
-      var response = await getTransactionInGroup().catchError(
-        (err) => throw (err),
-      );
+      var response = await getTransactionInGroup();
       transactionGroup= response;
     } catch (err) {
       print(err);
@@ -221,16 +219,16 @@ class TransactionState extends ChangeNotifier {
 
   //load Transaction in group monthly
   Future<dynamic> loadTransactionInGroupMonthly(DateTime today) async {
-    if(transactionGroupMonthly[today]==null){
-      transactionGroupMonthly[today] = [];
-    }
     try {
-      var response = await getTransactionInGroupInMonth(today.month,today.year).catchError(
-        (err) => throw (err),
-      );
+      if(transactionGroupMonthly[today]==null){
+        transactionGroupMonthly[today] = [];
+      }
+      var response = await getTransactionInGroupInMonth(today.month,today.year);
       transactionGroupMonthly[today] = response;
     } catch (err) {
-      print(err);
+      if(transactionGroupMonthly[today]==null){
+        transactionGroupMonthly[today] = [];
+      }
     }
   }
 
@@ -299,7 +297,6 @@ class TransactionState extends ChangeNotifier {
       groupTransactionCategoryWeekly[today] = splitAmountMonthInCategory(
         listOfTransactions,
       );
-      print(groupTransactionCategoryWeekly[today]);
     } catch (err) {
       print(err);
     }

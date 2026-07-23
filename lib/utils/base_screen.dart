@@ -53,7 +53,7 @@ class BaseScreenLayout extends StatelessWidget {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha:0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 16),
@@ -71,7 +71,7 @@ class BaseScreenLayout extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
+                        color: Colors.white.withValues(alpha:0.15),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.person, color: Colors.white, size: 18),

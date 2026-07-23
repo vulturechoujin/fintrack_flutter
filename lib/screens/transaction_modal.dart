@@ -105,14 +105,14 @@ class _TransactionModalState extends State<TransactionModal> {
   void _submit() {
     final merchant = _merchantController.text.trim();
     final amountText = _amountController.text.trim();
-    //TODO: Fix this frontend issues
+    //TODO: Fix this frontend issues. Currently the warning cannot be seen without closing the modal
     if (merchant.isEmpty || amountText.isEmpty || _selectedCategory == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill in all fields')),
       );
       return;
     }
-    //TODO: Fix this frontend issues
+    //TODO: Same issue with the above
     final amount = double.tryParse(amountText);
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(

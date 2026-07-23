@@ -77,8 +77,14 @@ class GoalState extends ChangeNotifier {
       listOfGoals = listOfGoals.map((g) => g.goalId == draft.goalId ? draft : g).toList();
       notifyListeners();
       try {
-
-        // TODO: PATCH /goals/{goalId}, body = updated fields (excl. current_amount)
+        final existingGoal = listOfGoals.firstWhere((g) => g.goalId == draft.goalId);
+        final patchBody = {
+          'goalName': existingGoal.goalName,
+          'targetAmount': existingGoal.targetAmount,
+          'targetDate': existingGoal.targetDate.toIso8601String(),
+        };
+        await BaseClient().patch('/goals/${draft.goalId}', patchBody);
+        await refresh();
       } catch (e) {
         listOfGoals = previousGoals;
         notifyListeners();

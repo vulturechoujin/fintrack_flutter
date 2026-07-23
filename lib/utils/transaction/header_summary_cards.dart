@@ -54,7 +54,7 @@ class _StatSubCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.32),
+        color: AppColors.primary.withValues(alpha:0.32),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

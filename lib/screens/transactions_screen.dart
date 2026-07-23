@@ -31,14 +31,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // Group by date, sorted most recent first
   Map<String, List<Transaction>> getGroupedTransactions(
     List<Transaction> allTransactions,
-    DateTime selected_month
+    DateTime selectedMonth
   ) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
 
     final Map<String, List<Transaction>> groups = {};
-    final List<Transaction> monthTransactions = getMonthTransactions(allTransactions,selected_month);
+    final List<Transaction> monthTransactions = getMonthTransactions(allTransactions,selectedMonth);
     for (final t in monthTransactions) {
       final date = DateTime(
         DateTime.parse(t.transferDate).year,
@@ -128,7 +128,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -155,7 +155,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha:0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),

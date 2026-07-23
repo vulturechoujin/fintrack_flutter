@@ -72,7 +72,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha:0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -100,7 +100,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha:0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -124,6 +124,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           if(provider.groupTransactionCategoryWeekly[_selectedMonth] == null){
             provider.loadTransactionMonthly(_selectedMonth);
           }
+          //TODO: Change the text to either indicates transaction loading or clearly no transaction
           return provider.transactionGroupMonthly[_selectedMonth] == null?CircularProgressIndicator():
                   (provider.transactionGroupMonthly[_selectedMonth]!.isEmpty)?Text(
                                     'No transactions yet - Parse your pdf or create one.',

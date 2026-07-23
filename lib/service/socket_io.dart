@@ -21,10 +21,8 @@ class SocketService {
           Map<String,dynamic> data = jsonDecode(message);
           switch(data["type"]){
           case "notification":
-            print(data["data"]);
             notificationController.add(data["data"]);
           case "test":
-            print(data["data"]);
           break;
         }
       });

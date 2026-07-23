@@ -67,7 +67,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.25),
+                                    color: Colors.white.withValues(alpha:0.25),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -87,7 +87,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
+                            color: Colors.white.withValues(alpha:0.15),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.person, color: Colors.white, size: 18),
@@ -102,7 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
+                              color: Colors.white.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Row(
@@ -121,7 +121,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
+                              color: Colors.white.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Row(
@@ -174,7 +174,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: isSelected ? Colors.white.withOpacity(0.25) : Colors.white,
+                                  color: isSelected ? Colors.white.withValues(alpha:0.25) : Colors.white,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
