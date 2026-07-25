@@ -125,7 +125,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             provider.loadTransactionMonthly(_selectedMonth);
           }
           //TODO: Change the text to either indicates transaction loading or clearly no transaction
-          return provider.transactionGroupMonthly[_selectedMonth] == null?CircularProgressIndicator():
+          final monthlyLoaded = provider.transactionGroupMonthly[_selectedMonth] != null;
+          final weeklyLoaded = provider.groupTransactionCategoryWeekly[_selectedMonth] != null;
+          return (!monthlyLoaded || !weeklyLoaded)?CircularProgressIndicator():
                   (provider.transactionGroupMonthly[_selectedMonth]!.isEmpty)?Text(
                                     'No transactions yet - Parse your pdf or create one.',
                                     style: TextStyle(

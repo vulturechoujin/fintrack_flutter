@@ -74,7 +74,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
           'displayName': fullNameController.text.trim(),
         });
 
-        await BaseClient().post('/create-plaid-account', {});
+        try {
+          await BaseClient().post('/create-plaid-account', {});
+        } catch (err) {
+          // Don't let a backend account-setup hiccup block the signup flow itself.
+          print('Account setup call failed: $err');
+        }
       }
 
       setState(() {
