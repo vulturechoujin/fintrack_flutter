@@ -41,19 +41,19 @@ def upload_transaction_and_bank_to_dabase(data:dict[str,list],app_account_id,fil
             "fileName": file_name
         }).execute()
 
-        # for idx in range(len(transaction_list)):
-        #     transaction_list[idx].merchantDescription = merchant_df.iloc[idx]['merchant_description']
-        #     transaction_list[idx].category = merchant_df.iloc[idx]['category']
-        #     if(transaction_list[idx].transferAmount>0):
-        #         transaction_list[idx].category = 'Income'
-        #     supabase.table('Transaction').upsert({
-        #         "appAccountId": app_account_id,
-        #         "bankAccountId": bank_account_id,
-        #         "transferAmount": transaction_list[idx].transferAmount,
-        #         "currency": transaction_list[idx].currency,
-        #         "transferDate": transaction_list[idx].transferDate.isoformat(),
-        #         "merchantDescription": transaction_list[idx].merchantDescription,
-        #         "category": transaction_list[idx].category,
-        #     }).execute()
+        for idx in range(len(transaction_list)):
+            transaction_list[idx].merchantDescription = merchant_df.iloc[idx]['merchant_description']
+            transaction_list[idx].category = merchant_df.iloc[idx]['category']
+            if(transaction_list[idx].transferAmount>0):
+                transaction_list[idx].category = 'Income'
+            supabase.table('Transaction').upsert({
+                "appAccountId": app_account_id,
+                "bankAccountId": bank_account_id,
+                "transferAmount": transaction_list[idx].transferAmount,
+                "currency": transaction_list[idx].currency,
+                "transferDate": transaction_list[idx].transferDate.isoformat(),
+                "merchantDescription": transaction_list[idx].merchantDescription,
+                "category": transaction_list[idx].category,
+            }).execute()
     except Exception:
         traceback.print_exc()

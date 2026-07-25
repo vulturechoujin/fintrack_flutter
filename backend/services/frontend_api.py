@@ -9,11 +9,13 @@ from io import BytesIO
 from utils.pdf_parser import parse_transaction
 from algo.upload_to_database import upload_transaction_and_bank_to_dabase
 from datetime import datetime, date
+from pathlib import Path
 import json
 import utils.gemini_query as gemini_query
 import algo.financial_warning as fin_alert
 import traceback
-UPLOAD_DIR = 'C:/Users/duong/Project/FinancialTracking-flutter/fintrack_flutter/backend/utils'
+BASE_DIR = Path(__file__).resolve().parent.parent  
+UPLOAD_DIR = str(BASE_DIR / "utils")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 connections = {} #connections = {app_account_id:Websocket}
 #initializing frontend
