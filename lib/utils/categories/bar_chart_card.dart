@@ -85,6 +85,7 @@ class _BarChartCardState extends State<BarChartCard> {
                 else{
                   List<double> _activeData = _getActiveData(provider.spendingData,_selectedPeriod);
                   double _maxY = _getMaxY(_activeData);
+                  double _minY = _getMinY(_activeData);
                   return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -151,6 +152,7 @@ class _BarChartCardState extends State<BarChartCard> {
                 BarChartData(
                   alignment: BarChartAlignment.spaceAround,
                   maxY: _maxY,
+                  minY: _minY,
                   barTouchData: BarTouchData(enabled: false),
                   titlesData: FlTitlesData(
                     topTitles: const AxisTitles(
@@ -269,6 +271,10 @@ List<double> _getActiveData(Map<String,List<double>> spendingData,String selecte
   return spendingData[selectedPeriod]!;
 }
 double _getMaxY(List<double> activeData){
-  return activeData.reduce((a, b) => a > b ? a : b) * 1.25;
+  final maxVal = activeData.reduce((a, b) => a > b ? a : b);
+  return maxVal > 0 ? maxVal * 1.25 : 10.0;
 }
-
+double _getMinY(List<double> activeData){
+  final minVal = activeData.reduce((a, b) => a < b ? a : b);
+  return minVal < 0 ? minVal * 1.25 : 0.0;
+}

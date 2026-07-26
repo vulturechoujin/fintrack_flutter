@@ -136,6 +136,8 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
                   const SizedBox(height: 8),
                   Markdown(
                     data: section.insightContent,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
                     styleSheet: MarkdownStyleSheet(
                       p: const TextStyle(fontSize: 13, color: Color(0xFF374151), height: 1.6),
                     ),

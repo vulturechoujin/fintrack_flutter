@@ -158,22 +158,25 @@ def getIncomeOutgoingArray(appAccountId, start_date:date, end_date:date):
     income = (supabase.table("Transaction")
               .select("transferAmount")
               .eq("appAccountId", appAccountId)
-              .gte("transferDate", start_date.isoformat())
-              .lt("transferDate", end_date.isoformat())
+              .gte("transferDate", str(start_date))
+              .lt("transferDate", str(end_date))
               .gt("transferAmount", 0)
               .order("transferDate", desc=True)
               .execute()).data
     outgoing = (supabase.table("Transaction")
                 .select("transferAmount")
                 .eq("appAccountId", appAccountId)
-                .gte("transferDate", start_date.isoformat())
-                .lt("transferDate", end_date.isoformat())
+                .gte("transferDate", str(start_date))
+                .lt("transferDate", str(end_date))
                 .lt("transferAmount", 0)
                 .order("transferDate", desc=True)
                 .execute()).data
     print(income)
     print(outgoing)
-    # return {"income_array": [float(income["transferAmount"]) for x in income], "outgoing_array": [abs(float(x["transferAmount"])) for x in outgoing]}
+    return {
+        "income_array": [float(x["transferAmount"]) for x in income],
+        "outgoing_array": [abs(float(x["transferAmount"])) for x in outgoing],
+    }
 #get outflow and inflow summary for a user account
 def getExpenseSummary(appAccountId):
     response = (supabase.table("expense_summary")

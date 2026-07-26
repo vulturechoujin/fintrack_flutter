@@ -21,9 +21,11 @@ Future<dynamic> getTotalFlow() async {
   return data;
 }
 
-Future<dynamic> getCashFlowInRange(startDate, endDate) async {
+Future<dynamic> getCashFlowInRange(DateTime startDate, DateTime endDate) async {
+  final startParam = Uri.encodeQueryComponent(startDate.toIso8601String());
+  final endParam = Uri.encodeQueryComponent(endDate.toIso8601String());
   var response = await BaseClient()
-      .get('/cash-flow?start_date=$startDate&end_date=$endDate')
+      .get('/cash-flow?start_date=$startParam&end_date=$endParam')
       .catchError((err) {
         throw err;
       });
@@ -46,19 +48,16 @@ class CashState extends ChangeNotifier {
   List<double> lineSpendingData = [0.00];
 
   Future<dynamic> loadFlowInTwelveMonth() async {
-    dynamic dateData = getTwelveMonth(DateTime.now());
-    DateTime yearStart = dateData['year_start'];
-    DateTime yearEnd = dateData['year_end'];
-    print(yearStart);
-    print(yearEnd);
-    var response = await getCashFlowInRange(yearStart, yearEnd).catchError((
-      err,
-    ) {
-      throw err;
-    });
-    isLoading = false;
-    incomeData = response['income_array'];
-    lineSpendingData = response['outgoing_array'];
+    try {
+      dynamic dateData = getTwelveMonth(DateTime.now());
+      DateTime yearStart = dateData['year_start'];
+      DateTime yearEnd = dateData['year_end'];
+      var response = await getCashFlowInRange(yearStart, yearEnd);
+      incomeData = response['income_array'];
+      lineSpendingData = response['outgoing_array'];
+    } catch (err) {
+      print(err);
+    }
   }
 
   Future<dynamic> loadTotalFlow() async {
@@ -84,6 +83,7 @@ class CashState extends ChangeNotifier {
   Future<void> refresh() async {
     await loadTotalFlow();
     await loadBalance();
+    await loadFlowInTwelveMonth();
     notifyListeners();
   }
 
@@ -93,6 +93,7 @@ class CashState extends ChangeNotifier {
       notifyListeners();
       await loadTotalFlow();
       await loadBalance();
+      await loadFlowInTwelveMonth();
     } finally {
       isLoading = false;
       notifyListeners();

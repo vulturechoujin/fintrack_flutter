@@ -77,6 +77,7 @@ Widget _buildCategoryCard({
   required String categoryType,
   required String totalAmount,
 }) {
+  final displayAmount = totalAmount.startsWith('-') ? totalAmount.substring(1) : totalAmount;
   final currentCategoryColor =
       categoryColors[categoryType] ?? AppColors.primary;
   return Container(
@@ -125,7 +126,7 @@ Widget _buildCategoryCard({
 
         const SizedBox(height: 4),
 
-        Text(totalAmount, style: AppTextStyles.expense),
+        Text(displayAmount, style: AppTextStyles.expense),
       ],
     ),
   );

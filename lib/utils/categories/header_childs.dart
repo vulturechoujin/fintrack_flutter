@@ -56,7 +56,7 @@ class CategoryHeaderCard extends StatelessWidget {
 
   double get _totalSpent => categories
       .where((c) => c.category!= 'Income')
-      .fold(0, (sum, c) => sum + double.parse(c.total));
+      .fold(0, (sum, c) => sum + double.parse(c.total).abs());
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +82,7 @@ class CategoryHeaderCard extends StatelessWidget {
                     sections: spendingCategories.map((c) {
                       final color = categoryColors[c.category] ?? AppColors.textGrey;
                       return PieChartSectionData(
-                        value: double.parse(c.total),
+                        value: double.parse(c.total).abs(),
                         color: color,
                         radius: 16,
                         showTitle: false,

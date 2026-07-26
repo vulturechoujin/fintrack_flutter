@@ -112,6 +112,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     pageBuilder: (_, __, ___) => TransactionModal(
                       onTransactionAdded: (transaction) async {
                         await context.read<TransactionState>().addTransaction(transaction);
+                        if (context.mounted) {
+                          await context.read<CashState>().refresh();
+                        }
                         debugPrint('New transaction: ${transaction.merchantDescription}');
                       },
                     ),
