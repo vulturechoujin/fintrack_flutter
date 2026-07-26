@@ -55,16 +55,6 @@ class TransactionGroupCard extends StatelessWidget {
                   TransactionRowItem(
                     transaction: transactions[i],
                     showDivider: i < transactions.length - 1,
-                    onDelete: () async {
-                      transactions.removeAt(i);
-                      await context.read<TransactionState>().deleteTransaction(
-                        transactions[i].transactionId!,
-                      );
-                      await context.read<TransactionState>().refresh();
-                      debugPrint(
-                        'Deleted: ${transactions[i].merchantDescription}',
-                      );
-                    },
                     onTap : () {
                       showGeneralDialog(
                         context: context,

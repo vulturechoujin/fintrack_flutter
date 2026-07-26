@@ -78,7 +78,6 @@ class TransactionRowItem extends StatelessWidget {
           transaction.transactionId!,
         );
         if(context.mounted) await context.read<TransactionState>().refresh();
-        onDelete?.call();
       },
 
       child: GestureDetector(

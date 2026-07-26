@@ -170,8 +170,6 @@ def getIncomeOutgoingArray(appAccountId, start_date:date, end_date:date):
                 .lt("transferAmount", 0)
                 .order("transferDate", desc=True)
                 .execute()).data
-    print(income)
-    print(outgoing)
     return {
         "income_array": [float(x["transferAmount"]) for x in income],
         "outgoing_array": [abs(float(x["transferAmount"])) for x in outgoing],
