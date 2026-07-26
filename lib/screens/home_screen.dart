@@ -55,8 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) async{
       await context.read<AppNotificationState>().init();
     });
-
-    NotificationService.showSimpleNotificationTest();
   }
 
   Future<void> signOut() async {
@@ -112,9 +110,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     pageBuilder: (_, __, ___) => TransactionModal(
                       onTransactionAdded: (transaction) async {
                         await context.read<TransactionState>().addTransaction(transaction);
-                        if (context.mounted) {
-                          await context.read<CashState>().refresh();
-                        }
                         debugPrint('New transaction: ${transaction.merchantDescription}');
                       },
                     ),

@@ -5,6 +5,7 @@ import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 Future<dynamic> getTransaction() async {
   var response = await BaseClient()
@@ -210,6 +211,7 @@ class TransactionState extends ChangeNotifier {
   Future<dynamic> loadTransactionInGroup() async {
     try {
       var response = await getTransactionInGroup();
+      print(response);
       transactionGroup= response;
     } catch (err) {
       print(err);
@@ -224,6 +226,7 @@ class TransactionState extends ChangeNotifier {
         transactionGroupMonthly[today] = [];
       }
       var response = await getTransactionInGroupInMonth(today.month,today.year);
+      print(response);
       transactionGroupMonthly[today] = response;
     } catch (err) {
       if(transactionGroupMonthly[today]==null){
@@ -318,10 +321,30 @@ class TransactionState extends ChangeNotifier {
   }
 
   Future<void> addTransaction(Transaction newTransaction) async {
-    // Save to backend/database
-    BaseClient().post('/transaction', newTransaction.toJson());
-    refresh();
+    final previousTransactions = List<Transaction>.from(transaction);
+    final previousDisplayTransactions = List<Transaction>.from(transactionDisplay);
+    final draftTransaction = Transaction(
+      bankAccountId: newTransaction.bankAccountId,
+      appAccountId: newTransaction.appAccountId,
+      transferAmount: newTransaction.transferAmount,
+      currency: newTransaction.currency,
+      transferDate: newTransaction.transferDate,
+      merchantDescription: newTransaction.merchantDescription,
+      category: newTransaction.category,
+    );
+    transaction = [draftTransaction, ...transaction];
+    transactionDisplay = [draftTransaction, ...transactionDisplay];
     notifyListeners();
+
+    try {
+      await BaseClient().post('/transaction', draftTransaction.toJson());
+      await refresh();
+    } catch (err) {
+      transaction = previousTransactions;
+      transactionDisplay = previousDisplayTransactions;
+      notifyListeners();
+      print(err);
+    }
   }
 
   Future<dynamic> deleteTransaction(String transactionId) async {
@@ -339,13 +362,30 @@ class TransactionState extends ChangeNotifier {
   }
 
   Future<void> updateTransaction(Transaction newTransaction) async {
-    // Save to backend/database
-    try{
-      BaseClient().patch('/transaction', newTransaction.toJson());
-      refresh();
+    final previousTransactions = List<Transaction>.from(transaction);
+    final previousDisplayTransactions = List<Transaction>.from(transactionDisplay);
+
+    transaction = transaction.map((transactionItem) {
+      if (transactionItem.transactionId != newTransaction.transactionId) {
+        return transactionItem;
+      }
+      return newTransaction;
+    }).toList();
+    transactionDisplay = transactionDisplay.map((transactionItem) {
+      if (transactionItem.transactionId != newTransaction.transactionId) {
+        return transactionItem;
+      }
+      return newTransaction;
+    }).toList();
+    notifyListeners();
+
+    try {
+      await BaseClient().patch('/transaction', newTransaction.toJson());
+      await refresh();
+    } catch (err) {
+      transaction = previousTransactions;
+      transactionDisplay = previousDisplayTransactions;
       notifyListeners();
-    }
-    catch(err){
       print(err);
     }
   }

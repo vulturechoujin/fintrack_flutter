@@ -60,7 +60,6 @@ def updateTransactionInDatabase(new_transaction):
             return None
 
         old_amount = float(old_data[0].get('transferAmount') or 0)
-        bank_account_id = getBankAccountIdFromDatabase(new_transaction['appAccountId'])
 
         response = (supabase.table("Transaction")
             .update({
@@ -78,7 +77,7 @@ def updateTransactionInDatabase(new_transaction):
             supabase.rpc(
                 "update_balance",
                 {
-                    "bank_account_id": bank_account_id,
+                    "bank_account_id": new_amount['bankAccountId'],
                     "p_change": balance_change,
                 }
             ).execute()

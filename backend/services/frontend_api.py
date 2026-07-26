@@ -81,6 +81,7 @@ def init_frontend(app):
                 category_summary: list[schema.CategorySummary] = []
                 for item in transaction_category or []:
                     category_summary.append(schema.CategorySummary.from_json(item))
+                print(category_summary)
                 return category_summary
             else:
                 previous_month = month - 1
@@ -109,6 +110,7 @@ def init_frontend(app):
                     else:
                         summary.monthOverMonthChange = Decimal("0.00")
                     category_summary_this_month.append(summary)
+                print(category_summary_this_month)
                 return category_summary_this_month
         except Exception:
             traceback.print_exc()

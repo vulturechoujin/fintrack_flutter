@@ -26,15 +26,16 @@ def over_spending_pattern(app_account_id: str | None = None) -> dict[str, Any] |
         for transaction_summary in list_of_transaction_summary_this_month or []:
             current_total = transaction_summary.get('total')
             current_category = transaction_summary.get('category')
+            if(current_category == 'Income'):
+                pass
             last_total = spending_category_last_month.get(current_category,None)
             if(last_total == None):
                 continue
             month_over_month_change = Decimal (current_total/last_total)
-            if float(month_over_month_change) > 0.3:
+            if Decimal(month_over_month_change) > Decimal(1.5):
                 today = date.today()
-                warning_message = f"You have overspent more than last month on {current_category} about {month_over_month_change} times"
+                warning_message = f"You have overspent more than last month on {current_category} about {month_over_month_change} times, from {abs(last_total)} $ to {abs(current_total)} $"
                 new_notification = Notification(notificationType = "Spending",notificationTitle = "Overspending expense",notificationMessage = warning_message,notificationCreatedAt=today)
-            
         return new_notification
     except Exception:
         traceback.print_exc()

@@ -29,7 +29,8 @@ class _TransactionModalState extends State<TransactionModal> {
     {'name': 'Healthcare & Medical', 'emoji': '💊'},
     {'name': 'Entertainment & Recreation', 'emoji': '🛒'},
     {'name': 'Income', 'emoji': '💼'},
-    {'name':'Charity & Donations','emoji':'🎁'}
+    {'name':'Charity & Donations','emoji':'🎁'},
+    {'name':'Others','emoji':'📦'}
   ];
 
   bool _isExpense = true;
@@ -39,12 +40,14 @@ class _TransactionModalState extends State<TransactionModal> {
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
   String? transactionId;
+  String? bankAccountId;
   String? _errorMessage;
   @override
   void initState() {
     super.initState();
     if (widget.currentTransaction != null) {
       transactionId = widget.currentTransaction!.transactionId!;
+      bankAccountId = widget.currentTransaction!.bankAccountId!;
       _merchantController.value = TextEditingValue(
         text: widget.currentTransaction!.merchantDescription,
       );
@@ -126,6 +129,7 @@ class _TransactionModalState extends State<TransactionModal> {
     );
     final transaction = Transaction(
       transactionId: transactionId,
+      bankAccountId: bankAccountId,
       transferAmount: _isExpense == true ? -amount : amount,
       currency: 'SGD',
       transferDate: dateTime.toIso8601String(),
