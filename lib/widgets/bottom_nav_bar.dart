@@ -24,17 +24,23 @@ class BottomNavBar extends StatelessWidget {
   void _onTap(BuildContext context, int index) {
     if (index == currentIndex) return;
 
+    if (index == 0) {
+      // Going back to Home: return to the existing root instead of
+      // stacking a brand-new Home screen on top.
+      Navigator.popUntil(context, (route) => route.isFirst);
+      return;
+    }
+
     final Widget destination = switch (index) {
-      0 => const HomeScreen(),
       1 => const TransactionsScreen(),
       2 => CategoriesScreen(),
       3 => const OverviewScreen(),
       4 => const GoalsScreen(),
-      5 => const NotificationsScreen(), 
+      5 => const NotificationsScreen(),
       _ => throw ArgumentError('Invalid nav index: $index'),
     };
 
-    Navigator.pushReplacement(
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => destination),
     );

@@ -176,14 +176,18 @@ class _LineChartCardState extends State<LineChartCard> {
 }
   double _lineMinY(List<double> incomeData, List<double> lineSpendingData){
     final all = [...incomeData, ...lineSpendingData];
+    if (all.isEmpty) return 0.0;
     final min = all.reduce((a, b) => a < b? a : b);
-    return ((min) * 0.9).floorToDouble();
+    // Pad away from zero regardless of sign - multiplying a negative min by 0.9
+    // moves it *toward* zero, which clips the chart above real data points.
+    return (min <= 0 ? min * 1.1 : min * 0.9).floorToDouble();
   }
 
   double _lineMaxY(List<double> incomeData, List<double> lineSpendingData) {
     final all = [...incomeData, ...lineSpendingData];
+    if (all.isEmpty) return 100.0;
     final max = all.reduce((a, b) => (a) > (b) ? a : b);
-    return ((max) * 1.1).ceilToDouble();
+    return (max >= 0 ? max * 1.1 : max * 0.9).ceilToDouble();
   }
 
 

@@ -5,6 +5,7 @@ from datetime import date
 import schema.class_schema as schema
 from decimal import Decimal
 import os
+from pathlib import Path
 from io import BytesIO
 from utils.pdf_parser import parse_transaction
 from algo.upload_to_database import upload_transaction_and_bank_to_dabase
@@ -13,7 +14,8 @@ import json
 import utils.gemini_query as gemini_query
 import algo.financial_warning as fin_alert
 import traceback
-UPLOAD_DIR = 'C:/Users/duong/Project/FinancialTracking-flutter/fintrack_flutter/backend/utils'
+BASE_DIR = Path(__file__).resolve().parent.parent  # backend/services -> backend
+UPLOAD_DIR = str(BASE_DIR / "utils")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 connections = {} #connections = {app_account_id:Websocket}
 #initializing frontend
@@ -132,10 +134,14 @@ def init_frontend(app):
         else:
             data  = database.getExpenseSummaryInRange(start_date,end_date,app_account_id)
             array_data = database.getIncomeOutgoingArray(app_account_id,start_date,end_date)
-            income = data['totalInflow']
-            outgoing = data['totalOutflow']
-            outgoing_array = array_data['income_array']
-            income_array = array_data['outgoing_array']
+            if(len(data) == 0):
+                income = None
+                outgoing = None
+            else:
+                income = data[0]['totalInflow']
+                outgoing = data[0]['totalOutflow']
+            income_array = array_data['income_array']
+            outgoing_array = array_data['outgoing_array']
             if(income == None):
                 income = Decimal(0.00)
             if(outgoing == None):

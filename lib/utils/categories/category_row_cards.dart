@@ -29,6 +29,7 @@ class CategoryRowCard extends StatelessWidget {
     final changeStr =
         '${isPositive ? '+' : ''}${monthOverMonthChange.toStringAsFixed(0)}% vs last month';
     final barColor = categoryColors[categoryName] ?? AppColors.primary;
+    final displayTotal = totalSpent.startsWith('-') ? totalSpent.substring(1) : totalSpent;
     final maxTrend = monthlyTrend.isEmpty
         ? 1.0
         : monthlyTrend.reduce((a, b) => a > b ? a : b);
@@ -88,7 +89,7 @@ class CategoryRowCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      totalSpent,
+                      displayTotal,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

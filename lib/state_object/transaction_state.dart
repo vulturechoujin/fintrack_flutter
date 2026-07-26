@@ -249,11 +249,13 @@ class TransactionState extends ChangeNotifier {
       DateTime weekStart = dateData['week_start']!;
       DateTime weekEnd = dateData['week_end']!;
       var listOfTransactions = await getTransactionInRange(weekStart, weekEnd);
+      final expenseTransactions =
+          listOfTransactions.where((t) => t.category != 'Income').toList();
       Map<String, List<dynamic>> data = {
-        'time': listOfTransactions
+        'time': expenseTransactions
             .map((transaction) => DateTime.parse(transaction.transferDate))
             .toList(),
-        'transferAmount': listOfTransactions
+        'transferAmount': expenseTransactions
             .map((transaction) => -transaction.transferAmount)
             .toList(),
       };
@@ -281,11 +283,13 @@ class TransactionState extends ChangeNotifier {
         monthStart,
         monthEnd,
       );
+      final expenseTransactions =
+          listOfTransactions.where((t) => t.category != 'Income').toList();
       Map<String, List<dynamic>> data = {
-        'time': listOfTransactions
+        'time': expenseTransactions
             .map((transaction) => DateTime.parse(transaction.transferDate))
             .toList(),
-        'transferAmount': listOfTransactions
+        'transferAmount': expenseTransactions
             .map((transaction) => -transaction.transferAmount)
             .toList(),
       };

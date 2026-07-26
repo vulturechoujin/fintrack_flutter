@@ -39,6 +39,7 @@ class _TransactionModalState extends State<TransactionModal> {
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
   String? transactionId;
+  String? _errorMessage;
   @override
   void initState() {
     super.initState();
@@ -105,21 +106,16 @@ class _TransactionModalState extends State<TransactionModal> {
   void _submit() {
     final merchant = _merchantController.text.trim();
     final amountText = _amountController.text.trim();
-    //TODO: Fix this frontend issues. Currently the warning cannot be seen without closing the modal
     if (merchant.isEmpty || amountText.isEmpty || _selectedCategory == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all fields')),
-      );
+      setState(() => _errorMessage = 'Please fill in all fields');
       return;
     }
-    //TODO: Same issue with the above
     final amount = double.tryParse(amountText);
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount')),
-      );
+      setState(() => _errorMessage = 'Please enter a valid amount');
       return;
     }
+    setState(() => _errorMessage = null);
 
     final dateTime = DateTime(
       _selectedDate.year,
@@ -217,6 +213,22 @@ class _TransactionModalState extends State<TransactionModal> {
                   ),
                 ),
                 const SizedBox(height: 16),
+
+                if (_errorMessage != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.red.shade200),
+                    ),
+                    child: Text(
+                      _errorMessage!,
+                      style: TextStyle(color: Colors.red.shade700),
+                    ),
+                  ),
 
                 // Expense / Income toggle
                 Container(

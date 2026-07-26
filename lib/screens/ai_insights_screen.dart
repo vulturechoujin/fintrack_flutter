@@ -28,17 +28,24 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
     setState(() => _isLoading = true);
 
     await Future.delayed(const Duration(seconds: 2));
+    bool succeeded = false;
     try{
-    var response = await BaseClient().get('/ai/insight');
-    var insightInJson = jsonDecode(response) as Map<String,dynamic>;
-    var insight = Insight.fromJson(insightInJson);
-    _insights.add(insight);
+      var response = await BaseClient().get('/ai/insight');
+      var insightInJson = jsonDecode(response) as Map<String,dynamic>;
+      var insight = Insight.fromJson(insightInJson);
+      _insights.add(insight);
+      succeeded = true;
     }catch(err){
       print(err);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to generate insights. Please try again.')),
+        );
+      }
     }
     setState(() {
       _isLoading = false;
-      _lastRunAt = DateTime.now();
+      if (succeeded) _lastRunAt = DateTime.now();
     });
   }
 
@@ -107,7 +114,7 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        if (_insights != null)
+        if (_insights.isNotEmpty)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
@@ -129,6 +136,8 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
                   const SizedBox(height: 8),
                   Markdown(
                     data: section.insightContent,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
                     styleSheet: MarkdownStyleSheet(
                       p: const TextStyle(fontSize: 13, color: Color(0xFF374151), height: 1.6),
                     ),

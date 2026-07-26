@@ -23,9 +23,11 @@ class WeeklySpendingChart extends StatelessWidget {
           return Center(child: CircularProgressIndicator());
         } else {
           final weeklyData = createWeeklyData(provider.spendingData['weekly']!);
-          final maxY = weeklyData
-              .map((e) => (e['amount'] as num).toDouble())
-              .reduce((a, b) => a > b ? a : b);
+          final amounts = weeklyData.map((e) => (e['amount'] as num).toDouble()).toList();
+          final rawMaxY = amounts.reduce((a, b) => a > b ? a : b);
+          final rawMinY = amounts.reduce((a, b) => a < b ? a : b);
+          final maxY = rawMaxY > 0 ? rawMaxY * 1.3 : 10.0;
+          final minY = rawMinY < 0 ? rawMinY * 1.3 : 0.0;
           final spots = weeklyData
               .asMap()
               .entries
@@ -40,8 +42,8 @@ class WeeklySpendingChart extends StatelessWidget {
             height: 160,
             child: LineChart(
               LineChartData(
-                minY: 0,
-                maxY: maxY * 1.3,
+                minY: minY,
+                maxY: maxY,
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,

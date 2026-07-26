@@ -34,10 +34,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final socket = socketService;
-  String displayName = 'student';
+  late String displayName;
   @override
   void initState() {
-    //TODO: Try to fix this cuz it reloads every time come back to home screen from nav bar.
+    displayName = widget.displayName ?? 'student';
     socket.connect();
     super.initState();
       WidgetsBinding.instance.addPostFrameCallback((_) async{
@@ -112,6 +112,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     pageBuilder: (_, __, ___) => TransactionModal(
                       onTransactionAdded: (transaction) async {
                         await context.read<TransactionState>().addTransaction(transaction);
+                        if (context.mounted) {
+                          await context.read<CashState>().refresh();
+                        }
                         debugPrint('New transaction: ${transaction.merchantDescription}');
                       },
                     ),
