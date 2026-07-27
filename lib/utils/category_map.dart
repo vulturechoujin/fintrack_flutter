@@ -6,5 +6,6 @@ const categoryEmojis = {
   'Healthcare & Medical': '💊',
   'Entertainment & Recreation': '🛒',
   'Income': '💼',
-  'Charity & Donations':'🎁'
+  'Charity & Donations':'🎁',
+  'Others':'📦',
 };

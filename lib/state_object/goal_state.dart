@@ -101,7 +101,7 @@ class GoalState extends ChangeNotifier {
       listOfGoals = [...listOfGoals, tempGoal];
       notifyListeners();
       try {
-        BaseClient().post('/goals',tempGoal);
+        await BaseClient().post('/goals',tempGoal);
         await refresh();
         notifyListeners();
       } catch (e) {

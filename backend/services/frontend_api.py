@@ -26,7 +26,6 @@ def init_frontend(app):
                             x_user_id:str = Header(None)):
         listOfTransaction = None
         appAccountId = x_user_id
-        print(appAccountId)
         if(start_date == "" and end_date == ""):
             if(limit == 0):
                 listOfTransaction = database.getTransactionInDatabase(appAccountId)
@@ -68,7 +67,6 @@ def init_frontend(app):
     async def update_transaction(request: Request,x_user_id:str = Header(None)):
         try:
             payload = await request.json()
-            print(payload)
             database.updateTransactionInDatabase(payload)
         except Exception:
             print(dir(Exception))
@@ -170,7 +168,8 @@ def init_frontend(app):
             app_account_id = x_user_id
             listOfGoal = database.getGoalFromDatabase(app_account_id)
             return listOfGoal
-        except Exception as e: print(e)
+        except Exception as e:
+            traceback.print_exc(e)
     @app.patch("/goals/{goal_id}")
     async def partial_update_goal(request:Request,goal_id:str, x_user_id:str=Header(None)):
         app_account_id = x_user_id
@@ -183,19 +182,15 @@ def init_frontend(app):
                 database.updateGoalToDatabase(goal_id, app_account_id, requestInJson)
         except Exception as e:
             traceback.print_exc()
-            print(e)
     @app.post("/goals")
     async def create_new_goal(request:Request,x_user_id:str = Header(None)):
         newGoalInJson = await request.json()
-        print(newGoalInJson)
         try:
             dt = datetime.fromisoformat(newGoalInJson['targetDate'].replace("Z", "+00:00"))
             newGoalInJson['targetDate'] = dt.date().isoformat()
             newGoal = schema.Goal.from_json(newGoalInJson)
             database.addNewGoal(x_user_id,newGoal)
         except Exception as e:
-            print(e)
-            print(repr(e))
             traceback.print_exc()
     @app.delete("/goals/{goal_id}")
     async def delete_goal(goal_id:str,x_user_id:str = Header(None)):

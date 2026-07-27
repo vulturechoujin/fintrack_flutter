@@ -1,7 +1,7 @@
 Food & Dining
 Transportation 
 Shopping & Retail
-unknown
+Others
 Utilities & Services
 Healthcare & Medical
 Entertainment & Recreation

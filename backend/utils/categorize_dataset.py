@@ -60,7 +60,7 @@ def unknown_idx():
     # find the category number associated with "unknown"
     cats = pd.read_csv('utils/cats.txt',header=None)
     cats.columns = ['category']
-    idx = cats.index[cats['category'] == 'unknown'].tolist()[0]
+    idx = cats.index[cats['category'] == 'Others'].tolist()[0]
     return idx
 def cat_to_int(df): #df is data frame
     cats_file ='utils/cats.txt'

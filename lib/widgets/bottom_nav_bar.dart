@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fintrack_flutter/theme/app_theme.dart';
-import 'package:fintrack_flutter/screens/home_screen.dart';
 import 'package:fintrack_flutter/screens/transactions_screen.dart';
 import 'package:fintrack_flutter/screens/categories_screen.dart';
 import 'package:fintrack_flutter/screens/spending_overview.dart';
