@@ -121,41 +121,6 @@ As future work, the application can be packaged and distributed so that users ca
 
 ---
 
-# 
-
-# 
-
-# 
-
-# 
-
-# **User stories**
-
-To systematically guide our application's feature prioritization, we mapped our objectives to explicit target user personas:
-
-* **User Story 1: Time-Constrained Student**  
-  As a busy undergraduate balancing multiple campus accounts and digital wallets, I want my transactions to be aggregated and synced automatically within the system, so that I can eliminate the administrative overhead of manual entry for daily purchases.  
-* **User Story 2: Visual Learner**  
-  As an individual who processes information visually, I want the application to dynamically parse transaction data into interactive charts and categorical breakdowns, so that I can instantly detect which non-essential domains are draining my budget.  
-* **User Story 3: Targeted Saver**  
-  As a long-term planner saving toward distinct milestones like graduation trips or student loans, I want to establish granular savings targets with automated progress tracking, so that I have visible, data-driven reinforcement regarding my savings velocity.  
-* **User Story 4: Impulsive Spender**  
-  As a user susceptible to spontaneous monthly overspending, I want an automatic over-expenditure-detection system that pushes real-time alerts, so that I can curb my spending spree before violating my financial boundaries.  
-* **User Story 5: Early-Career Professional**  
-  As a fresh graduate receiving a structured monthly salary for the first time, I want to implement automated allocation rules to isolate essential fixed expenses immediately upon payroll ingestion, so that I can guarantee my vital liabilities are covered before spending on non-essentials.
-
----
-
-# 
-
-# 
-
-# 
-
-# 
-
-# 
-
 # **Project Architecture**
 
 ## **Overview**
@@ -232,82 +197,7 @@ Supabase provides authentication services and a PostgreSQL database.
 * Built-in authentication system.  
 * Real-time capabilities.  
 * Fine-grained access control through Row Level Security (RLS).
-
 ---
-
-## **Why a Separate Backend?**
-
-Although Supabase supports server-side functionality, a dedicated Python backend provides several advantages:
-
-### **1\. Advanced Computation**
-
-Many features require complex processing that is better suited for Python, including:
-
-* Transaction categorization.  
-* Financial analysis.  
-* PDF statement parsing.  
-* Machine learning inference.  
-* Future AI-powered features.
-
-### **2\. Security**
-
-Sensitive operations are performed on the backend instead of the client.
-
-This prevents exposure of:
-
-* Service role keys.  
-* Third-party API credentials.  
-* Internal business logic.  
-* Machine learning models.
-
-### **3\. Better Data Protection**
-
-In a financial application, protecting user data is critical.
-
-The backend acts as a security layer by:
-
-* Validating requests before database access.  
-* Enforcing business rules.  
-* Limiting direct database exposure.  
-* Sanitizing and verifying uploaded files.  
-* Controlling access to sensitive financial information.
-
-### **4\. Easier Maintenance**
-
-Business logic is centralized in one place, making it easier to:
-
-* Update algorithms.  
-* Add new financial institutions.  
-* Improve categorization models.  
-* Deploy fixes without requiring mobile app updates.
-
----
-
-# **API Architecture**
-
-The Flutter application never communicates directly with sensitive services.
-
-### **API Responsibilities**
-
-* User authentication validation.  
-* Transaction management.  
-* Bank statement uploads.  
-* PDF parsing.  
-* Transaction categorization.  
-* Financial insights generation.  
-* Secure communication between the mobile application and database.
-
----
-
-## **Security Considerations**
-
-* JWT-based authentication through Supabase.  
-* Row Level Security (RLS) for database access control.  
-* Sensitive secrets stored only on the backend.  
-* Input validation on all API endpoints.
-
----
-
 # **Machine Learning Documentation**
 
 ## **Overview**
@@ -372,67 +262,6 @@ Additionally, several supporting folders from the original repository are retain
 
 These folders mainly provide supporting code for implementing the main notebook (`transaction_classifier.ipynb`).
 
-# **Categorization pipeline**
-
-## Training Pipeline
-
-\+------------------------+  
-| Training Data |  
-| (train\_data) |  
-\+-----------+------------+  
-|  
-v  
-\+------------------------+  
-| Preprocessing |  
-| \- Text Cleaning |  
-| \- GloVe Embedding |  
-\+-----------+------------+  
-|  
-v  
-\+------------------------+  
-| SGDClassifier |  
-| (Model Training) |  
-\+-----------+------------+  
-|  
-| Save Trained Model  
-v  
-\+------------------------+  
-| model.joblib |  
-| (Serialized Model) |  
-\+------------------------+ 
-
-## Prediction Pipeline
-
-\+------------------------+  
-| Merchant Description   |  
-| (Input Transaction)    |  
-\+-----------+------------+  
-           |  
-           v  
-\+------------------------+  
-| Preprocessing          |  
-| \- Clean text           |  
-| \- Remove stop words    |  
-| \- GloVe embedding     |  
-| \- Categorize well-known merchantsin Singapore and remove them from our input dataset |
-
-\+-----------+------------+  
-           |  
-           v  
-\+------------------------+  
-| model.joblib           |  
-| (Trained SGDClassifier)|  
-\+-----------+------------+  
-           |  
-           v  
-\+--------------------------------------+  
-| Prediction                           |  
-| • Merchant Description (Standardized)|  
-| • Transaction Category               |  
-\+--------------------------------------+
-
----
-
 # **Main Features**
 
 ## **1\. Bank Statement PDF Parsing\[COMPLETED\]**
@@ -478,7 +307,7 @@ Transactions imported from bank statements are automatically categorized into sp
 * Utilities  
 * Healthcare  
 * Entertainment  
-* Income  
+* Income
 * Donations
 
 Categorization enables users to better understand how their money is being spent and identify areas for improvement.
