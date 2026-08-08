@@ -31,6 +31,7 @@ Future<List<Transaction>> getTransactionDisplay() async {
       .toList();
   return newMapValue;
 }
+
 Future<dynamic> getTransactionInGroup() async {
   var response = await BaseClient().get('/transaction/categories').catchError((
     err,
@@ -77,71 +78,52 @@ Future<List<Transaction>> getTransactionInRange(
 }
 
 //filter transaction in category
-Map<String, List<Transaction>> filterTransactionInCategory(List<Transaction> data) {
-  Map<String, List<Transaction>> groupByCategory = <String, List<Transaction>>{};
-  for (var transaction in data) {
-    if(groupByCategory[transaction.category] == null){
-      groupByCategory[transaction.category] = [];
-    }
-    groupByCategory[transaction.category]!.add(transaction);
-  }
-  return groupByCategory;
-}
 
+Map<String,List<Transaction>> filterTransactionInCategory(List<Transaction> transactions){
+  Map<String,List<Transaction>> filterResult = {};
+  for(var transaction in transactions){
+    if(filterResult[transaction.category] == null){
+        filterResult[transaction.category] = [];
+    }
+    filterResult[transaction.category]!.add(transaction);
+  }
+  return filterResult;
+}
 Map<DateTime, double> sumTransferAmountByDay(Map<String, List<dynamic>> data) {
-  final times = data['time'] ?? [];
-  final amounts = data['transferAmount'] ?? [];
-  final dailySums = <DateTime, double>{};
-
-  for (var i = 0; i < times.length && i < amounts.length; i++) {
-    final timeValue = times[i];
-    final amountValue = amounts[i];
-
-    DateTime date;
-    if (timeValue is DateTime) {
-      date = timeValue;
-    } else if (timeValue is String) {
-      date = DateTime.parse(timeValue);
-    } else {
-      continue;
+  try{
+    final dateList = data['time'];
+    final amountList = data['transferAmount'];
+    final Map<DateTime,double> groupTransactionByDay = {};
+    for(int i=0;i<dateList!.length;++i){
+      DateTime currentDate = dateList[i];
+      final currentAmount = amountList![i] as double;
+      currentDate = DateTime(currentDate.year,currentDate.month,currentDate.day);
+      if(groupTransactionByDay[currentDate] == null){
+        groupTransactionByDay[currentDate] = 0.0;
+      }
+      groupTransactionByDay[currentDate]= groupTransactionByDay[currentDate]! + currentAmount;
     }
-
-    date = DateTime(date.year, date.month, date.day);
-
-    final double amountAsDouble = amountValue is double
-        ? amountValue
-        : amountValue is int
-        ? amountValue.toDouble()
-        : double.tryParse(amountValue.toString()) ?? 0.0;
-
-    dailySums.update(
-      date,
-      (existing) => existing + amountAsDouble,
-      ifAbsent: () => amountAsDouble,
-    );
+    return Map.fromEntries(groupTransactionByDay.entries.toList()..sort((a,b)=>a.key.compareTo(b.key)));
+  }catch(err){
+    print(err);
+      return {};
   }
-
-  final sortedEntries = dailySums.entries.toList()
-    ..sort((a, b) => a.key.compareTo(b.key));
-
-  return Map<DateTime, double>.fromEntries(sortedEntries);
 }
 
-List<double> splitTransferAmountIntoWeeks(Map<String, List<dynamic>> data) {
-  final groupByDayData = sumTransferAmountByDay(data);
-  final spendingDataMonthly = <double>[];
-  var sum = 0.0;
-  for (final entry in groupByDayData.entries) {
-    sum += entry.value;
-    if (entry.key.weekday == DateTime.sunday) {
-      spendingDataMonthly.add(sum);
-      sum = 0.0;
+List<double> splitTransferAmountIntoWeeks(Map<String,List<dynamic>> data){
+  Map<DateTime,double> groupTransferAmountByDay = sumTransferAmountByDay(data); 
+  List<double> transferAmountInWeeks = [];
+  double sum = 0.0;
+  for(var entry in groupTransferAmountByDay.entries){
+    sum+=entry.value;
+    if(entry.key.weekday == DateTime.sunday){
+      transferAmountInWeeks.add(sum);
     }
   }
-  if (sum != 0.0) {
-    spendingDataMonthly.add(sum);
+  if(sum!=0.00){
+    transferAmountInWeeks.add(sum);
   }
-  return spendingDataMonthly;
+  return transferAmountInWeeks;
 }
 
 Map<String, List<double>> splitAmountMonthInCategory(List<Transaction> data) {
@@ -167,6 +149,7 @@ Map<String, List<double>> splitAmountMonthInCategory(List<Transaction> data) {
     List<double> groupAmountIntoWeeks = splitTransferAmountIntoWeeks(data);
     groupAmountWeeklyInCategory[category] = groupAmountIntoWeeks;
   }
+
   final categoryKey = [
     'Food & Dining',
     'Transportation',
