@@ -5,6 +5,7 @@ import 'package:fintrack_flutter/date_filter.dart';
 import 'package:fintrack_flutter/service/base_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 Future<dynamic> getTransaction() async {
   var response = await BaseClient()
@@ -31,7 +32,6 @@ Future<List<Transaction>> getTransactionDisplay() async {
       .toList();
   return newMapValue;
 }
-
 Future<dynamic> getTransactionInGroup() async {
   var response = await BaseClient().get('/transaction/categories').catchError((
     err,
@@ -46,12 +46,15 @@ Future<dynamic> getTransactionInGroup() async {
   return categorySummary;
 }
 
-Future<dynamic> getTransactionInGroupInMonth(int currentMonth,int currentYear) async {
-  var response = await BaseClient().get('/transaction/categories?month=$currentMonth&year=$currentYear').catchError((
-    err,
-  ) {
-    throw err;
-  });
+Future<dynamic> getTransactionInGroupInMonth(
+  int currentMonth,
+  int currentYear,
+) async {
+  var response = await BaseClient()
+      .get('/transaction/categories?month=$currentMonth&year=$currentYear')
+      .catchError((err) {
+        throw err;
+      });
   if (response == null) return [];
   var jsonCategorySummaryData = json.decode(response) as List<dynamic>;
   var categorySummary = jsonCategorySummaryData
@@ -69,7 +72,7 @@ Future<List<Transaction>> getTransactionInRange(
       .catchError((err) {
         throw err;
       });
-  if (response == null)  return [];
+  if (response == null) return [];
   var jsonTransactionData = jsonDecode(response) as List<dynamic>;
   var newMapTransactionList = jsonTransactionData
       .map((json) => Transaction.fromJson(json))
@@ -137,11 +140,11 @@ Map<String, List<double>> splitAmountMonthInCategory(List<Transaction> data) {
     var category = entry.key;
     Map<String, List<dynamic>> data = <String, List<dynamic>>{};
     for (var transaction in listTransactionInJson) {
-      if(data['time'] == null){
+      if (data['time'] == null) {
         data['time'] = [];
       }
       data['time']!.add(transaction.transferDate);
-      if(data['transferDate'] == null){
+      if (data['transferDate'] == null) {
         data['transferDate'] = [];
       }
       data['transferDate']!.add(transaction.transferAmount);
@@ -161,7 +164,7 @@ Map<String, List<double>> splitAmountMonthInCategory(List<Transaction> data) {
     'Income',
     'Charity & Donations',
   ];
-  
+
   for (var category in categoryKey) {
     if (groupAmountWeeklyInCategory[category] == null) {
       groupAmountWeeklyInCategory[category] = [];
@@ -189,27 +192,29 @@ class TransactionState extends ChangeNotifier {
   };
   Map<DateTime, Map<String, List<double>>> groupTransactionCategoryWeekly = {};
 
-    //load Transaction in group 
+  //load Transaction in group
   Future<dynamic> loadTransactionInGroup() async {
     try {
       var response = await getTransactionInGroup();
-      transactionGroup= response;
+      transactionGroup = response;
     } catch (err) {
       print(err);
     }
   }
 
-
   //load Transaction in group monthly
   Future<dynamic> loadTransactionInGroupMonthly(DateTime today) async {
     try {
-      if(transactionGroupMonthly[today]==null){
+      if (transactionGroupMonthly[today] == null) {
         transactionGroupMonthly[today] = [];
       }
-      var response = await getTransactionInGroupInMonth(today.month,today.year);
+      var response = await getTransactionInGroupInMonth(
+        today.month,
+        today.year,
+      );
       transactionGroupMonthly[today] = response;
     } catch (err) {
-      if(transactionGroupMonthly[today]==null){
+      if (transactionGroupMonthly[today] == null) {
         transactionGroupMonthly[today] = [];
       }
     }
@@ -232,8 +237,9 @@ class TransactionState extends ChangeNotifier {
       DateTime weekStart = dateData['week_start']!;
       DateTime weekEnd = dateData['week_end']!;
       var listOfTransactions = await getTransactionInRange(weekStart, weekEnd);
-      final expenseTransactions =
-          listOfTransactions.where((t) => t.category != 'Income').toList();
+      final expenseTransactions = listOfTransactions
+          .where((t) => t.category != 'Income')
+          .toList();
       Map<String, List<dynamic>> data = {
         'time': expenseTransactions
             .map((transaction) => DateTime.parse(transaction.transferDate))
@@ -266,8 +272,9 @@ class TransactionState extends ChangeNotifier {
         monthStart,
         monthEnd,
       );
-      final expenseTransactions =
-          listOfTransactions.where((t) => t.category != 'Income').toList();
+      final expenseTransactions = listOfTransactions
+          .where((t) => t.category != 'Income')
+          .toList();
       Map<String, List<dynamic>> data = {
         'time': expenseTransactions
             .map((transaction) => DateTime.parse(transaction.transferDate))
@@ -291,44 +298,82 @@ class TransactionState extends ChangeNotifier {
 
   //load transaction display
   Future<dynamic> loadTransactionDisplay() async {
-    try{
-    var response = await getTransactionDisplay();
-    transactionDisplay = response;
-    isLoading = false;
-    }catch(err){
+    try {
+      var response = await getTransactionDisplay();
+      transactionDisplay = response;
+      isLoading = false;
+    } catch (err) {
       print(err);
     }
   }
 
   Future<void> addTransaction(Transaction newTransaction) async {
-    // Save to backend/database
-    BaseClient().post('/transaction', newTransaction.toJson());
-    refresh();
+    final previousTransactions = List<Transaction>.from(transaction);
+    final previousDisplayTransactions = List<Transaction>.from(
+      transactionDisplay,
+    );
+    final draftTransaction = Transaction(
+      bankAccountId: newTransaction.bankAccountId,
+      appAccountId: newTransaction.appAccountId,
+      transferAmount: newTransaction.transferAmount,
+      currency: newTransaction.currency,
+      transferDate: newTransaction.transferDate,
+      merchantDescription: newTransaction.merchantDescription,
+      category: newTransaction.category,
+    );
+    transaction = [draftTransaction, ...transaction];
+    transactionDisplay = [draftTransaction, ...transactionDisplay];
     notifyListeners();
+
+    try {
+      await BaseClient().post('/transaction', draftTransaction.toJson());
+      await refresh();
+    } catch (err) {
+      transaction = previousTransactions;
+      transactionDisplay = previousDisplayTransactions;
+      notifyListeners();
+      print(err);
+    }
   }
 
   Future<dynamic> deleteTransaction(String transactionId) async {
-    var response = await BaseClient()
-        .delete('/transaction/$transactionId')
-        .catchError((err) {
-          throw err;
-        });
-    if (response == null) throw HttpException("An error has happen");
-    var jsonTransactionData = jsonDecode(response) as List<dynamic>;
-    var newMapValue = jsonTransactionData
-        .map((json) => Transaction.fromJson(json))
-        .toList();
-    return newMapValue;
+    try {
+      await BaseClient().delete('/transaction/$transactionId');
+      transaction.removeWhere((t)=>t.transactionId == transactionId);
+      await refresh();
+      notifyListeners();
+    } catch (err) {
+      print(err);
+    }
   }
 
   Future<void> updateTransaction(Transaction newTransaction) async {
-    // Save to backend/database
-    try{
-      BaseClient().patch('/transaction', newTransaction.toJson());
-      refresh();
+    final previousTransactions = List<Transaction>.from(transaction);
+    final previousDisplayTransactions = List<Transaction>.from(
+      transactionDisplay,
+    );
+
+    transaction = transaction.map((transactionItem) {
+      if (transactionItem.transactionId != newTransaction.transactionId) {
+        return transactionItem;
+      }
+      return newTransaction;
+    }).toList();
+    transactionDisplay = transactionDisplay.map((transactionItem) {
+      if (transactionItem.transactionId != newTransaction.transactionId) {
+        return transactionItem;
+      }
+      return newTransaction;
+    }).toList();
+    notifyListeners();
+
+    try {
+      await BaseClient().patch('/transaction', newTransaction.toJson());
+      await refresh();
+    } catch (err) {
+      transaction = previousTransactions;
+      transactionDisplay = previousDisplayTransactions;
       notifyListeners();
-    }
-    catch(err){
       print(err);
     }
   }
