@@ -9,7 +9,7 @@ from algo.regex_extract import cleaned_dataframe
 log_reg = joblib.load('utils/logistic_model.joblib')
 embeddingFileLoad = open('utils/glove_embeddings', 'rb')
 embeddings = pickle.load(embeddingFileLoad)
-category_hardcode = ['OTHR']
+category_hardcode = ['othr']
 category_int = ['3']
 def make_word_feature(merchants,embeddings):
     vector_length  = len(embeddings['food'])
